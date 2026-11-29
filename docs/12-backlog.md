@@ -149,10 +149,10 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - [ ] **PRE-01** Build de Windows: arranca y cada modo de M7 se inicia y se termina en el build; reportar tamaño, errores y warnings · build-release · BLOQUEADO: la skill `build-release` solo la puede lanzar el usuario (`/build-release`)
 - [ ] **PRE-02** Enganchar las viñetas de M5-39 al juego (`StoryPlayer` solo lo usan sus pruebas y el builder: en el juego no se reproducen) · ui-hud · 01 Historia
 - [ ] **PRE-03** Bots de Balsa-Gol: en 90 s no metieron gol (3 de 3 corridas) y en 180 s metieron 1 (2 de 2 medidas) con 7-10 saques neutrales; afinar · bot-ai · 06 §1
-- [ ] **PRE-04** (TÚ) Decidir qué hacer con los cambios sin commit de N01, N06, N13, N20 y sus `*_StarShot.playable` (del 24 nov; las pruebas del 24 y 29 nov corrieron con ellos y un build los incluiría) · — · —
+- [x] **PRE-04** Revisar los cambios sin commit de N01, N06, N13, N20 y sus `*_StarShot.playable` · hecho 2026-11-29 · Se descartó el ruido de serialización. Los enlaces de Timeline y los ajustes de checkpoints quedan guardados en el stash local de PRE-04.
 
 ## M8 · Online (9 nov)
-- [ ] **M8-01** `NetSession`: autenticación anónima, Relay y Lobby · netcode-ngo · 10 §14
+- [ ] **M8-01** `NetSession`: autenticación anónima, Relay y Lobby · netcode-ngo · 10 §14 · Tope de 3 días. Si al vencer el plazo dos instancias aún no se conectan por Relay, se recorta el alcance del online y se pasa a M9.
 - [ ] **M8-02** Balsa con autoridad del anfitrión + `RemoteCommandSource` · netcode-ngo · 10 §14
 - [ ] **M8-03** Replicación de avatares (asiento, estado, gas) · netcode-ngo · 10 §14
 - [ ] **M8-04** Escenas en red + UI de sala con código · netcode-ngo, ui-hud · 07 §2
