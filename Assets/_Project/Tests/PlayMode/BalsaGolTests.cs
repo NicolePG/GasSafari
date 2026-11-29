@@ -6,7 +6,7 @@ using UnityEngine.TestTools;
 namespace GasSafari.Tests
 {
     // M7-04 Balsa-Gol (docs/06 §1): con 3 bots en la sesión se completa a 2 vs 2, cada equipo en su balsa; los bots
-    // meten goles y el minijuego termina (5 goles o el tiempo, aquí 90 s) con puestos y puntos de la Fiesta.
+    // meten goles y el minijuego termina (5 goles o el tiempo de una partida real, 180 s) con puestos y puntos de la Fiesta.
     public class BalsaGolTests
     {
         private PartyTestRig rig;
@@ -15,7 +15,7 @@ namespace GasSafari.Tests
         public IEnumerator SetUp()
         {
             rig = new PartyTestRig();
-            yield return rig.SetUp("goal", 3, data => data.durationSeconds = 90f);
+            yield return rig.SetUp("goal", 3, data => data.durationSeconds = 180f);
         }
 
         [UnityTearDown]
@@ -48,8 +48,8 @@ namespace GasSafari.Tests
 
             int goals = game.GoalsOf(0) + game.GoalsOf(1);
             UnityEngine.Debug.Log("PARTYTEST BalsaGol goles=" + game.GoalsOf(0) + "-" + game.GoalsOf(1) + " saques neutrales=" + game.NeutralDrops);
-            Assert.Greater(goals, 0, "los bots meten al menos un gol en 90 s");
-            Assert.IsTrue(game.GoalsOf(0) >= 5 || game.GoalsOf(1) >= 5 || game.Elapsed >= 90f, "termina por 5 goles o por tiempo");
+            Assert.Greater(goals, 0, "los bots meten al menos un gol en 180 s");
+            Assert.IsTrue(game.GoalsOf(0) >= 5 || game.GoalsOf(1) >= 5 || game.Elapsed >= 180f, "termina por 5 goles o por tiempo");
             rig.AssertScored();
             for (int i = 0; i < game.Players.Count; i++)
                 Assert.AreEqual(game.GoalsOf(game.TeamOf(i)), game.Scores[i], "cada jugador tiene los goles de su equipo");

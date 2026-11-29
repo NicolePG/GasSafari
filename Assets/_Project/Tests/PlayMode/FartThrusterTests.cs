@@ -61,14 +61,17 @@ namespace GasSafari.Tests
         public IEnumerator Blast_HeldOneSecond_DrainsGasAndAccelerates()
         {
             input.Command.FartHeld = true;
+            float start = Time.time;
             yield return new WaitForSeconds(1f);
             Assert.IsTrue(thruster.IsBlasting);
+            // Un tirón de frame (editor sin foco) alarga la pulsación: el gasto esperado sale del tiempo real mantenido.
+            float held = Time.time - start;
             input.Command.FartHeld = false;
             yield return null;
 
             Assert.IsFalse(thruster.IsBlasting);
             Assert.Greater(raftBody.velocity.z, 3f);
-            float expectedSpent = rig.Balance.blastCostPerSecond * (1f - rig.Balance.puffMaxPressTime);
+            float expectedSpent = rig.Balance.blastCostPerSecond * (held - rig.Balance.puffMaxPressTime);
             Assert.AreEqual(gas.Capacity - expectedSpent, gas.Gas, 4f);
         }
 
