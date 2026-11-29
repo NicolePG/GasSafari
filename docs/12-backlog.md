@@ -146,10 +146,10 @@ Orden pensado para que el juego sea jugable desde el día 2 y cada día crezca. 
 ## Antes de M8 (verificación del 29 nov)
 Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 2 fallan y 7 se omiten (explícitas o ignoradas); las 2 que fallaban se corrigieron en PV-33 y pasan sueltas (no se volvió a correr la suite completa).
 
-- [ ] **PRE-01** Build de Windows: arranca y cada modo de M7 se inicia y se termina en el build; reportar tamaño, errores y warnings · build-release · BLOQUEADO: la skill `build-release` solo la puede lanzar el usuario (`/build-release`)
+- [ ] **PRE-01** Build de Windows: arranca y cada modo de M7 se inicia y se termina en el build; reportar tamaño, errores y warnings · build-release · PARCIAL 2026-11-29: build Mono de 39 escenas en `Builds/GasSafari_check/` (Unity en modo batch sobre una copia limpia de 5abdec5), 526,3 MB según el reporte de Unity, 0 errores y 1 warning C# (CS0162, `GameSettings.cs:112`); prueba de humo W1-1 con 4 bots correcta (260 s de juego, log sin errores). Falta iniciar y terminar cada modo de M7 en el build: `BuildSmokeTest` solo carga T-0 y los 30 niveles en Historia
 - [ ] **PRE-02** Enganchar las viñetas de M5-39 al juego (`StoryPlayer` solo lo usan sus pruebas y el builder: en el juego no se reproducen) · ui-hud · 01 Historia
 - [ ] **PRE-03** Bots de Balsa-Gol: en 90 s no metieron gol (3 de 3 corridas) y en 180 s metieron 1 (2 de 2 medidas) con 7-10 saques neutrales; afinar · bot-ai · 06 §1
-- [x] **PRE-04** Revisar los cambios sin commit de N01, N06, N13, N20 y sus `*_StarShot.playable` · hecho 2026-11-29 · Se descartó el ruido de serialización. Los enlaces de Timeline y los ajustes de checkpoints quedan guardados en el stash local de PRE-04.
+- [x] **PRE-04** Revisar los cambios sin commit de N01, N06, N13, N20 y sus `*_StarShot.playable` · hecho 2026-11-29 · Se descartó el ruido de serialización. Los enlaces de Timeline y los ajustes de checkpoints quedan guardados en el stash local de PRE-04. Revisión del stash: en `HEAD` las tomas de W1-1, W2-1, W3-3 y W4-5 apuntan a pistas que ya no existen y los checkpoints de W4-5 no tienen la corrección de PV-05 (100/170 m en vez de 90/160 m); los cambios de N01 en checkpoints son ruido. Pendiente de aplicar.
 
 ## M8 · Online (9 nov)
 - [ ] **M8-01** `NetSession`: autenticación anónima, Relay y Lobby · netcode-ngo · 10 §14 · Tope de 3 días. Si al vencer el plazo dos instancias aún no se conectan por Relay, se recorta el alcance del online y se pasa a M9.
