@@ -34896,7 +34896,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6490760238240157617, guid: bce6604a24e79fd45b22f86b4e74344b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 100
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 6490760238240157617, guid: bce6604a24e79fd45b22f86b4e74344b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -37598,7 +37598,7 @@ PlayableDirector:
   m_DirectorUpdateMode: 2
   m_InitialTime: 0
   m_SceneBindings:
-  - key: {fileID: -1028696503264426458, guid: 482e2e04aff8dba40bee9003e893c2b6, type: 2}
+  - key: {fileID: -4038553887649991754, guid: 482e2e04aff8dba40bee9003e893c2b6, type: 2}
     value: {fileID: 555874309}
   m_ExposedReferences:
     m_References: []
@@ -59477,7 +59477,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6490760238240157617, guid: bce6604a24e79fd45b22f86b4e74344b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 170
+      value: 160
       objectReference: {fileID: 0}
     - target: {fileID: 6490760238240157617, guid: bce6604a24e79fd45b22f86b4e74344b, type: 3}
       propertyPath: m_LocalRotation.w
