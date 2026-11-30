@@ -16,6 +16,7 @@ namespace GasSafari.Raft
         private RaftBuoyancy buoyancy;
         private int intactMask = ALL_INTACT;
         private float sinkTimer;
+        private bool networkReplica;
 
         public bool HasShield { get; private set; }
         public bool IsSinking { get; private set; }
@@ -54,7 +55,7 @@ namespace GasSafari.Raft
 
         public bool PopChamber(int chamber)
         {
-            if (IsSinking || !IsIntact(chamber))
+            if (networkReplica || IsSinking || !IsIntact(chamber))
                 return false;
 
             if (HasShield)
@@ -75,7 +76,7 @@ namespace GasSafari.Raft
 
         public void Repair(int chamber)
         {
-            if (IsIntact(chamber))
+            if (networkReplica || IsIntact(chamber))
                 return;
 
             intactMask |= 1 << chamber;
@@ -85,12 +86,16 @@ namespace GasSafari.Raft
 
         public void GiveShield()
         {
-            HasShield = true;
+            if (!networkReplica)
+                HasShield = true;
         }
 
         // Restaura un estado guardado (checkpoint). Cancela el hundimiento.
         public void SetState(int mask)
         {
+            if (networkReplica)
+                return;
+
             IsSinking = false;
             for (int i = 0; i < CHAMBER_COUNT; i++)
             {
@@ -100,6 +105,15 @@ namespace GasSafari.Raft
                 buoyancy.SetChamberFactor(i, intact ? 1f : balance.poppedFactor);
             }
             intactMask = mask & ALL_INTACT;
+        }
+
+        internal void SetNetworkReplica() => networkReplica = true;
+
+        internal void ApplyNetworkState(int mask, bool sinking, bool shield)
+        {
+            intactMask = mask & ALL_INTACT;
+            IsSinking = sinking;
+            HasShield = shield;
         }
 
         private void StartSinking()
@@ -112,7 +126,7 @@ namespace GasSafari.Raft
 
         private void Update()
         {
-            if (!IsSinking || sinkTimer <= 0f)
+            if (networkReplica || !IsSinking || sinkTimer <= 0f)
                 return;
 
             sinkTimer -= Time.deltaTime;
@@ -122,6 +136,9 @@ namespace GasSafari.Raft
 
         private void OnCollisionEnter(Collision collision)
         {
+            if (networkReplica)
+                return;
+
             int layer = collision.gameObject.layer;
             if (layer != GameLayers.Environment && layer != GameLayers.Hazard && layer != GameLayers.Raft)
                 return;

@@ -153,7 +153,7 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 
 ## M8 · Online (9 nov)
 - [x] **M8-01** `NetSession`: autenticación anónima, Relay y Lobby · netcode-ngo · 10 §14 · hecho 2026-11-29 (PV-42) · Editor como anfitrión y build de Windows como invitado conectados por Relay DTLS con NGO 1.15.1 durante 32 s. Ambos vieron dos jugadores y la lista se actualizó al salir el invitado. [Prueba manual](13-prueba-online.md).
-- [ ] **M8-02** Balsa con autoridad del anfitrión + `RemoteCommandSource` · netcode-ngo · 10 §14
+- [ ] **M8-02** Balsa con autoridad del anfitrión + `RemoteCommandSource` · netcode-ngo · 10 §14 · Implementada en PV-43. UDP local en Play Mode: 60,01 s, diferencia máxima de 0,543 m y reconexión verificada. [Prueba manual](13-prueba-online.md#m8-02--balsa-con-autoridad-del-anfitrión). BLOQUEADO: falta la prueba de aceptación entre el editor y un build de Windows.
 - [ ] **M8-03** Replicación de avatares (asiento, estado, gas) · netcode-ngo · 10 §14
 - [ ] **M8-04** Escenas en red + UI de sala con código · netcode-ngo, ui-hud · 07 §2
 - [ ] **M8-05** Desconexión → bot · netcode-ngo, bot-ai · 10 §14
