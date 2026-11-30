@@ -15,12 +15,15 @@ namespace GasSafari.Online
         private NetRoomConnection connection;
         private NetRoomMonitor monitor;
         private bool hosting;
+        private string trialRoomCode;
         private bool previousRunInBackground;
 
+        internal static OnlineMatch CurrentMatch => instance != null ? instance.Match : null;
+        internal OnlineMatch Match { get; private set; }
         public event Action Changed;
         public bool IsBusy { get; private set; }
         public string StatusKey { get; private set; }
-        public string RoomCode => room.Code;
+        public string RoomCode => room.Code ?? trialRoomCode;
         public string HostId => room.HostId;
         public string PlayerId => room.PlayerId;
         public int PlayerCount => room.PlayerCount;
@@ -37,6 +40,14 @@ namespace GasSafari.Online
         {
             DontDestroyOnLoad(gameObject);
             connection = new NetRoomConnection(gameObject);
+            Match = new OnlineMatch(connection.Manager, Progression.GameCatalog.Instance, () => _ = LeaveAsync());
+            Match.LoadFailed += () => SetStatus("online.error.scene");
+            Match.Changed += () => Changed?.Invoke();
+            connection.Manager.ConnectionApprovalCallback = (_, response) =>
+            {
+                response.Approved = Match.IsInRoom;
+                response.CreatePlayerObject = false;
+            };
         }
 
         private void OnEnable()
@@ -59,7 +70,7 @@ namespace GasSafari.Online
 
         public Task JoinAsync(string input)
         {
-            if (IsBusy || room.Id != null)
+            if (IsBusy || RoomCode != null)
                 return Task.CompletedTask;
             string code = OnlineRoomCode.Normalize(input);
             if (code != null)
@@ -68,9 +79,13 @@ namespace GasSafari.Online
             return Task.CompletedTask;
         }
 
-        private async Task OpenAsync(bool create, string code)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal Task OpenRelayTrialAsync(string relayCode = null) => OpenAsync(relayCode == null, relayCode, true);
+#endif
+
+        private async Task OpenAsync(bool create, string code, bool relayTrial = false)
         {
-            if (IsBusy || room.Id != null)
+            if (IsBusy || RoomCode != null)
                 return;
 
             IsBusy = true;
@@ -92,19 +107,34 @@ namespace GasSafari.Online
                     string relayCode = await NetRoomConnection.GetCodeAsync(allocation.AllocationId);
                     phase = "online.error.connection";
                     connection.StartHost(allocation);
-                    phase = "online.error.lobby";
-                    await room.CreateAsync(relayCode, allocation.AllocationId);
+                    Match.Attach();
+                    if (relayTrial)
+                        trialRoomCode = relayCode;
+                    else
+                    {
+                        phase = "online.error.lobby";
+                        await room.CreateAsync(relayCode, allocation.AllocationId);
+                    }
                 }
                 else
                 {
                     phase = "online.error.lobby";
-                    string relayCode = await room.JoinAsync(code);
+                    string relayCode = relayTrial ? code : await room.JoinAsync(code);
                     phase = "online.error.relay";
                     var allocation = await NetRoomConnection.JoinAsync(relayCode);
                     phase = "online.error.connection";
-                    await connection.StartClientAsync(allocation);
-                    phase = "online.error.lobby";
-                    await room.RegisterAllocationAsync(allocation.AllocationId);
+                    var connecting = connection.StartClientAsync(allocation);
+                    if (connection.Manager.IsListening)
+                        Match.Attach();
+                    await connecting;
+                    Match.RequestRoom();
+                    if (relayTrial)
+                        trialRoomCode = code;
+                    else
+                    {
+                        phase = "online.error.lobby";
+                        await room.RegisterAllocationAsync(allocation.AllocationId);
+                    }
                 }
 
                 if (!connection.Manager.IsListening || connection.Manager.ShutdownInProgress ||
@@ -114,7 +144,8 @@ namespace GasSafari.Online
                     throw new InvalidOperationException("NGO disconnected while opening the room.");
                 }
 
-                monitor = new NetRoomMonitor(room, hosting, SetStatus, OnTransportFailed);
+                if (!relayTrial)
+                    monitor = new NetRoomMonitor(room, hosting, SetStatus, OnTransportFailed);
                 IsBusy = false;
                 SetStatus("online.connected");
             }
@@ -132,7 +163,7 @@ namespace GasSafari.Online
 
         public async Task LeaveAsync(string reason = null)
         {
-            if (IsBusy || room.Id == null)
+            if (IsBusy || RoomCode == null)
                 return;
             IsBusy = true;
             SetStatus("online.leaving");
@@ -143,7 +174,7 @@ namespace GasSafari.Online
 
         public void ClearStatus()
         {
-            if (!IsBusy && room.Id == null && StatusKey != null)
+            if (!IsBusy && RoomCode == null && StatusKey != null)
                 SetStatus(null);
         }
 
@@ -155,9 +186,15 @@ namespace GasSafari.Online
                 monitor = null;
             }
 
+            bool inLevel = Match.IsPlaying;
+            Match.Detach();
+            await connection.StopAsync();
+            if (inLevel)
+                Match.ExitToMenu();
+
             bool released = await NetRoomMonitor.ReleaseAsync(room, hosting);
             room.Clear();
-            await connection.StopAsync();
+            trialRoomCode = null;
             Application.runInBackground = previousRunInBackground;
             return released;
         }
@@ -170,7 +207,7 @@ namespace GasSafari.Online
 
         private void OnTransportFailed()
         {
-            if (!IsBusy && room.Id != null)
+            if (!IsBusy && RoomCode != null)
                 _ = LeaveAsync("online.error.disconnected");
         }
 

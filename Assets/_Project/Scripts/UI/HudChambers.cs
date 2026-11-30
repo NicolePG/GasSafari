@@ -15,10 +15,18 @@ namespace GasSafari.UI
         [SerializeField] private Color poppedColor = new Color(0.45f, 0.45f, 0.45f);
 
         private RaftChambers chambers;
+        private Online.NetworkRaft replica;
 
         public void Bind(LevelManager level)
         {
             chambers = level.Raft.GetComponent<RaftChambers>();
+            if (level.IsReplica)
+            {
+                replica = level.Raft.GetComponent<Online.NetworkRaft>();
+                replica.ChambersChanged += Refresh;
+                Refresh();
+                return;
+            }
             GameEvents.OnChamberPopped += OnChanged;
             GameEvents.OnChamberRepaired += OnChanged;
             GameEvents.OnRespawn += Refresh;
@@ -33,6 +41,8 @@ namespace GasSafari.UI
             GameEvents.OnChamberRepaired -= OnChanged;
             GameEvents.OnRespawn -= Refresh;
             GameEvents.OnPowerUp -= OnPowerUp;
+            if (replica != null)
+                replica.ChambersChanged -= Refresh;
             if (chambers != null)
                 chambers.ShieldConsumed -= Refresh;
         }

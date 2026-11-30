@@ -32,6 +32,17 @@ namespace GasSafari.Level
 
         private void Start()
         {
+            if (level.IsReplica)
+                return;
+            if (level.HasBegun)
+                Bind();
+            else
+                level.Began += Bind;
+        }
+
+        private void Bind()
+        {
+            level.Began -= Bind;
             stats.Bind(level);
             recorder.Bind(level, stats);
             level.StateChanged += OnStateChanged;
@@ -40,7 +51,16 @@ namespace GasSafari.Level
         private void OnDestroy()
         {
             if (level != null)
+            {
+                level.Began -= Bind;
                 level.StateChanged -= OnStateChanged;
+            }
+        }
+
+        internal void ApplyOnlineResults(LevelResults results)
+        {
+            Results = results;
+            ResultsReady?.Invoke(results);
         }
 
         private void OnStateChanged(LevelState state)

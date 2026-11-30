@@ -15,7 +15,9 @@ namespace GasSafari.Online
     public sealed partial class NetworkCrew : NetworkBehaviour
     {
         private const int Capacity = GameSession.MAX_PLAYERS;
-        private const ulong BotOwner = ulong.MaxValue;
+        private const ulong BotOwner = OnlineRoster.BotOwner;
+        internal event Action CrewChanged;
+        internal event Action<float> TeamChargeChanged;
         private readonly NetworkAvatar[] avatars = new NetworkAvatar[Capacity];
         private readonly uint[] generations = new uint[Capacity];
         private readonly NetworkVariable<byte> teamCharge = new NetworkVariable<byte>();
@@ -47,10 +49,13 @@ namespace GasSafari.Online
         {
             if (IsServer)
             {
-                if (roster.Count == 0)
+                for (int i = 0; i < Capacity; i++)
                 {
-                    for (int i = 0; i < Capacity; i++)
-                        roster.Add(default);
+                    var empty = new NetworkAvatarState { Generation = generations[i] };
+                    if (i >= roster.Count)
+                        roster.Add(empty);
+                    else
+                        roster[i] = empty;
                 }
                 NetworkManager.OnClientDisconnectCallback += ReleaseSeat;
                 NetworkManager.NetworkTickSystem.Tick += PublishRoster;
@@ -58,9 +63,11 @@ namespace GasSafari.Online
                 return;
             }
 
+            teamCharge.OnValueChanged += OnTeamChargeChanged;
             roster.OnListChanged += OnRosterChanged;
             for (int i = 0; i < roster.Count; i++)
                 ApplyRosterEntry(i);
+            NetSession.CurrentMatch?.AttachReplica(this);
         }
 
         public override void OnNetworkDespawn()
@@ -71,13 +78,11 @@ namespace GasSafari.Online
                 NetworkManager.NetworkTickSystem.Tick -= PublishRoster;
                 superFart.Launched -= OnSuperFart;
                 for (int i = 0; i < roster.Count; i++)
-                {
                     RemoveAvatar(i);
-                    roster[i] = new NetworkAvatarState { Generation = generations[i] };
-                }
             }
             else
             {
+                teamCharge.OnValueChanged -= OnTeamChargeChanged;
                 roster.OnListChanged -= OnRosterChanged;
                 for (int i = 0; i < Capacity; i++)
                     RemoveAvatar(i);
@@ -129,15 +134,37 @@ namespace GasSafari.Online
                 AssignSeat(sender, character, source);
         }
 
-        private bool AssignSeat(ulong owner, byte selection, IPlayerCommandSource source)
+        internal bool AssignMatchSeat(int seat, ulong owner, byte character, IPlayerCommandSource source)
+        {
+            if (!IsServer || !IsSpawned)
+                return false;
+            var input = owner == NetworkManager.LocalClientId && source != null ? new NetworkCommandInput(source) : source;
+            return AssignSeat(owner, character, input, seat);
+        }
+
+        internal void BindReplicaInput(IPlayerCommandSource source)
+        {
+            int seat = LocalSeat;
+            if (IsServer || source == null)
+                return;
+            localInput = new NetworkCommandInput(source);
+            if (seat >= 0)
+            {
+                localInput.Bind(avatars[seat].Avatar);
+                commands.SetLocalSource(localInput);
+            }
+        }
+
+        private bool AssignSeat(ulong owner, byte selection, IPlayerCommandSource source, int slot = -1)
         {
             var character = selection > 0 && selection <= catalog.characters.Length
                 ? catalog.characters[selection - 1] : null;
             if (character == null || character.prefab == null || (owner != BotOwner && FindSeat(owner) >= 0) ||
                 IsCharacterTaken(character))
                 return false;
-            int slot = FindEmptySeat();
             if (slot < 0)
+                slot = FindEmptySeat();
+            if (slot < 0 || roster[slot].Occupied)
                 return false;
 
             uint generation = ++generations[slot];
@@ -165,6 +192,7 @@ namespace GasSafari.Online
                 return;
             RemoveAvatar(slot);
             roster[slot] = new NetworkAvatarState { Generation = generations[slot] };
+            CrewChanged?.Invoke();
         }
 
         private void RemoveAvatar(int slot)
@@ -196,6 +224,9 @@ namespace GasSafari.Online
                     return i;
             return -1;
         }
+
+        private void OnTeamChargeChanged(byte previous, byte current) =>
+            TeamChargeChanged?.Invoke(TeamCharge);
 
         private void PublishRoster()
         {

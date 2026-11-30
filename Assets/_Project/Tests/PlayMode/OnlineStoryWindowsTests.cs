@@ -1,0 +1,102 @@
+#if UNITY_EDITOR_WIN
+using System.Collections;
+using System.Diagnostics;
+using System.IO;
+using GasSafari.Core;
+using GasSafari.Level;
+using GasSafari.Online;
+using GasSafari.Save;
+using GasSafari.UI;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace GasSafari.Tests
+{
+    public sealed class OnlineStoryWindowsTests
+    {
+        [UnityTest, Explicit("Requires the Windows development build in Builds/M8-04 and a UGS project."), Timeout(520000)]
+        public IEnumerator EditorAndBuildFinishW1_1ThroughRelay() => Run(relayOnly: false);
+
+        [UnityTest, Explicit("Diagnostic when Unity Lobby is unavailable."), Timeout(520000)]
+        public IEnumerator EditorAndBuildFinishW1_1ThroughDirectRelay() => Run(relayOnly: true);
+
+        private static IEnumerator Run(bool relayOnly)
+        {
+            var root = Path.GetFullPath("Builds/M8-04");
+            var exe = Path.Combine(root, "GasSafari.exe");
+            Assert.IsTrue(File.Exists(exe), exe);
+            var folder = Path.Combine(root, "trial-" + System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
+            Directory.CreateDirectory(folder);
+            float deadline = Time.realtimeSinceStartup + OnlineStoryProbe.Timeout;
+            Process guest = null;
+            NetSession session = null;
+            try
+            {
+                yield return SceneManager.LoadSceneAsync("01_Titulo");
+                yield return OnlineStoryProbe.WaitUntil(() => Services.IsReady && MenuApp.Current?.Top != null, deadline);
+                Services.Progression.Initialize(new SaveSystem(Path.Combine(folder, "host-save.json")));
+                OnlineStoryProbe.ShowRoom();
+                session = NetSession.GetOrCreate();
+                var create = OnlineStoryProbe.OpenTestRoom(session, relayOnly);
+                yield return OnlineStoryProbe.WaitUntil(() => create.IsCompleted, deadline);
+                Assert.That(session.RoomCode, Is.Not.Null.And.Not.Empty, session.StatusKey);
+                OnlineStoryProbe.Click("ChooseCharacter");
+
+                string outcome = Path.Combine(folder, "guest.outcome");
+                string relayOption = relayOnly ? OnlineStoryProbe.RelayOnlyArgument : string.Empty;
+                guest = Process.Start(new ProcessStartInfo(exe)
+                {
+                    UseShellExecute = false,
+                    Arguments = $"{relayOption} -gasSafariProfile m804-trial {OnlineStoryProbe.GuestArgument} {session.RoomCode} \"{folder}\" " +
+                        $"-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{Path.Combine(folder, "guest.log")}\""
+                });
+                var startButton = GameObject.Find("Start")?.GetComponent<UnityEngine.UI.Button>();
+                Assert.IsNotNull(startButton);
+                var guestLabel = GameObject.Find("Player1").GetComponent<LocalizedText>();
+                bool GuestIsReady() => guestLabel.Label.text.Contains("Marty") && startButton.interactable;
+                yield return OnlineStoryProbe.WaitUntil(() => GuestIsReady() || File.Exists(outcome),
+                    Mathf.Min(deadline, Time.realtimeSinceStartup + 60f));
+                Assert.IsTrue(GuestIsReady(), File.Exists(outcome) ? File.ReadAllText(outcome) : "La sala sigue esperando al invitado.");
+                OnlineStoryProbe.Click("Start");
+                yield return OnlineStoryProbe.WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running,
+                    Mathf.Min(deadline, Time.realtimeSinceStartup + 45f));
+                var level = LevelManager.Current;
+                Assert.IsNotNull(level, session.StatusKey);
+                Assert.AreEqual("W1-1", level.Data.id);
+                Assert.AreEqual(4, level.Avatars.Count);
+                for (int i = 0; i < level.Avatars.Count; i++)
+                    Assert.IsNotNull(level.Avatars[i], "Cupo " + i);
+
+                var trial = new ExecutionLevel(level, folder, "host");
+                float inputDeadline = Mathf.Min(deadline, Time.realtimeSinceStartup + 12f);
+                yield return OnlineStoryProbe.WaitUntil(() => trial.ReceivedGuestCue, inputDeadline);
+                File.WriteAllText(Path.Combine(folder, "guest-command.txt"), trial.ReceivedGuestCue.ToString());
+                OnlineStoryProbe.Autopilot(trial);
+                yield return trial.Observe(deadline);
+                Assert.IsNotNull(trial.Results, "W1-1 no llegó a resultados.");
+                Assert.IsNotNull(Services.Progression.Data.FindLevel("W1-1"));
+                string signature = trial.ResultSignature;
+                OnlineStoryProbe.Click("Next");
+                yield return OnlineStoryProbe.WaitUntil(() => File.Exists(outcome), deadline);
+                Assert.IsTrue(File.Exists(outcome), "Sin confirmación del invitado.");
+                Assert.AreEqual("results=" + signature + ";saved=False;returned=True", File.ReadAllText(outcome));
+                Assert.IsInstanceOf<OnlineRoomScreen>(MenuApp.Current.Top);
+                Assert.IsTrue(trial.ReceivedGuestCue, "El pedo del invitado no llegó al anfitrión.");
+            }
+            finally
+            {
+                if (session != null)
+                    _ = session.LeaveAsync();
+                if (guest != null)
+                {
+                    if (!guest.HasExited)
+                        guest.CloseMainWindow();
+                    guest.Dispose();
+                }
+            }
+        }
+    }
+}
+#endif

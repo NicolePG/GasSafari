@@ -93,7 +93,7 @@ namespace GasSafari.Level
             var avatars = level.Avatars;
             for (int i = 0; i < avatars.Count; i++)
             {
-                if (sync.IsInGroup(avatars[i].GetComponent<FartThruster>()))
+                if (avatars[i] != null && sync.IsInGroup(avatars[i].GetComponent<FartThruster>()))
                     data.SyncGroups[i]++;
             }
         }

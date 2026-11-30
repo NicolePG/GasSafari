@@ -27,6 +27,7 @@ namespace GasSafari.VFX
         private CinemachineImpulseSource impulse;
         private CinemachineFramingTransposer body;
         private float distanceVelocity;
+        private Online.NetworkRaft networkRaft;
 
         public float Distance { get; private set; }
         public int TrackedSwimmers => swimmers.Count;
@@ -104,7 +105,9 @@ namespace GasSafari.VFX
             if (raft != null && group.FindMember(raft.transform) >= 0)
                 group.RemoveMember(raft.transform);
             raft = levelRaft;
-            group.AddMember(raft.transform, balance.cameraRaftWeight, raft.Radius);
+            networkRaft = raft != null ? raft.GetComponent<Online.NetworkRaft>() : null;
+            if (raft != null)
+                group.AddMember(raft.transform, balance.cameraRaftWeight, raft.Radius);
         }
 
         public void Shake(float force)
@@ -127,6 +130,8 @@ namespace GasSafari.VFX
 
         private void LateUpdate()
         {
+            if (raft == null)
+                return;
             for (int i = swimmers.Count - 1; i >= 0; i--)
             {
                 if (swimmers[i] != null && swimmers[i].IsOverboard)
@@ -146,7 +151,7 @@ namespace GasSafari.VFX
                 spread = Mathf.Max(spread, offset.magnitude);
             }
             target += Mathf.Clamp(spread - SWIMMER_SPREAD_FREE, 0f, SWIMMER_SPREAD_MAX) * 0.5f;
-            var velocity = raft.Body.velocity;
+            var velocity = networkRaft != null ? networkRaft.Velocity : raft.Body.velocity;
             velocity.y = 0f;
             target += Mathf.Clamp01(velocity.magnitude / balance.cameraZoomSpeedReference) * balance.cameraSpeedZoom;
 

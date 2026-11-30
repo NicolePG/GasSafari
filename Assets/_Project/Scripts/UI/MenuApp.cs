@@ -20,7 +20,8 @@ namespace GasSafari.UI
             MainMenu,
             WorldMap,
             // Pantalla de minijuegos al volver de uno (Fiesta).
-            Party
+            Party,
+            OnlineRoom
         }
 
         public static Start StartAt = Start.Splash;
@@ -103,6 +104,10 @@ namespace GasSafari.UI
             {
                 case MenuRequest.Start.MainMenu:
                     GoTo<MainMenuScreen>();
+                    break;
+                case MenuRequest.Start.OnlineRoom:
+                    GoTo<MainMenuScreen>();
+                    Push<OnlineRoomScreen>();
                     break;
                 case MenuRequest.Start.WorldMap:
                     GoTo<MainMenuScreen>();

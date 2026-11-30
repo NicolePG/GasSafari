@@ -76,6 +76,11 @@ namespace GasSafari.UI
         // Primer botón seleccionado al abrir.
         private void OnOpened(Core.PlayerSlot owner)
         {
+            bool online = Core.Services.Session.IsOnline;
+            restartCheckpoint.gameObject.SetActive(!online);
+            restartLevel.gameObject.SetActive(!online);
+            if (online)
+                BindButton(quit, "online.leave");
             panel.SetActive(true);
             votePanel.SetActive(false);
             if (EventSystem.current != null)

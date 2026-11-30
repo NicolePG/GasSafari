@@ -91,10 +91,32 @@ namespace GasSafari.Level
             brain.Attach(source, Services.IsReady ? Services.Session.BotConfig : null);
         }
 
+        internal Online.NetworkRaft PrepareOnlineRaft(GameObject prefab)
+        {
+            var position = hasStartPose ? startPosition : startGate.Position;
+            var rotation = hasStartPose ? startRotation : startGate.Rotation;
+            return Instantiate(prefab, position, rotation).GetComponent<Online.NetworkRaft>();
+        }
+
+        internal void SetOnlineRaft(Online.NetworkRaft raft)
+        {
+            Raft = raft.Raft;
+            if (!Raft.TryGetComponent<RaftWake>(out _))
+                Raft.gameObject.AddComponent<RaftWake>();
+        }
+
+        internal void SetOnlineCrew(Online.NetworkCrew crew)
+        {
+            avatars.Clear();
+            for (int seat = 0; seat < GameSession.MAX_PLAYERS; seat++)
+                avatars.Add(crew.GetAvatar(seat));
+        }
+
         public void SetInputLocked(bool locked)
         {
             for (int i = 0; i < avatars.Count; i++)
-                avatars[i].InputLocked = locked;
+                if (avatars[i] != null)
+                    avatars[i].InputLocked = locked;
         }
 
         private PlayerAvatar SpawnAvatar(PlayerSlot slot, RaftSeats seats, float angle)

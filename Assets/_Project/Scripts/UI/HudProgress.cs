@@ -17,8 +17,11 @@ namespace GasSafari.UI
         private CheckpointSystem checkpoints;
         private int mangoTotal;
         private int mangos;
+        private int replicaCheckpoint = -1;
+        private int replicaCheckpointTotal;
 
         public int Mangos => mangos;
+        internal int CheckpointIndex => replicaCheckpoint >= 0 ? replicaCheckpoint : checkpoints?.CurrentIndex ?? 0;
 
         public void Bind(LevelManager level, CheckpointSystem checkpointSystem, UIStrings uiStrings)
         {
@@ -47,6 +50,22 @@ namespace GasSafari.UI
 
         private void OnCheckpoint(int index) => RefreshCheckpoint();
 
+        internal void ApplyReplicaProgress(int index, int total, int collected)
+        {
+            if (mangos != collected)
+            {
+                mangos = collected;
+                RefreshMangos();
+            }
+            if (replicaCheckpoint == index && replicaCheckpointTotal == total)
+                return;
+            if (replicaCheckpoint >= 0 && replicaCheckpoint < index)
+                GameEvents.RaiseCheckpoint(index);
+            replicaCheckpoint = index;
+            replicaCheckpointTotal = total;
+            RefreshCheckpoint();
+        }
+
         private void RefreshMangos()
         {
             mangoText.SetText(strings.Get("hud.mangos"), mangos, mangoTotal);
@@ -54,7 +73,12 @@ namespace GasSafari.UI
 
         private void RefreshCheckpoint()
         {
-            if (checkpoints == null)
+            if (replicaCheckpoint >= 0)
+            {
+                checkpointText.SetText(strings.Get("hud.checkpoint_progress"), replicaCheckpoint, replicaCheckpointTotal);
+                return;
+            }
+            if (checkpoints == null || checkpoints.Active.Count == 0)
                 return;
             checkpointText.SetText(strings.Get("hud.checkpoint_progress"), checkpoints.CurrentIndex, checkpoints.Active.Count - 1);
         }

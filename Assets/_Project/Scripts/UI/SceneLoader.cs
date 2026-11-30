@@ -84,6 +84,38 @@ namespace GasSafari.UI
             Instance.Begin(MENU_SCENE, "Loading_W1", withTip: false);
         }
 
+        internal static void ShowNetworkLoading(LevelData level)
+        {
+            var loader = Instance;
+            string world = level != null && level.world != null ? level.world.id : "W1";
+            ShowPreview("Loading_" + world, 0.5f);
+            loader.tipBox.SetActive(level != null);
+            loader.group.blocksRaycasts = true;
+            loader.loading = true;
+            loader.tipText.SetKey(TipKeys[Random.Range(0, TipKeys.Length)]);
+            loader.StartCoroutine(loader.AnimateNetworkLoading());
+        }
+
+        private IEnumerator AnimateNetworkLoading()
+        {
+            while (loading)
+            {
+                float shown = Time.unscaledTime;
+                raft.anchoredPosition = new Vector2(-410f, 276f + Mathf.Sin(shown * 5f) * 8f);
+                raft.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(shown * 4f) * 6f);
+                yield return null;
+            }
+        }
+
+        internal static void HideNetworkLoading()
+        {
+            if (instance == null)
+                return;
+            HidePreview();
+            instance.group.blocksRaycasts = false;
+            instance.loading = false;
+        }
+
         // Muestra la pantalla de carga sin cargar nada (revisión de capturas y pruebas).
         public static void ShowPreview(string backgroundSprite, float progress = 0.6f)
         {

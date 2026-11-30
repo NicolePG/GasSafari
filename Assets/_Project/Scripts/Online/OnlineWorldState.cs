@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using GasSafari.Level;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace GasSafari.Online
+{
+    // Indices follow the authored scene hierarchy on both peers.
+    internal sealed class OnlineWorldState
+    {
+        private readonly List<OnlineWorldObject> objects = new List<OnlineWorldObject>();
+
+        public OnlineWorldState(Scene scene, bool authority)
+        {
+            var roots = scene.GetRootGameObjects();
+            Array.Sort(roots, (left, right) => left.transform.GetSiblingIndex().CompareTo(right.transform.GetSiblingIndex()));
+            foreach (var root in roots)
+            {
+                Collect(root.transform, false);
+                if (!authority)
+                    DisableSimulation(root);
+            }
+        }
+
+        private void Collect(Transform target, bool trackedParent)
+        {
+            bool tracked = trackedParent || target.TryGetComponent<Rigidbody>(out _);
+            if (!tracked)
+                foreach (var script in target.GetComponents<MonoBehaviour>())
+                    if (IsSimulation(script) && !(script is CheckpointSystem || script is CourseBounds))
+                    {
+                        tracked = true;
+                        break;
+                    }
+            if (tracked)
+                objects.Add(new OnlineWorldObject(target));
+
+            for (int i = 0; i < target.childCount; i++)
+                Collect(target.GetChild(i), tracked);
+        }
+
+        private static bool IsSimulation(MonoBehaviour script)
+        {
+            if (script == null)
+                return false;
+            var group = script.GetType().Namespace;
+            return group == "GasSafari.Hazards" || group == "GasSafari.PowerUps" ||
+                script is CheckpointSystem || script is CourseBounds ||
+                script is ActivateOnRaft || script is CraneZone || script is CraneFinale ||
+                script is StarMoment || script is StarMomentZone;
+        }
+
+        private static void DisableSimulation(GameObject root)
+        {
+            foreach (var script in root.GetComponentsInChildren<MonoBehaviour>(true))
+                if (IsSimulation(script))
+                    script.enabled = false;
+            foreach (var collider in root.GetComponentsInChildren<Collider>(true))
+                if (collider.isTrigger || collider.attachedRigidbody != null)
+                    collider.enabled = false;
+            foreach (var body in root.GetComponentsInChildren<Rigidbody>(true))
+            {
+                body.isKinematic = true;
+                body.detectCollisions = false;
+            }
+        }
+
+        public void WriteChanges(ref FastBufferWriter writer)
+        {
+            int start = writer.Position;
+            writer.WriteValueSafe(0);
+            int count = 0;
+            for (int i = 0; i < objects.Count; i++)
+            {
+                if (!objects[i].Capture())
+                    continue;
+                writer.WriteValueSafe(i);
+                objects[i].Write(ref writer);
+                count++;
+            }
+            int end = writer.Position;
+            writer.Seek(start);
+            writer.WriteValueSafe(count);
+            writer.Seek(end);
+        }
+
+        public void ApplyChanges(ref FastBufferReader reader)
+        {
+            reader.ReadValueSafe(out int count);
+            for (int i = 0; i < count; i++)
+            {
+                reader.ReadValueSafe(out int index);
+                var state = OnlineWorldObject.Read(ref reader);
+                if (index >= 0 && index < objects.Count)
+                    objects[index].Apply(state);
+            }
+        }
+    }
+}

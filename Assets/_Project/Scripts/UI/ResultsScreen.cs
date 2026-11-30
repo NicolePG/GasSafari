@@ -79,6 +79,14 @@ namespace GasSafari.UI
             StoryFlow.OnResults(level.Data, () => Show(results));
         }
 
+        internal void ConfigureOnlineResults(bool host)
+        {
+            next.gameObject.SetActive(host);
+            retry.gameObject.SetActive(false);
+            LocalizedText.Bind(next.GetComponentInChildren<TMP_Text>(true), "online.return_room");
+            LocalizedText.Bind(map.GetComponentInChildren<TMP_Text>(true), "online.leave");
+        }
+
         public void Show(LevelResults results)
         {
             panel.SetActive(true);
@@ -100,7 +108,7 @@ namespace GasSafari.UI
             ShowAwards(results);
             ShowReplay(results);
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(next.gameObject);
+                EventSystem.current.SetSelectedGameObject(next.gameObject.activeInHierarchy ? next.gameObject : map.gameObject);
         }
 
         // Avisos bajo el tiempo: balsa hundida (sin 3.ª estrella) o sección saltada con la Ayuda Real (máximo 1 estrella).
@@ -173,6 +181,11 @@ namespace GasSafari.UI
                     continue;
                 var award = results.Awards[i];
                 var avatar = level.Avatars[award.Player];
+                if (avatar == null)
+                {
+                    awardTexts[i].gameObject.SetActive(false);
+                    continue;
+                }
                 awardTexts[i].SetText(strings.Get("award." + award.Id) + "  J" + (award.Player + 1));
                 awardTexts[i].color = avatar.PlayerColor;
             }
@@ -189,7 +202,8 @@ namespace GasSafari.UI
             }
             replayTitle.SetText(strings.Get("results.who"));
             int culprit = results.Replay.Culprit;
-            var color = culprit >= 0 ? level.Avatars[culprit].PlayerColor : Color.white;
+            var avatar = culprit >= 0 && culprit < level.Avatars.Count ? level.Avatars[culprit] : null;
+            var color = avatar != null ? avatar.PlayerColor : Color.white;
             replay.Play(results.Replay, color, culprit >= 0 ? "J" + (culprit + 1) : string.Empty);
         }
 

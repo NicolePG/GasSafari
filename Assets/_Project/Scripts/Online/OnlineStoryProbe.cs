@@ -1,0 +1,127 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
+using System.Collections;
+using System.IO;
+using GasSafari.Core;
+using GasSafari.Level;
+using GasSafari.Save;
+using GasSafari.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GasSafari.Online
+{
+    // Opt-in Windows guest for the two-process acceptance test.
+    public sealed class OnlineStoryProbe : MonoBehaviour
+    {
+        public const string GuestArgument = "-gasSafariOnlineTrial";
+        public const float Timeout = 480f;
+        public const string RelayOnlyArgument = "-gasSafariRelayOnly";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            if (Application.isEditor)
+                return;
+            var args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, GuestArgument);
+            if (index >= 0 && index + 2 < args.Length)
+            {
+                var runner = new GameObject(nameof(OnlineStoryProbe)).AddComponent<OnlineStoryProbe>();
+                DontDestroyOnLoad(runner);
+                bool relayOnly = Array.IndexOf(args, RelayOnlyArgument) >= 0;
+                runner.StartCoroutine(runner.RunGuest(args[index + 1], args[index + 2], relayOnly));
+            }
+        }
+
+        public static void Autopilot(ExecutionLevel level)
+        {
+            foreach (var avatar in level.Manager.Avatars)
+                RaftSpawner.AttachBot(avatar, new PlayerSlot(0, avatar.PlayerColor, null, null)
+                    { IsBot = true, Character = avatar.Character });
+        }
+
+        private static Button FindButton(string name) => GameObject.Find(name)?.GetComponent<Button>();
+
+        public static void Click(string name)
+        {
+            var button = FindButton(name);
+            if (button != null && button.interactable)
+                button.onClick.Invoke();
+        }
+
+        public static void ShowRoom()
+        {
+            MenuApp.Current.GoTo<MainMenuScreen>();
+            MenuApp.Current.Push<OnlineRoomScreen>();
+        }
+
+        public static System.Threading.Tasks.Task OpenTestRoom(NetSession session, bool relayOnly) =>
+            relayOnly ? session.OpenRelayTrialAsync() : session.CreateAsync();
+
+        private IEnumerator RunGuest(string code, string folder, bool relayOnly)
+        {
+            string outcome = Path.Combine(folder, "guest.outcome");
+            string stage = Path.Combine(folder, "guest.stage");
+            float deadline = Time.realtimeSinceStartup + Timeout;
+            yield return WaitUntil(() => Services.IsReady && MenuApp.Current?.Top != null, deadline);
+            Services.Progression.Initialize(new SaveSystem(Path.Combine(folder, "guest-save.json")));
+            ShowRoom();
+            var session = NetSession.GetOrCreate();
+            if (relayOnly)
+                _ = session.OpenRelayTrialAsync(code);
+            else
+                _ = session.JoinAsync(code);
+            yield return WaitUntil(() => !session.IsBusy, deadline);
+            if (session.RoomCode != code)
+            {
+                Finish(outcome, "join " + session.StatusKey);
+                yield break;
+            }
+            File.WriteAllText(stage, "connected");
+            float selectionDeadline = Mathf.Min(deadline, Time.realtimeSinceStartup + 20f);
+            yield return WaitUntil(() => FindButton("ChooseCharacter")?.interactable == true, selectionDeadline);
+            if (FindButton("ChooseCharacter")?.interactable != true)
+            {
+                Finish(outcome, "selection unavailable: seat " + session.Match.LocalSeat);
+                yield break;
+            }
+            Click("ChooseCharacter");
+            File.WriteAllText(stage, "character confirmed: seat " + session.Match.LocalSeat);
+            yield return WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running, deadline);
+            var level = LevelManager.Current;
+            if (level == null || level.Data.id != "W1-1" || level.State != LevelState.Running)
+            {
+                Finish(outcome, "load " + session.StatusKey);
+                yield break;
+            }
+            var trial = new ExecutionLevel(level, folder, "guest");
+            yield return trial.ObserveWithGuestInput(deadline);
+            if (trial.Results == null)
+            {
+                Finish(outcome, "finish timed out");
+                yield break;
+            }
+            string signature = trial.ResultSignature;
+            bool saved = Services.Progression.Data.FindLevel("W1-1") != null;
+            yield return WaitUntil(() => MenuApp.Current != null && MenuApp.Current.Top is OnlineRoomScreen, deadline);
+            bool returned = MenuApp.Current != null && MenuApp.Current.Top is OnlineRoomScreen && session.RoomCode == code;
+            File.WriteAllText(outcome, "results=" + signature + ";saved=" + saved + ";returned=" + returned);
+            yield return session.LeaveAsync();
+            Application.Quit(saved || !returned ? 1 : 0);
+        }
+
+        private static void Finish(string path, string error)
+        {
+            File.WriteAllText(path, error);
+            Application.Quit(1);
+        }
+
+        public static IEnumerator WaitUntil(Func<bool> condition, float deadline)
+        {
+            while (!condition() && Time.realtimeSinceStartup < deadline)
+                yield return null;
+        }
+    }
+}
+#endif

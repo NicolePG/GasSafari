@@ -20,6 +20,8 @@ namespace GasSafari.Progression
         public CosmeticData[] cosmetics = new CosmeticData[0];
         public AchievementData[] achievements = new AchievementData[0];
         public GameModeData[] modes = new GameModeData[0];
+        [SerializeField] private GameObject networkRaftPrefab;
+        public GameObject NetworkRaftPrefab => networkRaftPrefab;
         public UI.PlayerPalette playerPalette;
         public Characters.HatAnchorSet hatAnchors;
         [Tooltip("GasSafariControls: el remapeo de Opciones trabaja sobre una copia")] public UnityEngine.InputSystem.InputActionAsset controls;

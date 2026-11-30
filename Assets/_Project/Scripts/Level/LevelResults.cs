@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 namespace GasSafari.Level
 {
+    [System.Serializable]
     public struct AwardResult
     {
         public string Id;

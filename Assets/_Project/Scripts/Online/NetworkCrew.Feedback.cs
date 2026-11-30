@@ -35,9 +35,11 @@ namespace GasSafari.Online
         private void ApplyRosterEntry(int slot)
         {
             var state = roster[slot];
-            if (avatars[slot] != null && (!state.Occupied || generations[slot] != state.Generation))
+            bool removed = avatars[slot] != null && (!state.Occupied || generations[slot] != state.Generation);
+            if (removed)
                 RemoveAvatar(slot);
 
+            bool changed = removed || (state.Occupied && avatars[slot] == null);
             generations[slot] = state.Generation;
             if (state.Occupied && avatars[slot] == null)
             {
@@ -51,6 +53,8 @@ namespace GasSafari.Online
                 }
             }
 
+            if (changed)
+                CrewChanged?.Invoke();
             for (int i = 0; i < pendingCues.Count; i++)
             {
                 var item = pendingCues[i];

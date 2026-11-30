@@ -449,16 +449,48 @@ namespace GasSafari.UI
             var all = AllCharacters;
             if (all.Length == 0 || column.Slot == null)
                 return;
-            int start = System.Array.IndexOf(all, column.Character);
+            var selected = NextCharacter(all, column.Character, direction, candidate => IsTaken(candidate, column));
+            if (selected != null)
+                SetCharacter(column, selected);
+        }
+
+        internal static CharacterData NextCharacter(CharacterData[] all, CharacterData current,
+            int direction, System.Predicate<CharacterData> isTaken)
+        {
+            int start = System.Array.IndexOf(all, current);
+            if (start < 0 && direction < 0)
+                start = 0;
             for (int step = 1; step <= all.Length; step++)
             {
                 var candidate = all[((start + direction * step) % all.Length + all.Length) % all.Length];
-                if (!IsTaken(candidate, column))
-                {
-                    SetCharacter(column, candidate);
-                    return;
-                }
+                if (!isTaken(candidate))
+                    return candidate;
             }
+            return null;
+        }
+
+        internal Column BuildOnlinePreview(Transform parent)
+        {
+            var column = BuildColumn(parent, 0);
+            column.Empty.SetActive(false);
+            column.Filled.SetActive(true);
+            column.ReadyButton.gameObject.SetActive(false);
+            column.DualButton.gameObject.SetActive(false);
+            column.ReadyBadge.SetActive(false);
+            column.TakenNote.SetActive(false);
+            column.RowHighlight[ROW_CHARACTER].gameObject.SetActive(false);
+            column.HatIcon.transform.parent.gameObject.SetActive(false);
+            column.GasIcon.transform.parent.gameObject.SetActive(false);
+            return column;
+        }
+
+        internal void ShowOnlinePreview(Column column, CharacterData character, int seat)
+        {
+            column.Tag.SetLiteral("J" + (seat + 1));
+            column.Tag.Label.color = PlayerColor(seat);
+            column.Ring.sprite = UiFactory.Sprite("Frame_J" + (seat + 1));
+            if (character != null)
+                RenderCharacter(column, character);
         }
 
         public void SetCharacter(Column column, CharacterData character)
@@ -944,21 +976,7 @@ namespace GasSafari.UI
                 column.ReadyButton.image.color = column.Ready ? new Color(0.65f, 1f, 0.65f) : Color.white;
 
                 if (character != null)
-                {
-                    column.Badge.sprite = UiFactory.Sprite("Portrait_" + character.id);
-                    column.Badge.enabled = column.Badge.sprite != null;
-                    column.Pose.sprite = UiFactory.Sprite("Select_" + character.id);
-                    column.Pose.enabled = column.Pose.sprite != null;
-                    column.Name.SetKey(character.NameKey);
-                    column.Role.SetKey(character.KeyBase + ".role");
-                    column.Ability.SetKey(character.KeyBase + ".ability_name");
-                    column.Difficulty.SetKey(DifficultyKey(character.id));
-                    SetBar(column, 0, character.gasCapacity);
-                    SetBar(column, 1, character.puffImpulse);
-                    SetBar(column, 2, character.blastForce);
-                    SetBar(column, 3, character.regenPerSecond);
-                    SetBar(column, 4, character.weight);
-                }
+                    RenderCharacter(column, character);
                 RefreshCosmeticRow(column, CosmeticCategory.Hat, column.HatIcon, column.HatValue, "Icon_Hat_H01_ZooCap", true);
                 RefreshCosmeticRow(column, CosmeticCategory.Gas, column.GasIcon, column.GasValue, "Icon_Gas_G01_Classic", false);
             }
@@ -968,6 +986,23 @@ namespace GasSafari.UI
             removeBot.interactable = BotCount > 0;
             addBot.interactable = FreeSlots() > 0;
             CheckAllReady();
+        }
+
+        private void RenderCharacter(Column column, CharacterData character)
+        {
+            column.Badge.sprite = UiFactory.Sprite("Portrait_" + character.id);
+            column.Badge.enabled = column.Badge.sprite != null;
+            column.Pose.sprite = UiFactory.Sprite("Select_" + character.id);
+            column.Pose.enabled = column.Pose.sprite != null;
+            column.Name.SetKey(character.NameKey);
+            column.Role.SetKey(character.KeyBase + ".role");
+            column.Ability.SetKey(character.KeyBase + ".ability_name");
+            column.Difficulty.SetKey(DifficultyKey(character.id));
+            SetBar(column, 0, character.gasCapacity);
+            SetBar(column, 1, character.puffImpulse);
+            SetBar(column, 2, character.blastForce);
+            SetBar(column, 3, character.regenPerSecond);
+            SetBar(column, 4, character.weight);
         }
 
         private static string Localized(string key) => LocalizedText.Table != null ? LocalizedText.Table.Get(key) : key;

@@ -186,10 +186,20 @@ namespace GasSafari.UI
             UiFactory.LinkVertical(local, create, join, back);
         }
 
+        public override void OnShow()
+        {
+            create.interactable = Services.Session.ModeId == ProgressionRules.MODE_STORY;
+            if (create.interactable)
+                UiFactory.LinkVertical(local, create, join, back);
+            else
+                UiFactory.LinkVertical(local, join, back);
+        }
+
         private void OpenOnline(bool join)
         {
             var screen = App.Get<OnlineRoomScreen>();
             screen.PreferCode = join;
+            screen.AllowCreate = Services.Session.ModeId == ProgressionRules.MODE_STORY;
             App.Push<OnlineRoomScreen>();
         }
     }

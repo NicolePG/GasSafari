@@ -122,3 +122,45 @@ Marca **Automatic Avatar Trial** en el editor antes de pulsar **Play**, y ejecut
 Pasaron 36 pruebas EditMode y 30 PlayMode. Con dos participantes NGO en el editor se verificaron la selección sin repetidos, el ángulo y la puntería, el agarre, el toque y su gasto de gas, la habilidad disparada por el invitado y el Súper Pedo al 100 %. La simulación de red usó 0, 25, 75 y 150 ms, y 2 % de pérdida con retardo. Se verificó que el avatar invitado fuera cinemático, que el bot se ejecutara solo en el anfitrión y que el cupo desconectado quedara libre y se pudiera volver a elegir. En el caso sin retardo se desconectó el invitado. En los casos simulados el anfitrión inició la desconexión y el invitado volvió a entrar en una conexión nueva.
 
 `TEST_Online_Raft` se mantuvo más de 30 s en Play Mode con un avatar anfitrión y la consola limpia. Queda pendiente generar el Development Build de Windows y medir al menos 60 s de reproducción visual y sonora con ambos procesos.
+
+## M8-04 · Sala, escenas y resultados de Historia
+
+### W1-1 con el editor y el Development Build de Windows
+
+1. Usa la misma revisión en ambas instancias y verifica la vinculación a UGS de la sección «Preparar dos instancias». Compila **Windows x86_64** con **Development Build** y la lista completa de escenas habitual, que empieza con `00_Boot` y `01_Titulo`. Guarda el ejecutable en `Builds/M8-04/GasSafari.exe`.
+2. Abre `Assets/_Project/Scenes/Juego/00_Boot.unity` y entra en Play Mode. Ejecuta `.BuildsM8-04GasSafari.exe -gasSafariProfile m804-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540`. Pon las ventanas lado a lado.
+3. En el editor entra en **Jugar → Historia → Crear sala online** y pulsa **Crear sala online**. Copia el código. En el ejecutable entra en **Jugar → Historia → Unirse con código**, escribe el código y pulsa **Unirse con código**. Confirma que ambas salas muestran a los dos jugadores y el mismo nivel.
+4. Con las flechas del carrusel elige **Alex** en el editor y **Marty** en el ejecutable. Pulsa **Elegir personaje** en cada instancia. Intenta apartar el mismo personaje para comprobar que solo un cupo puede tenerlo. Deja **W1-1 · Fuentes del Zoo** seleccionado en el editor y pulsa **Iniciar partida**. El invitado ve el nivel elegido por el anfitrión.
+5. Confirma que aparezca la pantalla de carga y que el nivel inicie con una sola balsa y cuatro animales. Los cupos libres son bots. Da un toque de **Espacio** en el ejecutable, mantén **Espacio** para la ráfaga y usa **Q/E** para apuntar, **A/D** para moverte por el borde y **F** para la habilidad. Repite en el editor. Registra por separado la respuesta de la balsa y los cambios visibles de cada avatar.
+6. Completa el canal de bancas, la rotonda de la estatua, el zigzag de fuentes y el salto de la fuente central. Sigue la salida hasta cruzar la meta. Antes de terminar, compara el índice de checkpoint, los mangos y las cámaras en ambas pantallas. Si la balsa se hunde o sale del cauce, confirma que reaparezca en el mismo checkpoint en ambas vistas.
+7. Compara tiempo, estrellas, mangos, frijolitos y premios de ambas pantallas. El progreso se registra en la sesión del anfitrión. Para comparar archivos de guardado, haz esta comprobación con dos perfiles de Windows o en dos equipos, porque el alias de Authentication solo separa la identidad de UGS.
+8. Pulsa **Volver a la sala** en el editor. Ambos deben ver el mismo código, las selecciones conservadas y los cupos libres. Al pulsar **Salir de la sala**, el invitado puede volver al menú con **Atrás**. Si el anfitrión cierra la sala, el invitado recibe el aviso de desconexión.
+
+### Qué registrar
+
+| Capa | Datos |
+|---|---|
+| M8-02 · Balsa | Autoridad del Rigidbody, respuesta al comando remoto, máximo desfase de posición y giros o saltos visibles. Para la medición de 60 s y la reconexión independiente, usa el banco M8-02 de arriba. |
+| M8-03 · Avatares | Cuatro animales y color por cupo, gas, movimiento, agarre, animación, audio y VFX por comando. Para habilidades, Súper Pedo y la prueba audiovisual sostenida con pérdida simulada, usa el banco M8-03. |
+| M8-04 · Sala y escena | Código, selección sin repetidos, inicio por el anfitrión, carga, cuenta regresiva, checkpoint y power-ups, meta, resultados iguales, guardado y regreso. Si hay un error, anota el paso, el proceso y el primer mensaje de consola relacionado. |
+
+### Decisiones de Historia online
+
+- **decisión provisional, pendiente de playtest** · Solo se crea sala en Historia. Empieza en W1-1 y el anfitrión puede recorrer los niveles de Historia incluidos en el build. Las viñetas de Historia se omiten en el flujo online.
+- **decisión provisional, pendiente de playtest** · Basta elegir un personaje para quedar listo. Al iniciar, los puestos libres se llenan con los personajes disponibles en orden de catálogo. Se bloquea el ingreso por código durante la carrera.
+- **decisión provisional, pendiente de playtest** · Solo el anfitrión guarda progreso, estrellas, récord, mangos y premios de Historia. Ambos ven el mismo resultado. El anfitrión decide el regreso de todo el equipo a la sala y cada invitado puede salir por su cuenta. El reemplazo por bot tras una desconexión durante la carrera queda para M8-05.
+- **decisión provisional, pendiente de playtest** · La sesión usa la dificultad del anfitrión. Los reinicios desde pausa quedan deshabilitados en online. Los peligros y power-ups de escena publican cambios visuales del anfitrión a 10 Hz. La física, los checkpoints y las reapariciones se resuelven en ese proceso.
+
+### Verificación del 29 de noviembre de 2026
+
+Pasaron 33 pruebas EditMode relacionadas. El Development Build de Windows se generó en `Builds/M8-04/GasSafari.exe`. La prueba PlayMode `OnlineStoryWindowsTests.EditorAndBuildFinishW1_1ThroughDirectRelay` conectó ese ejecutable con el editor por Relay DTLS en dos procesos. El invitado eligió personaje y envió un toque de teclado. El anfitrión activó el piloto automático para completar el recorrido. El ensayo tiene un límite de ocho minutos.
+
+| Capa | Observación |
+|---|---|
+| M8-02 · Balsa | 239,53 s en común y 2256 muestras alineadas por hora UTC. El Rigidbody del anfitrión simuló y el del invitado fue cinemático. El desfase máximo renderizado fue de 3,216 m a los 202,883 s, en el checkpoint 4. La medición incluye el retraso de interpolación. Queda pendiente repetir el banco de balsa y revisar el ajuste de interpolación si se reproduce el desfase. |
+| M8-03 · Avatares | Cuatro avatares en ambas instancias y 31 avisos de toque del invitado registrados en cada proceso. El gas del invitado bajó hasta 20,75 % en el anfitrión y 20,78 % en el ejecutable. Pendiente la comprobación audiovisual de agarre, habilidades, VFX y Súper Pedo. |
+| M8-04 · Sala y nivel | Ambos llegaron al checkpoint 5 y a meta con 237,645 s, 3 estrellas, 1 mango y 90 frijolitos. Solo el anfitrión guardó el nivel. Ambos procesos volvieron a la sala con el mismo código de la prueba. Se usó Relay directo para aislar el juego. El primer intento de crear por Unity Lobby falló con `Cannot resolve destination host`. |
+
+La prueba `OnlineStoryWindowsTests.EditorAndBuildFinishW1_1ThroughRelay` repitió el flujo normal con Unity Lobby después del error de DNS. Ambos procesos completaron W1-1 en **256,329 s**, con **3 estrellas, 2 mangos y 90 frijolitos**, y volvieron a la misma sala. Solo el anfitrión guardó. Hubo **258,28 s** de muestras en común, **2435 muestras** y **3,213 m** de desfase máximo de balsa a los 215,256 s, en el checkpoint 4. Ambos registraron **40 toques** del invitado y cuatro avatares. El gas mínimo del invitado fue **20,41 %** en el anfitrión y **20,39 %** en el ejecutable. Ambas pruebas PlayMode terminaron sin errores de juego en la consola del editor.
+
+La comprobación manual sigue pendiente para los efectos audiovisuales y para los objetos creados en tiempo de juego en niveles posteriores, como cocos o rocas desprendidas. La réplica de escena sincroniza los objetos precolocados y el estado de la balsa. Si esos objetos dinámicos afectan la lectura del peligro, la alternativa es replicar sus prefabs mediante NGO junto con sus señales visuales.

@@ -118,6 +118,8 @@ namespace GasSafari.Level
         // Un jugador solo reinicia al instante; con varios hay votación.
         public void RequestCheckpointRestart(PlayerSlot who)
         {
+            if (Services.Session.IsOnline)
+                return;
             int voters = HumanCount();
             if (voters <= 1)
             {

@@ -32,6 +32,8 @@ namespace GasSafari.Level
             PenaltyTime += seconds;
         }
 
+        internal void ApplyReplicaTime(float total) => RunTime = total;
+
         private void Update()
         {
             if (IsRunning)

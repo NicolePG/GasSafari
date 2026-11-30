@@ -1,3 +1,4 @@
+using System;
 using GasSafari.Raft;
 using GasSafari.Team;
 using Unity.Netcode;
@@ -21,6 +22,7 @@ namespace GasSafari.Online
         private RaftCommandChannel commands;
         private Behaviour[] authorityOnly;
 
+        internal event Action ChambersChanged;
         public RaftController Raft => raft;
         public RaftChambers Chambers => chambers;
         public RaftCommandChannel Commands => commands;
@@ -91,7 +93,16 @@ namespace GasSafari.Online
 
         private void OnChambersChanged(byte previous, byte current) => ApplyChambers(current);
 
-        private void ApplyChambers(byte state) =>
+        private void ApplyChambers(byte state)
+        {
             chambers.ApplyNetworkState(state, (state & Sinking) != 0, (state & Shield) != 0);
+            ChambersChanged?.Invoke();
+        }
+
+        internal void SnapToRespawn()
+        {
+            var body = raft.Body;
+            GetComponent<NetworkTransform>().Teleport(body.position, body.rotation, transform.localScale);
+        }
     }
 }

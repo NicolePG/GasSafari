@@ -40,7 +40,8 @@ namespace GasSafari.UI
 
         private void Start()
         {
-            if (LevelManager.Current != null && LevelManager.Current.Raft != null)
+            if (level == null && LevelManager.Current != null && LevelManager.Current.Raft != null &&
+                !Services.Session.IsOnline)
                 Bind(LevelManager.Current);
         }
 
@@ -56,6 +57,8 @@ namespace GasSafari.UI
 
         public void Bind(LevelManager manager)
         {
+            if (level == manager)
+                return;
             level = manager;
             var checkpoints = FindFirstObjectByType<CheckpointSystem>();
             timer.Bind(level, strings);
@@ -74,7 +77,8 @@ namespace GasSafari.UI
         {
             var avatars = manager.Avatars;
             for (int i = 0; i < avatars.Count; i++)
-                AddPlayer(avatars[i], i, i + 1);
+                if (avatars[i] != null)
+                    AddPlayer(avatars[i], i, i + 1);
         }
 
         // Carrera por Equipos: rehace los paneles con los animales de las dos balsas. place: 0 y 2 a la izquierda, 1 y 3 a
@@ -82,14 +86,25 @@ namespace GasSafari.UI
         public void ShowPlayers(System.Collections.Generic.IReadOnlyList<PlayerAvatar> avatars,
             System.Collections.Generic.IReadOnlyList<int> places, System.Collections.Generic.IReadOnlyList<int> numbers)
         {
+            ClearPlayers();
+            for (int i = 0; i < avatars.Count; i++)
+                AddPlayer(avatars[i], places[i], numbers[i]);
+        }
+
+        internal void RefreshOnlineCrew()
+        {
+            ClearPlayers();
+            BuildPlayers(level);
+        }
+
+        private void ClearPlayers()
+        {
             foreach (var widget in playerWidgets)
             {
                 if (widget != null)
                     Destroy(widget);
             }
             playerWidgets.Clear();
-            for (int i = 0; i < avatars.Count; i++)
-                AddPlayer(avatars[i], places[i], numbers[i]);
         }
 
         private void AddPlayer(PlayerAvatar avatar, int place, int number)

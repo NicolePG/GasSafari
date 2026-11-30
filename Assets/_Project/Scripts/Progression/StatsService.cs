@@ -159,7 +159,7 @@ namespace GasSafari.Progression
         {
             var stats = Stats;
             var manager = LevelManager.Current;
-            if (stats == null || manager == null || manager.State != LevelState.Running || manager.IsPaused)
+            if (stats == null || manager == null || manager.State != LevelState.Running || manager.IsPaused || manager.IsReplica)
             {
                 tracker.Valid = false;
                 return;

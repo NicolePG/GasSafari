@@ -1,4 +1,5 @@
 using GasSafari.Online;
+using GasSafari.Progression;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,9 +22,11 @@ namespace GasSafari.UI
         private Button copy;
         private Button leave;
         private bool wasBusy;
+        private OnlineRoomControls controls;
 
         internal bool PreferCode { get; set; }
-        public override Selectable FirstSelected => room.gameObject.activeSelf ? copy : PreferCode ? code : create;
+        internal bool AllowCreate { get; set; } = true;
+        public override Selectable FirstSelected => room.gameObject.activeSelf ? copy : PreferCode || !AllowCreate ? code : create;
 
         protected override void Build()
         {
@@ -43,18 +46,20 @@ namespace GasSafari.UI
             room = UiFactory.Rect("Room", Root);
             UiFactory.Stretch(room);
             roomCode = UiFactory.Label(room, "RoomCode", null, 62f, color: UiFactory.Gold, style: FontStyles.Bold).Outlined();
-            Place(roomCode.Label.rectTransform, 1000f, 96f, 229f);
+            PlaceRoom(roomCode.Label.rectTransform, 850f, 78f, 241f);
             copy = AddButton(room, "Copy", "online.copy", ButtonStyle.Blue, 123f,
                 () => GUIUtility.systemCopyBuffer = session.RoomCode);
-            var heading = UiFactory.Label(room, "Players", "online.players", 38f, style: FontStyles.Bold).Outlined();
-            Place(heading.Label.rectTransform, Width, 54f, 38f);
+            PlaceRoom((RectTransform)copy.transform, 570f, 65f, 168f);
+            var heading = UiFactory.Label(room, "Players", "online.players", 34f, style: FontStyles.Bold).Outlined();
+            PlaceRoom(heading.Label.rectTransform, Width, 50f, 105f);
             for (int index = 0; index < roster.Length; index++)
             {
                 roster[index] = UiFactory.Label(room, "Player" + index, null, 34f).Outlined();
-                Place(roster[index].Label.rectTransform, Width, 48f, -20f - 48f * index);
+                PlaceRoom(roster[index].Label.rectTransform, Width, 45f, 52f - 45f * index);
             }
             leave = AddButton(room, "Leave", "online.leave", ButtonStyle.Red, -245f, () => _ = session.LeaveAsync());
-            UiFactory.LinkVertical(copy, leave);
+            PlaceRoom((RectTransform)leave.transform, 570f, 64f, -295f);
+            controls = new OnlineRoomControls(App.Get<LobbyScreen>(), room, () => session.Match);
             room.gameObject.SetActive(false);
         }
 
@@ -93,6 +98,8 @@ namespace GasSafari.UI
             session = NetSession.GetOrCreate();
             session.ClearStatus();
             session.Changed += Refresh;
+            controls.Reset();
+            create.gameObject.SetActive(AllowCreate);
             Refresh();
         }
 
@@ -121,32 +128,49 @@ namespace GasSafari.UI
             bool viewChanged = room.gameObject.activeSelf != inRoom;
             room.gameObject.SetActive(inRoom);
             entry.gameObject.SetActive(!inRoom);
-            status.SetKey(session.StatusKey);
+            var match = session.Match;
+            if (inRoom && !match.IsInRoom)
+                status.SetKey("online.loading");
+            else if (inRoom && !match.IsHost && session.StatusKey == "online.connected")
+                status.SetKey("online.ping", match.Ping);
+            else
+                status.SetKey(session.StatusKey);
             create.interactable = join.interactable = back.interactable = code.interactable =
                 copy.interactable = leave.interactable = !session.IsBusy;
 
             if (inRoom)
             {
                 roomCode.SetKey("online.room_code", session.RoomCode);
+                var characters = GameCatalog.Instance.characters;
                 for (int index = 0; index < roster.Length; index++)
                 {
-                    bool occupied = index < session.PlayerCount;
-                    roster[index].gameObject.SetActive(occupied);
-                    if (!occupied)
+                    ulong owner = match.Roster.OwnerAt(index);
+                    byte character = match.Roster.CharacterAt(index);
+                    if (owner == OnlineRoster.EmptyOwner)
+                    {
+                        roster[index].SetKey("online.bot_slot");
                         continue;
-                    string player = session.PlayerAt(index);
-                    bool local = player == session.PlayerId;
-                    string key = player == session.HostId
+                    }
+
+                    bool local = index == match.LocalSeat;
+                    string key = owner == 0
                         ? local ? "online.host_you" : "online.host"
                         : local ? "online.player_you" : "online.player";
-                    roster[index].SetKey(key, index + 1);
+                    string role = LocalizedText.Table.Format(key, index + 1);
+                    string selection = character == 0 ? LocalizedText.Table.Get("online.choose_character")
+                        : LocalizedText.Table.Get(characters[character - 1].NameKey);
+                    roster[index].SetKey("online.seat", role, selection);
                 }
+                controls.Refresh(session.IsBusy);
             }
 
             if (!session.IsBusy && (viewChanged || wasBusy))
                 App.Select(FirstSelected);
             wasBusy = session.IsBusy;
         }
+
+        private static void PlaceRoom(RectTransform rect, float width, float height, float y) =>
+            UiFactory.Place(rect, new Vector2(0.5f, 0.5f), new Vector2(width, height), new Vector2(-340f, y));
 
         private static void Place(RectTransform rect, float width, float height, float verticalOffset)
         {

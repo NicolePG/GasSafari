@@ -27,8 +27,13 @@ namespace GasSafari.Online
                 NetworkTransport = transport,
                 TickRate = 30,
                 ClientConnectionBufferTimeout = ConnectTimeoutSeconds,
-                EnableSceneManagement = false
+                ConnectionApproval = true,
+                EnableSceneManagement = true,
+                ForceSamePrefabs = true
             };
+            var prefab = Progression.GameCatalog.Instance?.NetworkRaftPrefab;
+            if (prefab != null)
+                manager.AddNetworkPrefab(prefab);
         }
 
         public static Task<Allocation> AllocateAsync() =>

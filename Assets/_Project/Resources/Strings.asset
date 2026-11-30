@@ -214,6 +214,42 @@ MonoBehaviour:
   - key: mode.players
     text: '{0} jugadores'
     en: '{0} players'
+  - key: online.bot_slot
+    text: 'Bot al iniciar'
+    en: 'Bot when the run starts'
+  - key: online.choose_character
+    text: 'Eligiendo personaje'
+    en: 'Choosing a character'
+  - key: online.confirm_character
+    text: 'Elegir personaje'
+    en: 'Choose character'
+  - key: online.seat
+    text: '{0} · {1}'
+    en: '{0} · {1}'
+  - key: online.previous
+    text: '‹'
+    en: '‹'
+  - key: online.next
+    text: '›'
+    en: '›'
+  - key: online.level
+    text: '{0} · {1}'
+    en: '{0} · {1}'
+  - key: online.start
+    text: 'Iniciar partida'
+    en: 'Start game'
+  - key: online.return_room
+    text: 'Volver a la sala'
+    en: 'Return to room'
+  - key: online.loading
+    text: 'Esperando la carga del equipo…'
+    en: 'Waiting for the crew to load…'
+  - key: online.error.scene
+    text: 'No se pudo cargar la escena.'
+    en: 'Couldn''t load the scene.'
+  - key: online.ping
+    text: 'Estás en la sala · {0} ms'
+    en: 'In the room · {0} ms'
   - key: mode.story.name
     text: Historia
     en: Story

@@ -213,6 +213,18 @@ net.err.host_left,El anfitrión se fue. La sala se cierra.,The host left. The ro
 net.err.kicked,Te sacaron de la sala.,You were removed.,
 net.err.version,Tu versión del juego es distinta.,Your game version is different.,
 net.err.auth,No se pudo iniciar la sesión online.,Couldn't sign in online.,Authentication anónima de UGS
+online.bot_slot,Bot al iniciar,Bot when the run starts,Sala online M8-04
+online.choose_character,Eligiendo personaje,Choosing a character,Sala online M8-04
+online.confirm_character,Elegir personaje,Choose character,Sala online M8-04
+online.seat,{0} · {1},{0} · {1},Sala online M8-04
+online.previous,‹,‹,Sala online M8-04
+online.next,›,›,Sala online M8-04
+online.level,{0} · {1},{0} · {1},Sala online M8-04
+online.start,Iniciar partida,Start game,Sala online M8-04
+online.return_room,Volver a la sala,Return to room,Sala online M8-04
+online.loading,Esperando la carga del equipo…,Waiting for the crew to load…,Sala online M8-04
+online.error.scene,No se pudo cargar la escena.,Couldn't load the scene.,Sala online M8-04
+online.ping,Estás en la sala · {0} ms,In the room · {0} ms,Sala online M8-04
 net.err.relay,No se pudo crear la sala.,Couldn't create the room.,Fallo de Relay / Lobby
 net.player_joined,{0} se unió,{0} joined,Aviso en sala ({0} = nombre del jugador)
 net.player_left,{0} se fue,{0} left,Aviso en sala

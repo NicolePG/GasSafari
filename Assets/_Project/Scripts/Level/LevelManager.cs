@@ -40,6 +40,9 @@ namespace GasSafari.Level
         private RaftFlowReceiver flow;
         private float stateTimer;
         private bool hasBegun;
+        private bool online;
+        private bool replica;
+        private int replicaCountdown = -1;
 
         public static LevelManager Current { get; private set; }
 
@@ -54,7 +57,9 @@ namespace GasSafari.Level
         public RaftController Raft => spawner.Raft;
         public LevelTimer Timer => timer;
         // 3, 2, 1 y 0 = ¡YA!; -1 fuera de la cuenta.
-        public int CountdownValue => countdown.Value;
+        public int CountdownValue => replica ? replicaCountdown : countdown.Value;
+        public bool IsReplica => replica;
+        internal event Action Began;
         public IReadOnlyList<PlayerAvatar> Avatars => spawner.Avatars;
 
         public event Action<LevelState> StateChanged;
@@ -71,7 +76,7 @@ namespace GasSafari.Level
 
         private void Start()
         {
-            if (!hasBegun)
+            if (!hasBegun && !online)
                 Begin(Services.IsReady ? Services.Session.Players : Array.Empty<PlayerSlot>());
         }
 
@@ -100,17 +105,45 @@ namespace GasSafari.Level
         // Crea la balsa y deja el nivel en Intro. Start lo llama solo con los jugadores de la sesión.
         public void Begin(IReadOnlyList<PlayerSlot> slots)
         {
+            spawner.Spawn(slots);
+            BeginPrepared();
+        }
+
+        internal void PrepareOnline(bool isReplica)
+        {
+            online = true;
+            replica = isReplica;
+        }
+
+        internal void BeginPrepared()
+        {
             hasBegun = true;
             Subscribe();
             // Música del nivel con sus capas (docs/08 §5).
             if (data != null && Services.IsReady && Services.Music != null)
                 Services.Music.PlayLevel(data.musicId, data.isBoss);
-            spawner.Spawn(slots);
             flow = spawner.Raft.GetComponent<RaftFlowReceiver>();
             timer.ResetTimer();
             SetFrozen(true);
             stateTimer = introDuration;
             SetState(LevelState.Intro);
+            Began?.Invoke();
+        }
+
+        internal void ApplyReplicaState(LevelState state, float total, int countdownValue)
+        {
+            timer.ApplyReplicaTime(total);
+            if (State != state)
+            {
+                if (State == LevelState.Countdown && state == LevelState.Running)
+                    CountdownTick?.Invoke(0);
+                SetState(state);
+            }
+            if (replicaCountdown == countdownValue)
+                return;
+            replicaCountdown = countdownValue;
+            if (countdownValue >= 0)
+                CountdownTick?.Invoke(countdownValue);
         }
 
         private void Subscribe()
@@ -147,7 +180,7 @@ namespace GasSafari.Level
 
         private void Update()
         {
-            if (!hasBegun || IsPaused)
+            if (!hasBegun || IsPaused || replica)
                 return;
 
             switch (State)
