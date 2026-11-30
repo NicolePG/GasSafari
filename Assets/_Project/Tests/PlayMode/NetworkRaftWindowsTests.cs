@@ -22,17 +22,17 @@ namespace GasSafari.Tests
         private const string HostCsv = "balsa-anfitrion.csv";
         private const string GuestCsv = "balsa-invitado.csv";
 
-        [UnityTest, Explicit("Requires the Windows raft probe in Builds/PV-47-Raft."), Timeout(300000)]
+        [UnityTest, Explicit("Requires the Windows raft probe in Builds/PV-52-Raft."), Timeout(300000)]
         public IEnumerator MeasureBefore() => Measure("antes", false, 17700);
 
-        [UnityTest, Explicit("Requires the Windows raft probe in Builds/PV-47-Raft."), Timeout(300000)]
-        public IEnumerator MeasureAfter() => Measure("despues", true, 18000);
+        [UnityTest, Explicit("Requires the Windows raft probe in Builds/PV-52-Raft."), Timeout(300000)]
+        public IEnumerator MeasureAfter() => Measure("rapida", true, 18000);
 
         private static IEnumerator Measure(string phase, bool applyTarget, int firstPort)
         {
-            var exe = Path.GetFullPath("Builds/PV-47-Raft/GasSafari.exe");
+            var exe = Path.GetFullPath("Builds/PV-52-Raft/GasSafari.exe");
             Assert.IsTrue(File.Exists(exe), exe);
-            string results = Path.Combine("Builds", "PV-47-Raft-Mediciones", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"), phase);
+            string results = Path.Combine("Builds", "PV-52-Raft-Mediciones", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"), phase);
             bool metTarget = false;
             bool checkedAuthority = true;
             foreach (int delay in new[] { 25, 75, 150 })
@@ -45,6 +45,7 @@ namespace GasSafari.Tests
                 RaftNetworkProbe.TrialDelayMs = delay;
                 RaftNetworkProbe.TrialCaptureDirectory = folder;
                 RaftNetworkProbe.TrialPort = (ushort)(firstPort + delay);
+                RaftNetworkProbe.TrialFastTiming = applyTarget;
                 RaftNetworkProbe probe = null;
                 NetworkManager manager = null;
                 Process guest = null;
@@ -81,6 +82,7 @@ namespace GasSafari.Tests
                 {
                     RaftNetworkProbe.TrialDelayMs = null;
                     RaftNetworkProbe.TrialCaptureDirectory = null;
+                    RaftNetworkProbe.TrialFastTiming = false;
                     if (guest != null)
                     {
                         if (!guest.HasExited)
@@ -99,17 +101,18 @@ namespace GasSafari.Tests
 
                 var host = ReadSamples(hostCsv, captureStartedUtc);
                 var replica = ReadSamples(guestCsv, captureStartedUtc);
-                double max = Compare(host, replica);
+                var metrics = Compare(host, replica, applyTarget ? RaftNetworkProbe.FastTrialTickRate : RaftNetworkProbe.BaselineTickRate);
                 bool authority = CheckAuthority(host, replica);
                 checkedAuthority &= authority;
-                File.WriteAllText(Path.Combine(folder, "maximo.txt"),
-                    FormattableString.Invariant($"{delay} ms · 2 % · 60 s · {max:F3} m · cámaras, autoridad y reconexión: {authority}"));
-                TestContext.WriteLine(FormattableString.Invariant($"{delay} ms: {max:F3} m"));
+                string summary = FormattableString.Invariant(
+                    $"{delay} ms · 2 % · 60 s · retraso {metrics.DelayMs} ms · RMS alineado {metrics.Rms:F3} m · saltos {metrics.Jumps} · corrección máxima {metrics.MaxCorrection:F3} m · cámaras, autoridad y reconexión: {authority}");
+                File.WriteAllText(Path.Combine(folder, "medicion.txt"), summary);
+                TestContext.WriteLine(summary);
                 if (delay == 75)
-                    metTarget = max < 1.0;
+                    metTarget = metrics.DelayMs < 150 && metrics.Jumps == 0;
             }
             if (applyTarget)
-                Assert.That(metTarget, Is.True, "El máximo a 75 ms debe ser menor que 1 m.");
+                Assert.That(metTarget, Is.True, "A 75 ms se requieren menos de 150 ms de presentación y cero correcciones mayores a 0,5 m.");
             Assert.That(checkedAuthority, Is.True, "El invitado debe recibir cámaras y reconexión y seguir cinemático.");
         }
 
@@ -140,7 +143,7 @@ namespace GasSafari.Tests
             return samples.ToArray();
         }
 
-        private static double Compare(Sample[] host, Sample[] guest)
+        private static (int DelayMs, double Rms, int Jumps, float MaxCorrection) Compare(Sample[] host, Sample[] guest, uint tickRate)
         {
             var authority = host.Where(sample => sample.Connection == 1).ToArray();
             var replica = guest.Where(sample => sample.Connection == 1).ToArray();
@@ -150,20 +153,54 @@ namespace GasSafari.Tests
             long end = start + 60 * TimeSpan.TicksPerSecond;
             Assert.That(authority[^1].Utc, Is.GreaterThanOrEqualTo(end));
             Assert.That(replica[^1].Utc, Is.GreaterThanOrEqualTo(end));
-            int index = 0;
-            float max = 0f;
-            foreach (var sample in replica)
+            var displayed = replica.Where(sample => sample.Utc >= start && sample.Utc <= end).ToArray();
+            Assert.That(displayed.Length, Is.GreaterThan(1));
+            int delayMs = 0;
+            double bestSquaredError = double.PositiveInfinity;
+            for (int candidateMs = 0; candidateMs <= 600; candidateMs++)
             {
-                if (sample.Utc < start || sample.Utc > end)
-                    continue;
-                while (authority[index + 1].Utc < sample.Utc)
-                    index++;
-                var a = authority[index];
-                var b = authority[index + 1];
-                float fraction = (float)((sample.Utc - a.Utc) / (double)(b.Utc - a.Utc));
-                max = Mathf.Max(max, Vector3.Distance(sample.Position, Vector3.Lerp(a.Position, b.Position, fraction)));
+                long offset = candidateMs * TimeSpan.TicksPerMillisecond;
+                int referenceIndex = 0;
+                double squaredError = 0;
+                foreach (var sample in displayed)
+                    squaredError += (sample.Position - PositionAt(authority, sample.Utc - offset, ref referenceIndex)).sqrMagnitude;
+                if (squaredError < bestSquaredError)
+                {
+                    bestSquaredError = squaredError;
+                    delayMs = candidateMs;
+                }
             }
-            return max;
+
+            long delay = delayMs * TimeSpan.TicksPerMillisecond;
+            int hostIndex = 0;
+            int guestIndex = 0;
+            int jumps = 0;
+            float maxCorrection = 0f;
+            Vector3 previousError = PositionAt(replica, start, ref guestIndex) - PositionAt(authority, start - delay, ref hostIndex);
+            long tickDuration = TimeSpan.TicksPerSecond / tickRate;
+            for (long tick = 1; tick <= 60 * tickRate; tick++)
+            {
+                long time = start + tick * tickDuration;
+                Vector3 error = PositionAt(replica, time, ref guestIndex) - PositionAt(authority, time - delay, ref hostIndex);
+                float correction = (error - previousError).magnitude;
+                maxCorrection = Mathf.Max(maxCorrection, correction);
+                if (correction > 0.5f)
+                    jumps++;
+                previousError = error;
+            }
+            return (delayMs, Math.Sqrt(bestSquaredError / displayed.Length), jumps, maxCorrection);
+        }
+
+        private static Vector3 PositionAt(Sample[] samples, long time, ref int index)
+        {
+            while (index + 1 < samples.Length - 1 && samples[index + 1].Utc < time)
+                index++;
+            var a = samples[index];
+            var b = samples[index + 1];
+            if (b.Utc <= a.Utc)
+                return b.Position;
+            float fraction = (float)((time - a.Utc) / (double)(b.Utc - a.Utc));
+            return Vector3.Lerp(a.Position, b.Position, fraction);
         }
 
         private readonly struct Sample

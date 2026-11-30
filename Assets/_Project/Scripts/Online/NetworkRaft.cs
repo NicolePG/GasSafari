@@ -10,7 +10,7 @@ namespace GasSafari.Online
     [RequireComponent(typeof(NetworkRigidbody), typeof(RaftController), typeof(RaftChambers))]
     public sealed class NetworkRaft : NetworkBehaviour
     {
-        private const int TicksPerVelocitySample = 3;
+        private const int VelocitySamplesPerSecond = 10;
         private const float MinVelocityChange = 0.05f;
         private const byte Sinking = 1 << 4;
         private const byte Shield = 1 << 5;
@@ -23,7 +23,7 @@ namespace GasSafari.Online
         private RaftCommandChannel commands;
         private Behaviour[] authorityOnly;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal static bool TrialDefaultInterpolation;
+        internal static bool TrialFastTiming;
 #endif
 
         internal event Action ChambersChanged;
@@ -57,10 +57,11 @@ namespace GasSafari.Online
                 return;
             }
 
-            // NGO already renders buffered snapshots. Limit the additional smoothing to one tick.
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (!TrialDefaultInterpolation)
+            if (TrialFastTiming)
+                NetworkManager.NetworkTimeSystem.ServerBufferSec = 0d;
 #endif
+            // NGO already renders buffered snapshots. Limit the additional smoothing to one tick.
             pose.SetMaxInterpolationBound(1f / NetworkManager.NetworkConfig.TickRate);
             foreach (var behaviour in authorityOnly)
             {
@@ -84,7 +85,7 @@ namespace GasSafari.Online
         private void PublishState()
         {
             PublishChambers();
-            if (NetworkManager.ServerTime.Tick % TicksPerVelocitySample != 0)
+            if (NetworkManager.ServerTime.Tick % (NetworkManager.NetworkConfig.TickRate / VelocitySamplesPerSecond) != 0)
                 return;
 
             Vector3 next = raft.Body.velocity;

@@ -7,7 +7,6 @@ namespace GasSafari.Online
     internal sealed class RaftProbeCapture : IDisposable
     {
         private readonly StreamWriter output;
-        private float nextSample;
         private float nextFlush;
 
         public RaftProbeCapture(bool host, string captureDirectory = null)
@@ -23,9 +22,6 @@ namespace GasSafari.Online
         public void Sample(int connection, NetworkRaft raft, bool remoteThrust)
         {
             float now = Time.realtimeSinceStartup;
-            if (now < nextSample)
-                return;
-            nextSample = now + 1f / 60f;
             Vector3 position = raft.transform.position;
             output.WriteLine(FormattableString.Invariant(
                 $"{DateTime.UtcNow.Ticks},{connection},{position.x:R},{position.y:R},{position.z:R},{raft.Chambers.IntactMask},{raft.Chambers.IsSinking},{raft.Raft.Body.isKinematic},{remoteThrust},{raft.Velocity.magnitude:R}"));

@@ -10,6 +10,8 @@ namespace GasSafari.Online
     public sealed class RaftNetworkProbe : MonoBehaviour, IPlayerCommandSource
     {
         private const ushort Port = 7792;
+        public const uint BaselineTickRate = 30;
+        public const uint FastTrialTickRate = 50;
         private const float TestDuration = 65f;
         private const float ReconnectDelay = 3f;
 
@@ -42,6 +44,7 @@ namespace GasSafari.Online
         public static int? TrialDelayMs { get; set; }
         public static string TrialCaptureDirectory { get; set; }
         public static ushort TrialPort { get; set; }
+        public static bool TrialFastTiming { get; set; }
         public static string TrialAvatarCharacter { get; set; }
         public int ConnectionNumber => connectionNumber;
 
@@ -66,6 +69,7 @@ namespace GasSafari.Online
             var transport = gameObject.AddComponent<UnityTransport>();
             string captureDirectory = null;
             string avatarCharacter = null;
+            uint tickRate = BaselineTickRate;
 #if UNITY_EDITOR
             if (TrialDelayMs.HasValue)
             {
@@ -75,6 +79,8 @@ namespace GasSafari.Online
                 packetLossPercent = 2;
                 captureDirectory = TrialCaptureDirectory;
                 port = TrialPort;
+                if (TrialFastTiming)
+                    tickRate = FastTrialTickRate;
             }
 #elif DEVELOPMENT_BUILD
             int trial = Array.IndexOf(args, "-raftTrial");
@@ -82,7 +88,9 @@ namespace GasSafari.Online
             {
                 port = trialPort;
                 captureDirectory = args[trial + 2];
-                NetworkRaft.TrialDefaultInterpolation = args[trial + 3] == "antes";
+                NetworkRaft.TrialFastTiming = args[trial + 3] == "rapida";
+                if (NetworkRaft.TrialFastTiming)
+                    tickRate = FastTrialTickRate;
             }
             int character = Array.IndexOf(args, "-avatarCharacter");
             if (character >= 0 && character + 1 < args.Length)
@@ -95,7 +103,7 @@ namespace GasSafari.Online
             {
                 NetworkTransport = transport,
                 EnableSceneManagement = false,
-                TickRate = 30
+                TickRate = tickRate
             };
             manager.AddNetworkPrefab(raftPrefab);
             gameObject.AddComponent<WaterBaseLevel>();

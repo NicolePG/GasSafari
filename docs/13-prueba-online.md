@@ -43,39 +43,23 @@ Desde M8-03, para repetir este ensayo desmarca **Avatar Mode** en el componente 
 4. A los 65 segundos, el invitado se desconecta y vuelve a entrar unos tres segundos después. El anfitrión debe seguir moviéndose y el invitado debe mostrar **conexión 2**, reaparecer en la posición actual y recibir el estado vigente de las cámaras. Prueba también **Desconectar** y **Reconectar** en el panel del invitado. Mantén la segunda conexión unos cinco segundos antes de cerrar el ejecutable y detener Play Mode.
 5. Repite la prueba con **Packet Delay Ms** y **Packet Loss Percent** del componente `RaftNetworkProbe`. Configura solo el lado del editor antes de entrar a Play Mode. Prueba 25, 75 y 150 ms de retardo por trayecto, con 2 % de pérdida, y registra cada caso por separado. Como referencia, los retardos solicitados en QA-11 son 50, 150 y 300 ms de ida y vuelta. Anota cualquier congelación, salto visible o desconexión. [Unity Transport en NGO 1.15](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@1.15/api/Unity.Netcode.Transports.UTP.UnityTransport.html)
 
-### Medir la diferencia máxima
+### Medir retraso y correcciones
 
-Cada proceso escribe su posición renderizada con hora UTC en `Builds/M8-02`. Cierra ambos antes de leer los archivos y conserva una copia de cada corrida si vas a repetirla. Desde PowerShell en la raíz del proyecto, compara 60 segundos de la primera conexión. El cálculo interpola las muestras del anfitrión al instante de cada muestra del invitado. La métrica incluye el retraso visible de la interpolación y requiere los dos procesos en el mismo equipo.
+Con el Development Build de `TEST_Online_Raft` en `Builds/PV-52-Raft/GasSafari.exe`, abre **Window → General → Test Runner → PlayMode** y ejecuta `NetworkRaftWindowsTests.MeasureBefore` y `MeasureAfter`. Para compilar ese ejecutable deja solo `TEST_Online_Raft` en la lista de escenas del build. Cada ensayo automatiza tres conexiones entre el editor y el ejecutable, con 25, 75 y 150 ms por trayecto y 2 % de pérdida. Conserva los CSV y `medicion.txt` por cada combinación bajo `Builds/PV-52-Raft-Mediciones`.
 
-```powershell
-$anfitrion = @(Import-Csv Builds/M8-02/balsa-anfitrion.csv | Where-Object connection -eq 1)
-$invitado = @(Import-Csv Builds/M8-02/balsa-invitado.csv | Where-Object connection -eq 1)
-if (!$anfitrion.Count -or !$invitado.Count) { throw 'Faltan muestras de la conexión 1.' }
-$inicio = [math]::Max([long]$anfitrion[0].utcTicks, [long]$invitado[0].utcTicks) + 10000000L
-$fin = $inicio + 600000000L
-if ([long]$anfitrion[-1].utcTicks -lt $fin -or [long]$invitado[-1].utcTicks -lt $fin) {
-    throw 'Faltan 60 segundos en común tras el primer segundo de conexión.'
-}
-$indice = 0
-$maximo = 0.0
-$muestras = 0
-foreach ($muestra in $invitado) {
-    $hora = [long]$muestra.utcTicks
-    if ($hora -lt $inicio -or $hora -gt $fin) { continue }
-    while ([long]$anfitrion[$indice + 1].utcTicks -lt $hora) { $indice++ }
-    $a = $anfitrion[$indice]
-    $b = $anfitrion[$indice + 1]
-    $fraccion = ($hora - [long]$a.utcTicks) / ([long]$b.utcTicks - [long]$a.utcTicks)
-    $suma = 0.0
-    foreach ($eje in 'x', 'y', 'z') {
-        $estimada = [double]$a.$eje + $fraccion * ([double]$b.$eje - [double]$a.$eje)
-        $suma += ([double]$muestra.$eje - $estimada) * ([double]$muestra.$eje - $estimada)
-    }
-    $maximo = [math]::Max($maximo, [math]::Sqrt($suma))
-    $muestras++
-}
-'60 s, {0} muestras, diferencia máxima {1:F3} m' -f $muestras, $maximo
-```
+- **Retraso de presentación**. En 60 s de la primera conexión, se busca el retraso entre 0 y 600 ms que minimiza el error cuadrático de la posición renderizada del invitado frente al historial renderizado del anfitrión. El error RMS reportado usa ese retraso. Ambas instancias deben correr en el mismo equipo para compartir la referencia UTC.
+- **Saltos**. Se interpola el error vectorial alineado a intervalos de un tick. Se cuenta una corrección si el vector de error cambia más de 0,5 m entre dos ticks. Restar el recorrido del anfitrión evita contar como corrección el movimiento legítimo de la balsa. Se registra también el máximo.
+- **decisión provisional, pendiente de playtest** · La meta a 75 ms por trayecto es menos de 150 ms de presentación y cero correcciones mayores de 0,5 m en 60 s. Para una comprobación visual, pon las ventanas juntas y observa también el hundimiento y el rebote tras reinflar.
+
+La configuración de referencia usa 30 Hz, el búfer predeterminado de NGO y un límite de suavizado de un tick. El banco rápido usa 50 Hz, un tick de suavizado y `ServerBufferSec = 0`. [Reloj de red de NGO 1.15.1](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@1.15/api/Unity.Netcode.NetworkTimeSystem.html).
+
+| Simulación por trayecto | Retraso referencia → rápido | RMS alineado referencia → rápido | Saltos referencia → rápido | Corrección máxima referencia → rápido |
+|---:|---:|---:|---:|---:|
+| 25 ms | 191 → 182 ms | 0,089 → 0,672 m | 0 → 17 | 0,257 → 6,365 m |
+| 75 ms | 239 → 239 ms | 0,052 → 0,518 m | 0 → 22 | 0,117 → 3,637 m |
+| 150 ms | 316 → 288 ms | 0,048 → 0,117 m | 0 → 7 | 0,134 → 1,311 m |
+
+La referencia se recalculó desde los CSV de PV-47 con la misma métrica. La variante de 50 Hz mantuvo la autoridad, los comandos remotos, las cámaras de aire y la segunda conexión. Falló el criterio nuevo a 75 ms y queda disponible en el banco de pruebas. El juego conserva el ajuste de referencia.
 
 ### Frecuencias y presupuesto
 
