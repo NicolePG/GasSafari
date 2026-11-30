@@ -113,13 +113,13 @@ namespace GasSafari.Online
                     else
                     {
                         phase = "online.error.lobby";
-                        await room.CreateAsync(relayCode, allocation.AllocationId);
+                        await room.CreateAsync(relayCode, allocation.AllocationId, ShowLobbyDnsRetry);
                     }
                 }
                 else
                 {
                     phase = "online.error.lobby";
-                    string relayCode = relayTrial ? code : await room.JoinAsync(code);
+                    string relayCode = relayTrial ? code : await room.JoinAsync(code, ShowLobbyDnsRetry);
                     phase = "online.error.relay";
                     var allocation = await NetRoomConnection.JoinAsync(relayCode);
                     phase = "online.error.connection";
@@ -133,7 +133,7 @@ namespace GasSafari.Online
                     else
                     {
                         phase = "online.error.lobby";
-                        await room.RegisterAllocationAsync(allocation.AllocationId);
+                        await room.RegisterAllocationAsync(allocation.AllocationId, ShowLobbyDnsRetry);
                     }
                 }
 
@@ -219,6 +219,8 @@ namespace GasSafari.Online
 
         private static string LobbyErrorKey(Exception error, string fallback)
         {
+            if (fallback == "online.error.lobby" && LobbyDnsRetry.IsResolutionFailure(error))
+                return LobbyDnsRetry.ErrorKey;
             if (!(error is LobbyServiceException lobbyError))
                 return fallback;
             if (lobbyError.Reason == LobbyExceptionReason.LobbyNotFound)
@@ -229,6 +231,8 @@ namespace GasSafari.Online
                 return "online.error.rate";
             return fallback;
         }
+
+        private void ShowLobbyDnsRetry() => SetStatus("online.lobby_dns_retry");
 
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         internal static void Report(string key, Exception error)

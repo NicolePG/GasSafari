@@ -193,6 +193,12 @@ MonoBehaviour:
   - key: online.error.lobby
     text: "No pudimos abrir la sala. Int\xE9ntalo de nuevo."
     en: Could not open the room. Try again.
+  - key: online.lobby_dns_retry
+    text: "No pudimos encontrar el servicio de salas. Reintentando..."
+    en: Could not find the lobby service. Retrying...
+  - key: online.error.lobby_dns
+    text: "No pudimos encontrar el servicio de salas. Revisa tu conexi\xF3n e int\xE9ntalo de nuevo."
+    en: Could not find the lobby service. Check your connection and try again.
   - key: online.error.not_found
     text: "No encontramos la sala. Revisa el c\xF3digo o pide uno nuevo."
     en: Room not found. Check the code or ask for a new one.

@@ -49,7 +49,7 @@ namespace GasSafari.Online
             playerId = authentication.PlayerId;
         }
 
-        public async Task CreateAsync(string relayCode, Guid allocationId)
+        public async Task CreateAsync(string relayCode, Guid allocationId, Action onDnsRetry)
         {
             var options = new CreateLobbyOptions
             {
@@ -60,13 +60,14 @@ namespace GasSafari.Online
                 },
                 Player = new Player(id: playerId, allocationId: allocationId.ToString())
             };
-            lobby = await LobbyService.Instance.CreateLobbyAsync("Gas Safari", Capacity, options);
+            lobby = await LobbyDnsRetry.RunAsync(
+                () => LobbyService.Instance.CreateLobbyAsync("Gas Safari", Capacity, options), onDnsRetry);
             originalHost = lobby.HostId;
         }
 
-        public async Task<string> JoinAsync(string code)
+        public async Task<string> JoinAsync(string code, Action onDnsRetry)
         {
-            lobby = await LobbyService.Instance.JoinLobbyByCodeAsync(code);
+            lobby = await LobbyDnsRetry.RunAsync(() => LobbyService.Instance.JoinLobbyByCodeAsync(code), onDnsRetry);
             originalHost = lobby.HostId;
             if (lobby.Data != null && lobby.Data.TryGetValue(RelayCodeKey, out var data)
                 && !string.IsNullOrEmpty(data.Value))
@@ -75,10 +76,11 @@ namespace GasSafari.Online
             throw new InvalidOperationException("Lobby is missing its Relay join code.");
         }
 
-        public async Task RegisterAllocationAsync(Guid allocationId)
+        public async Task RegisterAllocationAsync(Guid allocationId, Action onDnsRetry)
         {
             var options = new UpdatePlayerOptions { AllocationId = allocationId.ToString() };
-            lobby = await LobbyService.Instance.UpdatePlayerAsync(lobby.Id, playerId, options);
+            lobby = await LobbyDnsRetry.RunAsync(
+                () => LobbyService.Instance.UpdatePlayerAsync(lobby.Id, playerId, options), onDnsRetry);
         }
 
         public Task HeartbeatAsync() => LobbyService.Instance.SendHeartbeatPingAsync(lobby.Id);

@@ -22,9 +22,12 @@ namespace GasSafari.Tests
         [UnityTest, Explicit("Diagnostic when Unity Lobby is unavailable."), Timeout(520000)]
         public IEnumerator EditorAndBuildFinishW1_1ThroughDirectRelay() => Run(relayOnly: true);
 
-        private static IEnumerator Run(bool relayOnly)
+        [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(520000)]
+        public IEnumerator EditorAndCurrentBuildFinishW1_1ThroughLobby() => Run(false, "Builds/Online-2026-11-30");
+
+        private static IEnumerator Run(bool relayOnly, string buildFolder = "Builds/M8-04")
         {
-            var root = Path.GetFullPath("Builds/M8-04");
+            var root = Path.GetFullPath(buildFolder);
             var exe = Path.Combine(root, "GasSafari.exe");
             Assert.IsTrue(File.Exists(exe), exe);
             var folder = Path.Combine(root, "trial-" + System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
