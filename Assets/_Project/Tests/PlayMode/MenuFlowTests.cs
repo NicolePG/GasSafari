@@ -277,15 +277,23 @@ namespace GasSafari.Tests
         }
 
         [UnityTest]
-        public IEnumerator PlayType_LocalOpensTheLobby_OnlineIsComingSoon()
+        public IEnumerator PlayType_OpensLocalAndOnlineRooms()
         {
             App.Push<PlayTypeScreen>();
             var type = App.Get<PlayTypeScreen>();
             yield return null;
             type.CreateButton.onClick.Invoke();
-            Assert.AreEqual("Próximamente", App.ToastText);
+            Assert.IsInstanceOf<OnlineRoomScreen>(App.Top);
+            Assert.AreEqual("Create", App.Top.FirstSelected.name);
+            App.Back();
             type.JoinButton.onClick.Invoke();
-            Assert.IsInstanceOf<PlayTypeScreen>(App.Top);
+            Assert.IsInstanceOf<OnlineRoomScreen>(App.Top);
+            Assert.AreEqual("Code", App.Top.FirstSelected.name);
+            var invalidCode = App.Top.transform.Find("Entry/Code").GetComponent<TMP_InputField>();
+            invalidCode.text = "AB-123";
+            App.Top.transform.Find("Entry/Join").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual("online.error.code", App.Top.transform.Find("Status").GetComponent<LocalizedText>().Key);
+            App.Back();
             type.LocalButton.onClick.Invoke();
             Assert.IsInstanceOf<LobbyScreen>(App.Top);
         }

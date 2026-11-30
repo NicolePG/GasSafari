@@ -152,7 +152,7 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - [x] **PRE-04** Revisar los cambios sin commit de N01, N06, N13, N20 y sus `*_StarShot.playable` · hecho 2026-11-29 · Se descartó el ruido de serialización. Los enlaces de Timeline y los ajustes de checkpoints quedan guardados en el stash local de PRE-04. Revisión del stash: en `HEAD` las tomas de W1-1, W2-1, W3-3 y W4-5 apuntan a pistas que ya no existen y los checkpoints de W4-5 no tienen la corrección de PV-05 (100/170 m en vez de 90/160 m); los cambios de N01 en checkpoints son ruido. Pendiente de aplicar.
 
 ## M8 · Online (9 nov)
-- [ ] **M8-01** `NetSession`: autenticación anónima, Relay y Lobby · netcode-ngo · 10 §14 · Tope de 3 días. Si al vencer el plazo dos instancias aún no se conectan por Relay, se recorta el alcance del online y se pasa a M9.
+- [x] **M8-01** `NetSession`: autenticación anónima, Relay y Lobby · netcode-ngo · 10 §14 · hecho 2026-11-29 (PV-42) · Editor como anfitrión y build de Windows como invitado conectados por Relay DTLS con NGO 1.15.1 durante 32 s. Ambos vieron dos jugadores y la lista se actualizó al salir el invitado. [Prueba manual](13-prueba-online.md).
 - [ ] **M8-02** Balsa con autoridad del anfitrión + `RemoteCommandSource` · netcode-ngo · 10 §14
 - [ ] **M8-03** Replicación de avatares (asiento, estado, gas) · netcode-ngo · 10 §14
 - [ ] **M8-04** Escenas en red + UI de sala con código · netcode-ngo, ui-hud · 07 §2

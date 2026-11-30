@@ -159,7 +159,7 @@ namespace GasSafari.UI
         }
     }
 
-    // Local / Crear sala online / Unirse con código (docs/07 §1). Las salas online llegan con M8.
+    // Local / Crear sala online / Unirse con código (docs/07 §1).
     public class PlayTypeScreen : MenuScreen
     {
         private Button local;
@@ -180,10 +180,17 @@ namespace GasSafari.UI
             var list = UiFactory.VerticalList(Root, "Buttons", 22f);
             UiFactory.Place((RectTransform)list.transform, new Vector2(0.5f, 0.5f), new Vector2(760f, 4 * 132f), new Vector2(0f, -30f));
             local = UiFactory.MakeButton(list.transform, "Local", "mode.select.local", ButtonStyle.Green, new Vector2(760f, 120f), () => App.Push<LobbyScreen>(), 50f);
-            create = UiFactory.MakeButton(list.transform, "Create", "mode.select.create_room", ButtonStyle.Blue, new Vector2(760f, 120f), () => App.Toast("ui.soon"), 46f);
-            join = UiFactory.MakeButton(list.transform, "Join", "mode.select.join_room", ButtonStyle.Blue, new Vector2(760f, 120f), () => App.Toast("ui.soon"), 46f);
+            create = UiFactory.MakeButton(list.transform, "Create", "mode.select.create_room", ButtonStyle.Blue, new Vector2(760f, 120f), () => OpenOnline(false), 46f);
+            join = UiFactory.MakeButton(list.transform, "Join", "mode.select.join_room", ButtonStyle.Blue, new Vector2(760f, 120f), () => OpenOnline(true), 46f);
             back = UiFactory.MakeButton(list.transform, "Back", "ui.back", ButtonStyle.Red, new Vector2(760f, 120f), () => App.Back(), 46f);
             UiFactory.LinkVertical(local, create, join, back);
+        }
+
+        private void OpenOnline(bool join)
+        {
+            var screen = App.Get<OnlineRoomScreen>();
+            screen.PreferCode = join;
+            App.Push<OnlineRoomScreen>();
         }
     }
 }

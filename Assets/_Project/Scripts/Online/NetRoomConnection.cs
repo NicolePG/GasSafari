@@ -1,0 +1,78 @@
+using System;
+using System.Threading.Tasks;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using Unity.Networking.Transport.Relay;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
+using UnityEngine;
+
+namespace GasSafari.Online
+{
+    internal sealed class NetRoomConnection
+    {
+        private const string Protocol = "dtls";
+        private const int ConnectTimeoutSeconds = 15;
+        private readonly NetworkManager manager;
+        private readonly UnityTransport transport;
+
+        public NetworkManager Manager => manager;
+
+        public NetRoomConnection(GameObject root)
+        {
+            transport = root.AddComponent<UnityTransport>();
+            manager = root.AddComponent<NetworkManager>();
+            manager.NetworkConfig = new NetworkConfig
+            {
+                NetworkTransport = transport,
+                TickRate = 30,
+                ClientConnectionBufferTimeout = ConnectTimeoutSeconds,
+                EnableSceneManagement = false
+            };
+        }
+
+        public static Task<Allocation> AllocateAsync() =>
+            RelayService.Instance.CreateAllocationAsync(NetRoomLobby.Capacity - 1);
+
+        public static Task<string> GetCodeAsync(Guid allocationId) =>
+            RelayService.Instance.GetJoinCodeAsync(allocationId);
+
+        public static Task<JoinAllocation> JoinAsync(string code) =>
+            RelayService.Instance.JoinAllocationAsync(code);
+
+        public void StartHost(Allocation allocation)
+        {
+            transport.SetRelayServerData(new RelayServerData(allocation, Protocol));
+            if (!manager.StartHost())
+                throw new InvalidOperationException("NGO could not start the host.");
+        }
+
+        public async Task StartClientAsync(JoinAllocation allocation)
+        {
+            transport.SetRelayServerData(new RelayServerData(allocation, Protocol));
+            if (!manager.StartClient())
+                throw new InvalidOperationException("NGO could not start the client.");
+
+            float deadline = Time.realtimeSinceStartup + ConnectTimeoutSeconds;
+            while (manager != null && manager.IsListening && !manager.ShutdownInProgress)
+            {
+                if (manager.IsConnectedClient)
+                    return;
+                if (Time.realtimeSinceStartup >= deadline)
+                    throw new TimeoutException("Relay/NGO connection confirmation timed out.");
+                await Task.Delay(100);
+            }
+            throw new InvalidOperationException("NGO stopped before confirming the connection.");
+        }
+
+        public async Task StopAsync()
+        {
+            if (manager == null)
+                return;
+            if (manager.IsListening && !manager.ShutdownInProgress)
+                manager.Shutdown();
+            while (manager != null && manager.ShutdownInProgress)
+                await Task.Yield();
+        }
+    }
+}
