@@ -19,8 +19,12 @@ namespace GasSafari.Online
         private readonly NetworkVariable<Vector3> velocity = new NetworkVariable<Vector3>();
         private RaftController raft;
         private RaftChambers chambers;
+        private NetworkTransform pose;
         private RaftCommandChannel commands;
         private Behaviour[] authorityOnly;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal static bool TrialDefaultInterpolation;
+#endif
 
         internal event Action ChambersChanged;
         public RaftController Raft => raft;
@@ -32,6 +36,7 @@ namespace GasSafari.Online
         {
             raft = GetComponent<RaftController>();
             chambers = GetComponent<RaftChambers>();
+            pose = GetComponent<NetworkTransform>();
             commands = GetComponent<RaftCommandChannel>();
             authorityOnly = new Behaviour[]
             {
@@ -52,6 +57,11 @@ namespace GasSafari.Online
                 return;
             }
 
+            // NGO already renders buffered snapshots. Limit the additional smoothing to one tick.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (!TrialDefaultInterpolation)
+#endif
+            pose.SetMaxInterpolationBound(1f / NetworkManager.NetworkConfig.TickRate);
             foreach (var behaviour in authorityOnly)
             {
                 if (behaviour != null)
@@ -102,7 +112,7 @@ namespace GasSafari.Online
         internal void SnapToRespawn()
         {
             var body = raft.Body;
-            GetComponent<NetworkTransform>().Teleport(body.position, body.rotation, transform.localScale);
+            pose.Teleport(body.position, body.rotation, transform.localScale);
         }
     }
 }

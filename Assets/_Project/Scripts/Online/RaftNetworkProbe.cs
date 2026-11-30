@@ -35,8 +35,26 @@ namespace GasSafari.Online
         private int chamberAction;
         private int connectionNumber;
         private byte fartPresses;
+        private ushort port = Port;
 
         public PlayerCommand Current { get; private set; }
+#if UNITY_EDITOR
+        public static int? TrialDelayMs { get; set; }
+        public static string TrialCaptureDirectory { get; set; }
+        public static ushort TrialPort { get; set; }
+        public int ConnectionNumber => connectionNumber;
+
+        public void DisconnectTrialGuest()
+        {
+            foreach (ulong id in manager.ConnectedClientsIds)
+            {
+                if (id == manager.LocalClientId)
+                    continue;
+                manager.DisconnectClient(id);
+                return;
+            }
+        }
+#endif
 
         private void Awake()
         {
@@ -45,7 +63,26 @@ namespace GasSafari.Online
             drive = host;
             Application.runInBackground = true;
             var transport = gameObject.AddComponent<UnityTransport>();
-            transport.SetConnectionData("127.0.0.1", Port, "127.0.0.1");
+            string captureDirectory = null;
+#if UNITY_EDITOR
+            if (TrialDelayMs.HasValue)
+            {
+                avatarMode = false;
+                packetDelayMs = TrialDelayMs.Value;
+                packetLossPercent = 2;
+                captureDirectory = TrialCaptureDirectory;
+                port = TrialPort;
+            }
+#elif DEVELOPMENT_BUILD
+            int trial = Array.IndexOf(args, "-raftTrial");
+            if (trial >= 0 && trial + 3 < args.Length && ushort.TryParse(args[trial + 1], out ushort trialPort))
+            {
+                port = trialPort;
+                captureDirectory = args[trial + 2];
+                NetworkRaft.TrialDefaultInterpolation = args[trial + 3] == "antes";
+            }
+#endif
+            transport.SetConnectionData("127.0.0.1", port, "127.0.0.1");
             transport.SetDebugSimulatorParameters(packetDelayMs, 0, packetLossPercent);
             manager = gameObject.AddComponent<NetworkManager>();
             manager.NetworkConfig = new NetworkConfig
@@ -62,7 +99,7 @@ namespace GasSafari.Online
                 avatarProbe.Configure(host, automaticAvatarTrial || Array.IndexOf(args, "-avatarTrial") >= 0);
             }
             else
-                capture = new RaftProbeCapture(host);
+                capture = new RaftProbeCapture(host, captureDirectory);
         }
 
         private void OnEnable()
@@ -213,7 +250,7 @@ namespace GasSafari.Online
             GUILayout.BeginArea(new Rect(12, 12, 345, avatarProbe == null ? 278 : 370), GUI.skin.box);
             string task = avatarProbe == null ? "M8-02" : "M8-03";
             GUILayout.Label(host ? $"{task} · Anfitrión" : $"{task} · Invitado");
-            GUILayout.Label($"UDP local · puerto {Port} · conexión {connectionNumber}");
+            GUILayout.Label($"UDP local · puerto {port} · conexión {connectionNumber}");
             if (avatarProbe != null)
                 avatarProbe.DrawPanel();
             else if (networkRaft != null)

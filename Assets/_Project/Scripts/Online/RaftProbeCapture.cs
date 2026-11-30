@@ -10,9 +10,11 @@ namespace GasSafari.Online
         private float nextSample;
         private float nextFlush;
 
-        public RaftProbeCapture(bool host)
+        public RaftProbeCapture(bool host, string captureDirectory = null)
         {
-            string directory = Application.isEditor ? Path.GetFullPath("Builds/M8-02") : Path.GetDirectoryName(Application.dataPath);
+            string directory = captureDirectory ?? (Application.isEditor
+                ? Path.GetFullPath("Builds/M8-02")
+                : Path.GetDirectoryName(Application.dataPath));
             Directory.CreateDirectory(directory);
             output = new StreamWriter(Path.Combine(directory, host ? "balsa-anfitrion.csv" : "balsa-invitado.csv"));
             output.WriteLine("utcTicks,connection,x,y,z,mask,sinking,kinematic,remoteThrust,speed");
