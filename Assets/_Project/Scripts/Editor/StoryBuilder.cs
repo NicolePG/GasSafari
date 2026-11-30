@@ -23,7 +23,7 @@ namespace GasSafari.Editor
         private const string PREFABS = "Assets/_Project/Prefabs/UI/Story/";
         private const string CSV = "Tools/Export/Localization/strings.csv";
         public const string STRINGS_PATH = StringsImporter.TABLE_PATH;
-        public const string LIBRARY_PATH = DATA + "StoryLibrary.asset";
+        public const string LIBRARY_PATH = "Assets/_Project/Resources/" + StoryLibrary.ResourcePath + ".asset";
         private const float SECONDS_PER_PANEL = 5f;
 
         private static readonly string[] Moments = { "Intro", "W1_End", "W2_End", "W3_End", "W4_End", "W5_End", "W6_Secret" };

@@ -205,6 +205,7 @@ namespace GasSafari.UI
 
             foreach (var node in nodes)
                 RefreshNode(node, data);
+            StoryFlow.PlayUnlockedSecret();
         }
 
         private void RefreshNode(Node node, SaveData data)

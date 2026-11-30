@@ -339,6 +339,7 @@ namespace GasSafari.Tests
         [UnityTest]
         public IEnumerator Lobby_WhenEveryHumanIsReady_GoesToTheWorldMap_WithTheirAnimalsAndCosmetics()
         {
+            Services.Session.ModeId = ProgressionRules.MODE_STORY;
             Services.Session.AddPlayer(Human(0, "Gloria"));
             Services.Session.AddPlayer(Human(1, "Melman"));
             App.Push<LobbyScreen>();
@@ -354,7 +355,27 @@ namespace GasSafari.Tests
             Assert.IsFalse(lobby.IsStarting, "quitar el Listo cancela el inicio");
             lobby.ToggleReady(lobby.Columns[1]);
             yield return new WaitForSecondsRealtime(1.3f);
+            var intro = Object.FindFirstObjectByType<StoryPlayer>();
+            Assert.IsNotNull(intro, "Historia muestra la intro antes del mapa");
+            Assert.AreEqual("Story_Intro", intro.name);
+            Assert.IsInstanceOf<LobbyScreen>(App.Top);
+            var module = EventSystem.current.GetComponent<InputSystemUIInputModule>();
+            Assert.IsFalse(module.enabled, "la entrada no llega a la sala durante la viñeta");
+
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return new WaitForEndOfFrame();
+            var shot = ScreenCapture.CaptureScreenshotAsTexture();
+            var folder = Path.Combine(Application.dataPath, "..", "Screenshots");
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, "PRE-02.png"), shot.EncodeToPNG());
+            Object.Destroy(shot);
+
+            intro.Skip();
+            yield return null;
+            yield return null;
             Assert.IsInstanceOf<WorldMapScreen>(App.Top);
+            Assert.Contains(StoryMoments.Intro, Data.seenStoryMoments);
+            Assert.IsTrue(module.enabled);
             Assert.AreEqual(3, Services.Session.Players.Count, "los bots se quedan para el nivel");
             Assert.AreEqual("Gloria", Services.Session.Players[0].Character.id);
             Assert.AreEqual("hat_zoo_cap", Services.Session.Players[0].Hat);
@@ -436,6 +457,45 @@ namespace GasSafari.Tests
             App.Back();
             App.Push<WorldMapScreen>();
             Assert.IsFalse(Locked("W6-1"));
+            var secret = Object.FindFirstObjectByType<StoryPlayer>();
+            Assert.IsNotNull(secret, "el desbloqueo del Mundo 6 reproduce su viñeta");
+            Assert.AreEqual("Story_W6_Secret", secret.name);
+            secret.Skip();
+            yield return null;
+            yield return null;
+            Assert.Contains(StoryMoments.World6Secret, Data.seenStoryMoments);
+            App.Back();
+            App.Push<WorldMapScreen>();
+            Assert.IsNull(Object.FindFirstObjectByType<StoryPlayer>());
+        }
+
+        [UnityTest]
+        public IEnumerator StoryResults_PlayTheBossVignetteOnce_ThenContinueToResults()
+        {
+            string previousMode = Services.Session.RunMode;
+            Services.Session.RunMode = ProgressionRules.MODE_STORY;
+            try
+            {
+                bool showedResults = false;
+                var boss = Catalog.FindLevel("W1-5");
+                StoryFlow.OnResults(boss, () => showedResults = true);
+                var player = Object.FindFirstObjectByType<StoryPlayer>();
+                Assert.IsNotNull(player);
+                Assert.AreEqual("Story_W1_End", player.name);
+                Assert.IsFalse(showedResults);
+                player.Skip();
+                yield return null;
+                yield return null;
+                Assert.IsTrue(showedResults);
+                Assert.Contains("W1_End", Data.seenStoryMoments);
+                showedResults = false;
+                StoryFlow.OnResults(boss, () => showedResults = true);
+                Assert.IsTrue(showedResults);
+            }
+            finally
+            {
+                Services.Session.RunMode = previousMode;
+            }
         }
 
         [UnityTest]

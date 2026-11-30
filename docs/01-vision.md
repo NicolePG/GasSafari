@@ -39,6 +39,8 @@ Cinco animales escapados del zoológico, una balsa inflable y ningún remo. La �
 | Fin Mundo 5 | El megatobogán los deja frente al barco de regreso. Final feliz en el zoológico, ahora con piscina de olas. |
 | Mundo 6 (secreto) | El Rey Julien organiza "El Reino de Julien": desafíos remix para coronar al mejor equipo. |
 
+- **decisión provisional, pendiente de playtest**. Cada viñeta se reproduce una vez por partida guardada y cuenta como vista si termina o la saltan. La intro va entre la selección de personajes y el mapa de Historia. Las viñetas de jefe van antes de sus resultados en Historia. La del Mundo 6 va antes de los resultados que dejan el mundo desbloqueado, o al abrir el mapa si ya estaba disponible en un guardado anterior. Si coinciden dos viñetas, primero va la del jefe.
+
 ## Alcance completo
 
 - Mecánica de balsa compartida: toque, ráfaga, pedo cargado, puntería, gas, sincronía, medidor de equipo, Súper Pedo, agarrarse, cámaras de aire, caídas, nado, rescate, checkpoints, pings.

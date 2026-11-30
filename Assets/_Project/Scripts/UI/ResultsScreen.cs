@@ -61,12 +61,22 @@ namespace GasSafari.UI
 
         private void OnEnable()
         {
-            controller.ResultsReady += Show;
+            controller.ResultsReady += OnResultsReady;
         }
 
         private void OnDisable()
         {
-            controller.ResultsReady -= Show;
+            controller.ResultsReady -= OnResultsReady;
+        }
+
+        private void OnResultsReady(LevelResults results)
+        {
+            if (!LevelFlow.InGameFlow)
+            {
+                Show(results);
+                return;
+            }
+            StoryFlow.OnResults(level.Data, () => Show(results));
         }
 
         public void Show(LevelResults results)

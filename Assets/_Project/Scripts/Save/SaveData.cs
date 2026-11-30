@@ -114,6 +114,7 @@ namespace GasSafari.Save
         public List<LevelRecord> levels = new List<LevelRecord>();
         public CosmeticsRecord cosmetics = new CosmeticsRecord();
         public List<string> achievements = new List<string>();
+        public List<string> seenStoryMoments = new List<string>();
         // Niveles terminados en la dificultad Amistades Rotas (logro 22), minijuegos de Fiesta jugados (logro 23)
         // y mejor distancia en Infinito en metros (logro 24).
         public List<string> brokenLevels = new List<string>();

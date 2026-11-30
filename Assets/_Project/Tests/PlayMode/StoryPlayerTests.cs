@@ -9,14 +9,7 @@ namespace GasSafari.Tests
     // M5-39: StoryPlayer reproduce la viñeta con su Timeline, muestra una imagen tras otra con su pie y se puede saltar.
     public class StoryPlayerTests
     {
-        private StoryVignetteData Data(string moment)
-        {
-            StoryVignetteData data = null;
-#if UNITY_EDITOR
-            data = UnityEditor.AssetDatabase.LoadAssetAtPath<StoryLibrary>("Assets/_Project/Data/Story/StoryLibrary.asset").Get(moment);
-#endif
-            return data;
-        }
+        private StoryVignetteData Data(string moment) => Resources.Load<StoryLibrary>(StoryLibrary.ResourcePath).Get(moment);
 
         [UnityTest]
         public IEnumerator Vignette_ShowsOneImageAtATimeWithItsCaption_AndFinishesAtTheEnd()

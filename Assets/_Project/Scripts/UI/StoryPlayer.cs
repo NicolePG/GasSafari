@@ -1,7 +1,10 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.EventSystems;
 using UnityEngine.Playables;
 
 namespace GasSafari.UI
@@ -20,6 +23,7 @@ namespace GasSafari.UI
 
         private float startedAt;
         private bool finished;
+        private BaseInputModule blockedInput;
 
         public bool IsPlaying { get; private set; }
         public bool Skipped { get; private set; }
@@ -31,7 +35,7 @@ namespace GasSafari.UI
         public event Action Finished;
 
         // Abre la viñeta: instancia su lienzo, pone los pies de texto y la reproduce. 'onFinished' se llama al terminar o saltar.
-        public static StoryPlayer Play(StoryVignetteData data, Action onFinished = null)
+        public static StoryPlayer Play(StoryVignetteData data, Action onFinished = null, bool modal = false)
         {
             if (data == null || data.prefab == null)
             {
@@ -41,6 +45,14 @@ namespace GasSafari.UI
             var go = Instantiate(data.prefab);
             go.name = data.prefab.name;
             var player = go.GetComponent<StoryPlayer>();
+            if (modal && EventSystem.current != null)
+            {
+                player.blockedInput = EventSystem.current.GetComponent<BaseInputModule>();
+                if (player.blockedInput != null && player.blockedInput.enabled)
+                    player.blockedInput.enabled = false;
+                else
+                    player.blockedInput = null;
+            }
             if (onFinished != null)
                 player.Finished += onFinished;
             player.Begin(data);
@@ -52,17 +64,13 @@ namespace GasSafari.UI
             for (int i = 0; captions != null && i < captions.Length; i++)
             {
                 string text = data.CaptionFor(i);
-                captions[i].text = text;
+                if (!string.IsNullOrEmpty(text))
+                    LocalizedText.Bind(captions[i], data.panels[i].captionKey);
                 // Sin texto, la franja del pie no se dibuja.
                 captions[i].transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(text));
             }
-            // La ayuda para saltar sale de la tabla de textos (clave story.skip); sin ella queda el texto del lienzo.
-            if (skipHint != null && data.strings != null && skipHint.TryGetComponent<TMP_Text>(out var hintLabel))
-            {
-                string hint = data.strings.Get("story.skip");
-                if (hint != "story.skip")
-                    hintLabel.text = hint;
-            }
+            if (skipHint != null && skipHint.TryGetComponent<TMP_Text>(out var hintLabel))
+                LocalizedText.Bind(hintLabel, "story.skip");
             startedAt = Time.unscaledTime;
             IsPlaying = true;
             director.stopped += OnStopped;
@@ -90,8 +98,38 @@ namespace GasSafari.UI
                 return;
             finished = true;
             IsPlaying = false;
+            if (blockedInput != null)
+                StartCoroutine(FinishModal());
+            else
+                Complete();
+        }
+
+        private IEnumerator FinishModal()
+        {
+            // El botón que salta la viñeta no debe activar también la pantalla que queda debajo.
+            yield return null;
+            RestoreInput();
+            Complete();
+        }
+
+        private void Complete()
+        {
             Finished?.Invoke();
             Destroy(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            if (director != null)
+                director.stopped -= OnStopped;
+            RestoreInput();
+        }
+
+        private void RestoreInput()
+        {
+            if (blockedInput != null)
+                blockedInput.enabled = true;
+            blockedInput = null;
         }
 
         private void Update()
@@ -118,11 +156,17 @@ namespace GasSafari.UI
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.anyKey.wasPressedThisFrame)
                 return true;
-            var pad = Gamepad.current;
-            if (pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame || pad.startButton.wasPressedThisFrame))
-                return true;
+            foreach (var pad in Gamepad.all)
+            {
+                foreach (var control in pad.allControls)
+                {
+                    if (control is ButtonControl button && !button.synthetic && button.wasPressedThisFrame)
+                        return true;
+                }
+            }
             var mouse = Mouse.current;
-            return mouse != null && mouse.leftButton.wasPressedThisFrame;
+            return mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame
+                || mouse.middleButton.wasPressedThisFrame || mouse.forwardButton.wasPressedThisFrame || mouse.backButton.wasPressedThisFrame);
         }
     }
 }

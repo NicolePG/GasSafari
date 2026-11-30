@@ -7,6 +7,7 @@ namespace GasSafari.UI
     [CreateAssetMenu(menuName = "Gas Safari/Story Library", fileName = "StoryLibrary")]
     public class StoryLibrary : ScriptableObject
     {
+        public const string ResourcePath = "StoryLibrary";
         public StoryVignetteData[] vignettes;
 
         public StoryVignetteData Get(string moment)
