@@ -65,6 +65,8 @@ namespace GasSafari.Characters
             StateChanged?.Invoke(previous, next);
         }
 
+        internal void ApplyReplicaState(AvatarState next) => State = next;
+
         private void ApplyPermissions(AvatarState state)
         {
             seat.CanMove = state == AvatarState.Seated || state == AvatarState.Charging;

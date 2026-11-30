@@ -52,6 +52,12 @@ namespace GasSafari.Raft
             seats.Remove(seat);
         }
 
+        public void RemoveCrew(PlayerSeat seat)
+        {
+            seat.Leave();
+            crew.Remove(seat);
+        }
+
         public float[] GetStartAngles(int players)
         {
             return balance.startSeatAngles[players - 1].angles;

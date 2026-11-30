@@ -88,13 +88,20 @@ namespace GasSafari.Team
             return (IsPartyActive && member == partyMember) || tracker.Contains(member);
         }
 
+        internal void RemoveMember(ISyncMember member)
+        {
+            tracker.Remove(member);
+            if (partyMember == member)
+                partyMember = null;
+        }
+
         // Lo llama cada inicio de pedo. Devuelve el multiplicador para ese pedo.
-        public float Register(ISyncMember member, FartType type, float baseImpulse)
+        public float Register(ISyncMember member, FartType type, float baseImpulse, float inputDelay = 0f)
         {
             if (IsPartyActive)
                 return RegisterParty(member);
 
-            var result = tracker.Register(member, type, baseImpulse, Time.time, Window);
+            var result = tracker.Register(member, type, baseImpulse, Time.time - inputDelay * Time.timeScale, Window);
             if (result.GroupSize < 2)
                 return result.Multiplier;
 

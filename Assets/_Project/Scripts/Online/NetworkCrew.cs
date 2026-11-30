@@ -1,0 +1,215 @@
+using System;
+using GasSafari.Characters;
+using GasSafari.Core;
+using GasSafari.Input;
+using GasSafari.Level;
+using GasSafari.Progression;
+using GasSafari.Raft;
+using GasSafari.Team;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace GasSafari.Online
+{
+    [RequireComponent(typeof(NetworkRaft), typeof(RaftSeats), typeof(RaftCommandChannel))]
+    public sealed partial class NetworkCrew : NetworkBehaviour
+    {
+        private const int Capacity = GameSession.MAX_PLAYERS;
+        private const ulong BotOwner = ulong.MaxValue;
+        private readonly NetworkAvatar[] avatars = new NetworkAvatar[Capacity];
+        private readonly uint[] generations = new uint[Capacity];
+        private readonly NetworkVariable<byte> teamCharge = new NetworkVariable<byte>();
+        private NetworkList<NetworkAvatarState> roster;
+        private GameCatalog catalog;
+        private RaftSeats seats;
+        private RaftCommandChannel commands;
+        private SyncDetector sync;
+        private TeamMeter meter;
+        private SuperFartController superFart;
+        private NetworkCommandInput localInput;
+
+        public float TeamCharge => IsServer ? meter.Normalized : teamCharge.Value / (float)byte.MaxValue;
+        public int LocalSeat => IsSpawned ? FindSeat(NetworkManager.LocalClientId) : -1;
+        public PlayerAvatar GetAvatar(int seat) => avatars[seat]?.Avatar;
+
+        private void Awake()
+        {
+            roster = new NetworkList<NetworkAvatarState>();
+            catalog = GameCatalog.Instance;
+            seats = GetComponent<RaftSeats>();
+            commands = GetComponent<RaftCommandChannel>();
+            sync = GetComponent<SyncDetector>();
+            meter = GetComponent<TeamMeter>();
+            superFart = GetComponent<SuperFartController>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (IsServer)
+            {
+                if (roster.Count == 0)
+                {
+                    for (int i = 0; i < Capacity; i++)
+                        roster.Add(default);
+                }
+                NetworkManager.OnClientDisconnectCallback += ReleaseSeat;
+                NetworkManager.NetworkTickSystem.Tick += PublishRoster;
+                superFart.Launched += OnSuperFart;
+                return;
+            }
+
+            roster.OnListChanged += OnRosterChanged;
+            for (int i = 0; i < roster.Count; i++)
+                ApplyRosterEntry(i);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (IsServer)
+            {
+                NetworkManager.OnClientDisconnectCallback -= ReleaseSeat;
+                NetworkManager.NetworkTickSystem.Tick -= PublishRoster;
+                superFart.Launched -= OnSuperFart;
+                for (int i = 0; i < roster.Count; i++)
+                {
+                    RemoveAvatar(i);
+                    roster[i] = new NetworkAvatarState { Generation = generations[i] };
+                }
+            }
+            else
+            {
+                roster.OnListChanged -= OnRosterChanged;
+                for (int i = 0; i < Capacity; i++)
+                    RemoveAvatar(i);
+            }
+            pendingCues.Clear();
+            localInput = null;
+        }
+
+        public bool RequestSeat(CharacterData character, IPlayerCommandSource source)
+        {
+            if (!IsSpawned || source == null || LocalSeat >= 0)
+                return false;
+            int index = Array.IndexOf(catalog.characters, character);
+            if (index < 0 || index >= byte.MaxValue)
+                return false;
+
+            byte selection = (byte)(index + 1);
+            localInput = new NetworkCommandInput(source);
+            if (IsServer)
+                return AssignSeat(NetworkManager.LocalClientId, selection, localInput);
+
+            SelectCharacterServerRpc(selection);
+            return true;
+        }
+
+        public bool AddBot(CharacterData character)
+        {
+            if (!IsSpawned || !IsServer)
+                return false;
+            int index = Array.IndexOf(catalog.characters, character);
+            return index >= 0 && index < byte.MaxValue && AssignSeat(BotOwner, (byte)(index + 1), null);
+        }
+
+        public bool IsCharacterTaken(CharacterData character)
+        {
+            int index = Array.IndexOf(catalog.characters, character);
+            for (int i = 0; index >= 0 && i < roster.Count; i++)
+                if (roster[i].Character == index + 1)
+                    return true;
+            return false;
+        }
+
+        [ServerRpc(RequireOwnership = false)]
+        private void SelectCharacterServerRpc(byte character, ServerRpcParams rpc = default)
+        {
+            ulong sender = rpc.Receive.SenderClientId;
+            var source = commands.GetRemoteSource(sender);
+            if (source != null)
+                AssignSeat(sender, character, source);
+        }
+
+        private bool AssignSeat(ulong owner, byte selection, IPlayerCommandSource source)
+        {
+            var character = selection > 0 && selection <= catalog.characters.Length
+                ? catalog.characters[selection - 1] : null;
+            if (character == null || character.prefab == null || (owner != BotOwner && FindSeat(owner) >= 0) ||
+                IsCharacterTaken(character))
+                return false;
+            int slot = FindEmptySeat();
+            if (slot < 0)
+                return false;
+
+            uint generation = ++generations[slot];
+            var state = new NetworkAvatarState { Character = selection, Owner = owner, Generation = generation };
+            Color color = catalog.playerPalette.Get(slot);
+            var avatar = avatars[slot] = new NetworkAvatar(character, color, seats, true);
+            int aboard = seats.Seats.Count;
+            avatar.Sit(seats.FindFreeAngle(seats.GetStartAngles(aboard + 1)[aboard]));
+            avatar.Avatar.SetCommandSource(source);
+            if (source is RemoteCommandSource remote)
+                avatar.Thruster.Delivery.SyncDelay = () => Mathf.Clamp(
+                    (float)(NetworkManager.ServerTime.Time - remote.EstimatedInputTime), 0f, (float)RemoteCommandSource.InputTimeoutSeconds);
+            if (owner == BotOwner)
+                RaftSpawner.AttachBot(avatar.Avatar, new PlayerSlot(slot, color, null, null) { IsBot = true, Character = character });
+            avatar.Cue += (cue, value) => SendCue(slot, generation, cue, value);
+            avatar.Sample(ref state);
+            roster[slot] = state;
+            return true;
+        }
+
+        private void ReleaseSeat(ulong clientId)
+        {
+            int slot = FindSeat(clientId);
+            if (slot < 0)
+                return;
+            RemoveAvatar(slot);
+            roster[slot] = new NetworkAvatarState { Generation = generations[slot] };
+        }
+
+        private void RemoveAvatar(int slot)
+        {
+            var avatar = avatars[slot];
+            if (avatar == null)
+                return;
+            if (IsServer)
+            {
+                superFart.RemoveParticipant(avatar.Avatar);
+                sync.RemoveMember(avatar.Thruster);
+            }
+            avatar.Despawn();
+            avatars[slot] = null;
+        }
+
+        private int FindSeat(ulong owner)
+        {
+            for (int i = 0; i < roster.Count; i++)
+                if (roster[i].Occupied && roster[i].Owner == owner)
+                    return i;
+            return -1;
+        }
+
+        private int FindEmptySeat()
+        {
+            for (int i = 0; i < roster.Count; i++)
+                if (!roster[i].Occupied)
+                    return i;
+            return -1;
+        }
+
+        private void PublishRoster()
+        {
+            teamCharge.Value = NetworkAvatarState.EncodeFraction(meter.Normalized);
+            for (int i = 0; i < roster.Count; i++)
+            {
+                var avatar = avatars[i];
+                if (avatar == null)
+                    continue;
+                var next = roster[i];
+                avatar.Sample(ref next);
+                if (!next.Equals(roster[i]))
+                    roster[i] = next;
+            }
+        }
+    }
+}

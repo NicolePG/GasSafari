@@ -32,6 +32,11 @@ namespace GasSafari.Characters
             (source as IAvatarBoundSource)?.Bind(this);
         }
 
+        internal void ApplyReplicaMovement(float seatMove)
+        {
+            Command = new PlayerCommand { SeatMove = seatMove };
+        }
+
         private void Update()
         {
             if (source != null)

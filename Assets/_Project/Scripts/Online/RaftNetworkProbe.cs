@@ -16,11 +16,14 @@ namespace GasSafari.Online
         [SerializeField] private GameObject raftPrefab;
         [SerializeField] private int packetDelayMs;
         [SerializeField] private int packetLossPercent;
+        [SerializeField] private bool avatarMode = true;
+        [SerializeField] private bool automaticAvatarTrial;
 
         private NetworkManager manager;
         private NetworkRaft networkRaft;
         private RemoteCommandSource remote;
         private RaftProbeCapture capture;
+        private RaftAvatarProbe avatarProbe;
         private bool host;
         private bool autoReconnect = true;
         private bool reconnected;
@@ -37,7 +40,8 @@ namespace GasSafari.Online
 
         private void Awake()
         {
-            host = Application.isEditor || Array.IndexOf(Environment.GetCommandLineArgs(), "-raftHost") >= 0;
+            var args = Environment.GetCommandLineArgs();
+            host = Application.isEditor || Array.IndexOf(args, "-raftHost") >= 0;
             drive = host;
             Application.runInBackground = true;
             var transport = gameObject.AddComponent<UnityTransport>();
@@ -52,7 +56,13 @@ namespace GasSafari.Online
             };
             manager.AddNetworkPrefab(raftPrefab);
             gameObject.AddComponent<WaterBaseLevel>();
-            capture = new RaftProbeCapture(host);
+            if (avatarMode && Array.IndexOf(args, "-raftOnly") < 0)
+            {
+                avatarProbe = gameObject.AddComponent<RaftAvatarProbe>();
+                avatarProbe.Configure(host, automaticAvatarTrial || Array.IndexOf(args, "-avatarTrial") >= 0);
+            }
+            else
+                capture = new RaftProbeCapture(host);
         }
 
         private void OnEnable()
@@ -65,7 +75,7 @@ namespace GasSafari.Online
         {
             manager.OnClientConnectedCallback -= OnConnected;
             manager.OnClientDisconnectCallback -= OnDisconnected;
-            capture.Dispose();
+            capture?.Dispose();
         }
 
         private void Start()
@@ -75,6 +85,7 @@ namespace GasSafari.Online
             networkRaft = Instantiate(raftPrefab, new Vector3(0f, 0.35f, 0f), Quaternion.identity)
                 .GetComponent<NetworkRaft>();
             networkRaft.NetworkObject.Spawn();
+            avatarProbe?.Attach(networkRaft);
         }
 
         private void Update()
@@ -93,12 +104,15 @@ namespace GasSafari.Online
                 {
                     if (!spawned.TryGetComponent(out networkRaft))
                         continue;
-                    networkRaft.Commands.SetLocalSource(this);
+                    if (avatarProbe == null)
+                        networkRaft.Commands.SetLocalSource(this);
+                    else
+                        avatarProbe.Attach(networkRaft);
                     break;
                 }
             }
 
-            if (networkRaft == null)
+            if (networkRaft == null || avatarProbe != null)
                 return;
             float elapsed = now - connectedAt;
             bool automaticGuestBurst = !host && connectionNumber == 1 && elapsed >= 12f && elapsed < 24f;
@@ -117,7 +131,7 @@ namespace GasSafari.Online
 
         private void FixedUpdate()
         {
-            if (!host || networkRaft == null)
+            if (!host || networkRaft == null || avatarProbe != null)
                 return;
 
             var raft = networkRaft.Raft;
@@ -149,7 +163,7 @@ namespace GasSafari.Online
 
         private void LateUpdate()
         {
-            if (networkRaft == null || connectionNumber == 0 || !manager.IsConnectedClient)
+            if (avatarProbe != null || networkRaft == null || connectionNumber == 0 || !manager.IsConnectedClient)
                 return;
             if (host && connectionNumber == 1 && !initialTestsDone)
             {
@@ -171,7 +185,7 @@ namespace GasSafari.Online
         {
             if (host && clientId == NetworkManager.ServerClientId)
                 return;
-            if (host)
+            if (host && avatarProbe == null)
                 remote = networkRaft.Commands.GetRemoteSource(clientId);
             connectedAt = Time.realtimeSinceStartup;
             connectionNumber++;
@@ -183,7 +197,9 @@ namespace GasSafari.Online
                 remote = null;
             else
                 networkRaft = null;
-            capture.Flush();
+            capture?.Flush();
+            if (!host)
+                avatarProbe?.Attach(null);
         }
 
         private void DisconnectGuest()
@@ -194,10 +210,13 @@ namespace GasSafari.Online
 
         private void OnGUI()
         {
-            GUILayout.BeginArea(new Rect(12, 12, 345, 278), GUI.skin.box);
-            GUILayout.Label(host ? "M8-02 · Anfitrión" : "M8-02 · Invitado");
+            GUILayout.BeginArea(new Rect(12, 12, 345, avatarProbe == null ? 278 : 370), GUI.skin.box);
+            string task = avatarProbe == null ? "M8-02" : "M8-03";
+            GUILayout.Label(host ? $"{task} · Anfitrión" : $"{task} · Invitado");
             GUILayout.Label($"UDP local · puerto {Port} · conexión {connectionNumber}");
-            if (networkRaft != null)
+            if (avatarProbe != null)
+                avatarProbe.DrawPanel();
+            else if (networkRaft != null)
             {
                 GUILayout.Label($"Posición {networkRaft.transform.position:F2} · {networkRaft.Velocity.magnitude:F2} m/s");
                 GUILayout.Label($"Cámaras {networkRaft.Chambers.IntactCount}/4 · Hundimiento {(networkRaft.Chambers.IsSinking ? "sí" : "no")}");

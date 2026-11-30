@@ -51,7 +51,7 @@ namespace GasSafari.Abilities
         private void Update()
         {
             elapsed += Time.deltaTime;
-            if (elapsed >= maxTime || !owner.Command.AbilityHeld)
+            if (owner == null || elapsed >= maxTime || !owner.Command.AbilityHeld)
                 Release();
         }
 

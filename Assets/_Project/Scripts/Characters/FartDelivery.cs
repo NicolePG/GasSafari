@@ -1,3 +1,4 @@
+using System;
 using GasSafari.Core;
 using GasSafari.Raft;
 using GasSafari.Team;
@@ -17,6 +18,7 @@ namespace GasSafari.Characters
 
         // Locoto: multiplica la fuerza de los pedos de este animal.
         public float Multiplier { get; set; } = 1f;
+        internal Func<float> SyncDelay { private get; set; }
 
         public FartDelivery(PlayerSeat seat, BalanceConfig balance)
         {
@@ -27,7 +29,7 @@ namespace GasSafari.Characters
         public float RegisterSync(ISyncMember member, FartType type, float baseImpulse)
         {
             Refresh();
-            return sync != null ? sync.Register(member, type, baseImpulse) : 1f;
+            return sync != null ? sync.Register(member, type, baseImpulse, SyncDelay?.Invoke() ?? 0f) : 1f;
         }
 
         public void Push(Vector3 direction, float magnitude, ForceMode mode)

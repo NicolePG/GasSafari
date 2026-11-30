@@ -94,6 +94,18 @@ namespace GasSafari.Tests
         }
 
         [UnityTest]
+        public IEnumerator OnlineSelectionCreatesOneLocalSourceWithJoiningDisabled()
+        {
+            hub.DisableJoining();
+            var slot = hub.JoinOnlinePlayer();
+            Assert.That(slot, Is.Not.Null);
+            Assert.That(slot.CommandSource, Is.Not.Null);
+            Assert.That(hub.JoinOnlinePlayer(), Is.SameAs(slot));
+            Assert.That(Services.Session.Players.Count, Is.EqualTo(1));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator RemovePlayer_FreesTheSlot()
         {
             hub.EnableJoining();

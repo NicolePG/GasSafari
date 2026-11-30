@@ -33,6 +33,8 @@ Si falla un paso, registra qué instancia falló, el mensaje de la pantalla y la
 
 La escena `Assets/_Project/Scenes/Pruebas/TEST_Online_Raft.unity` conecta por UDP local en `127.0.0.1:7792`. Usa la variante `NetworkRaft.prefab` de la balsa del juego. La integración con avatares y el arranque desde la sala corresponden a M8-03 y M8-04.
 
+Desde M8-03, para repetir este ensayo desmarca **Avatar Mode** en el componente `RaftNetworkProbe` del editor y ejecuta el build con `-raftOnly`.
+
 ### Editor y build de Windows de la misma revisión
 
 1. Abre `TEST_Online_Raft.unity`. En **File → Build Settings**, elige **Windows** y activa **Development Build**. Agrega la escena abierta y deja únicamente `TEST_Online_Raft` marcada para este build. Compila en `Builds/M8-02/GasSafari.exe`. Después del build puedes restaurar la lista habitual de escenas.
@@ -87,3 +89,36 @@ foreach ($muestra in $invitado) {
 En Play Mode, dos participantes NGO en un mismo proceso se conectaron por UDP local durante 60,01 s. En 2.980 muestras del mismo frame, se registraron 0,543 m de diferencia máxima de posición y 5,04° de diferencia angular máxima. La réplica se desplazó hasta 7,67 m y recibió una velocidad máxima de 2,20 m/s. La prueba comprobó que el invitado mantuvo el Rigidbody cinemático, que su comando llegó al anfitrión y que la réplica recibió pinchazos, hundimiento y reinflado. También comprobó la reconexión con el simulador del invitado configurado a 75 ms y 2 % de pérdida. Pasaron las ocho pruebas EditMode de comandos y las nueve PlayMode de cámaras de aire.
 
 **decisión provisional, pendiente de playtest** · La prueba de integración exige una diferencia máxima inferior a 1 m durante el movimiento de referencia sin latencia simulada. Queda pendiente medir y observar ambos procesos con un build de Windows de la misma revisión.
+
+## M8-03 · Avatares con autoridad del anfitrión
+
+### Editor y Development Build de Windows
+
+1. En Unity 2022.3.62f2, abre `Assets/_Project/Scenes/Pruebas/TEST_Online_Raft.unity`. En `RaftNetworkProbe`, deja marcado **Avatar Mode** y desmarcado **Automatic Avatar Trial**. Para la primera corrida deja **Packet Delay Ms** y **Packet Loss Percent** en 0.
+2. Desde **File → Build Settings → Windows**, activa **Development Build** y genera `Builds/M8-03/GasSafari.exe` con solo `TEST_Online_Raft` habilitada. Usa la misma revisión en el editor. Después del build, restablece la lista habitual de escenas.
+3. Pulsa **Play** en el editor. Desde PowerShell en la raíz del proyecto, ejecuta `.\Builds\M8-03\GasSafari.exe -screen-fullscreen 0 -screen-width 960 -screen-height 540`. Pon las ventanas lado a lado. En el editor elige **Alex** y en el ejecutable elige **Marty**. Comprueba que en ambos se vean los dos modelos sentados, con **(tú)** marcado en el personaje local.
+4. Con el foco en cada ventana, mueve a tu personaje con **A/D**, apunta con **Q/E**, sujétate con **Ctrl izquierdo** y prueba **Espacio** con un toque y una ráfaga. Verifica en ambas vistas la pose de agarre, el movimiento de cada personaje por el borde, el descenso y la recarga de su gas, el desplazamiento de la balsa y una sola animación, nube y sonido por pedo. Mantén **Shift izquierdo** al menos medio segundo y pulsa **Espacio** para probar también el pedo cargado.
+5. Pulsa **F** en cada ventana. Ambos deben ver la animación del Rugido de Alex y del Galope de Marty, oír el sonido correspondiente y ver aumentar el contador **habilidades** del personaje que actuó. Confirma que solo el anfitrión aplique el frenado y el impulso.
+6. En el anfitrión, pulsa **Llenar medidor de equipo (prueba)** y comprueba el 100 % en ambas pantallas. Mantén **R** en el editor durante unos 150 ms, cambia al ejecutable y mantén **R** ahí antes de que se cumpla un segundo desde la primera pulsación. Con mando usa **LB + RB**. Si el cambio de foco dificulta coordinarse, usa la corrida programada de abajo. Debe verse un despegue y una nube de cada animal, oírse el efecto y aparecer **Súper Pedos 1**, **última potencia 100 %** y el medidor vacío en ambos.
+7. Mantén las dos vistas conectadas por al menos **60 s** desde que ambos estén sentados. Repite pedos y giros durante ese intervalo. Registra la duración, los contadores por personaje, la potencia del Súper Pedo y cualquier salto, efecto duplicado o corte de audio. Pulsa **Desconectar** en el invitado y comprueba que Marty desaparezca del panel y del borde del anfitrión. Pulsa **Reconectar** y elige a Marty de nuevo.
+8. Para repetir la comprobación de red, usa 25, 75 y 150 ms por trayecto y 2 % de pérdida en **Packet Delay Ms** y **Packet Loss Percent** del anfitrión. Registra cada corrida por separado. QA-12 (reemplazo por bot) queda para M8-05.
+
+### Corrida programada y medición
+
+Marca **Automatic Avatar Trial** en el editor antes de pulsar **Play**, y ejecuta `.\Builds\M8-03\GasSafari.exe -avatarTrial -screen-fullscreen 0 -screen-width 960 -screen-height 540`. Mantén las dos instancias abiertas al menos 65 s desde que aparezcan Alex y Marty. La prueba genera toques, ráfagas, cargas, agarres, habilidades y Súper Pedos a potencia completa a partir del reloj de red. El anfitrión llena el medidor en cada ciclo para repetir el despegue. Cierra el ejecutable y detén Play Mode. En `Builds/M8-03`, compara `avatares-anfitrion.csv` y `avatares-invitado.csv`.
+
+- Usa el intervalo común de `utcTicks` y divide la diferencia entre sus extremos por 10 000 000 para obtener segundos. Compara una muestra de cada proceso a la misma hora para medir la diferencia de posición de la balsa, ángulo del asiento, puntería y gas.
+- Comprueba los incrementos `farts0/1`, `abilities0/1` y `super` en ambos procesos. `power` debe llegar a 1. En el invitado, `raftKinematic` y `avatarKinematic0/1` deben ser `True`, y `collision0/1` deben ser `False`.
+- `activeFartAudio` y `activeFartVfx` cuentan fuentes de pedo activas y efectos prestados del pool. `audioPeak` mide la amplitud pico del primer canal del AudioListener. Cada proceso guarda una captura del primer Súper Pedo junto al CSV. Observa y escucha en cada proceso para verificar el resultado audiovisual.
+
+### Decisiones de replicación
+
+- **decisión provisional, pendiente de playtest** · La primera selección válida reserva el primer cupo libre. Se respeta la lista de personajes del catálogo, sin repetidos. El nuevo animal arranca en el ángulo libre más cercano al de la distribución de inicio, y quienes ya están sentados mantienen su ángulo.
+- **decisión provisional, pendiente de playtest** · La balsa publica solo cupos que cambiaron, hasta 30 veces por segundo. El estado sentado ocupa 19 B por cupo en el caso normal, más 1 B durante una carga o 4 B durante el rebote. Fuera de la balsa se agregan 14 B para posición y rumbo. El gas y el medidor de equipo se cuantizan a 0–255. La réplica interpola el ángulo y la puntería con una constante de tiempo de 50 ms. Estas cifras excluyen cabeceras.
+- **decisión provisional, pendiente de playtest** · Los toques, ráfagas, pedos cargados, toses, habilidades y Súper Pedos se notifican por RPC fiable. El Súper Pedo comparte la animación, nube y sonido de pedo cargado de cada animal. El estado de ráfaga y carga permite reconstruir sus efectos sostenidos al recibir el estado de un cupo.
+
+### Verificación en Unity 2022.3.62f2
+
+Pasaron 36 pruebas EditMode y 30 PlayMode. Con dos participantes NGO en el editor se verificaron la selección sin repetidos, el ángulo y la puntería, el agarre, el toque y su gasto de gas, la habilidad disparada por el invitado y el Súper Pedo al 100 %. La simulación de red usó 0, 25, 75 y 150 ms, y 2 % de pérdida con retardo. Se verificó que el avatar invitado fuera cinemático, que el bot se ejecutara solo en el anfitrión y que el cupo desconectado quedara libre y se pudiera volver a elegir. En el caso sin retardo se desconectó el invitado. En los casos simulados el anfitrión inició la desconexión y el invitado volvió a entrar en una conexión nueva.
+
+`TEST_Online_Raft` se mantuvo más de 30 s en Play Mode con un avatar anfitrión y la consola limpia. Queda pendiente generar el Development Build de Windows y medir al menos 60 s de reproducción visual y sonora con ambos procesos.

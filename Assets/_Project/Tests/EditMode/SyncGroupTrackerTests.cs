@@ -81,5 +81,18 @@ namespace GasSafari.Tests
             Assert.AreEqual(0, a.TopUps.Count);
             Assert.AreEqual(1, tracker.GroupSize);
         }
+
+        [Test]
+        public void DelayedCompensatedInputOnlyJoinsWithinTheWholeWindow()
+        {
+            tracker.Register(new FakeMember(), FartType.Puff, 20f, 1f, WINDOW);
+            var late = tracker.Register(new FakeMember(), FartType.Puff, 20f, 0.8f, WINDOW);
+            Assert.That(late.GroupSize, Is.EqualTo(2));
+
+            var tooOld = tracker.Register(new FakeMember(), FartType.Puff, 20f, 0.74f, WINDOW);
+            Assert.That(tooOld.GroupSize, Is.EqualTo(1));
+            var tooNew = tracker.Register(new FakeMember(), FartType.Puff, 20f, 1.1f, WINDOW);
+            Assert.That(tooNew.GroupSize, Is.EqualTo(1));
+        }
     }
 }

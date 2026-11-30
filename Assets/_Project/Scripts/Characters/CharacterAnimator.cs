@@ -94,6 +94,8 @@ namespace GasSafari.Characters
 
         public void PlayHit() => Trigger(HitHash);
         public void PlayCelebrate() => Trigger(CelebrateHash);
+        internal void PlayAbility() => Trigger(AbilityHash);
+        internal void PlayMegaFart() => Trigger(MegaHash);
 
         private void Trigger(int hash)
         {
@@ -106,7 +108,7 @@ namespace GasSafari.Characters
             if (type == FartType.Puff)
                 Trigger(PuffHash);
             else if (type == FartType.Charged)
-                Trigger(MegaHash);
+                PlayMegaFart();
         }
 
         private void OnCoughed() => Trigger(CoughHash);
@@ -114,7 +116,7 @@ namespace GasSafari.Characters
         private void OnAbilityUsed(PlayerAvatar who, string id)
         {
             if (who == avatar)
-                Trigger(AbilityHash);
+                PlayAbility();
         }
 
         // Sync x4 (docs/03: Celebrate en sync x4, checkpoint y meta).

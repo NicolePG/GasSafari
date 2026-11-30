@@ -34,6 +34,7 @@ namespace GasSafari.Editor
                 instance.AddComponent<NetworkRigidbody>();
                 instance.AddComponent<RaftCommandChannel>();
                 instance.AddComponent<NetworkRaft>();
+                instance.AddComponent<NetworkCrew>();
                 PrefabUtility.SaveAsPrefabAsset(instance, NetworkPath);
             }
             finally

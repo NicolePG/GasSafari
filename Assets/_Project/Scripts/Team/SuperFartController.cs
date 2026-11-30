@@ -27,6 +27,9 @@ namespace GasSafari.Team
 
         public event Action Ready;
         public event Action WindowOpened;
+        public event Action<float> Launched;
+
+        internal void RemoveParticipant(PlayerAvatar avatar) => pressed.Remove(avatar);
 
         private void Awake()
         {
@@ -94,6 +97,7 @@ namespace GasSafari.Team
 
             Services.TimeController.SlowMotion(balance.superFartSlowMoScale, balance.superFartSlowMoDuration);
             GameEvents.RaiseSuperFart(power);
+            Launched?.Invoke(power);
         }
     }
 }

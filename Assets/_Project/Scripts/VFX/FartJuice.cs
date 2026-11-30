@@ -63,7 +63,9 @@ namespace GasSafari.VFX
                 megaTime = 0f;
         }
 
-        private void OnSuperFart(float power)
+        private void OnSuperFart(float power) => PlaySuperFart();
+
+        internal void PlaySuperFart()
         {
             if (seatRef.IsSeated)
                 megaTime = 0f;

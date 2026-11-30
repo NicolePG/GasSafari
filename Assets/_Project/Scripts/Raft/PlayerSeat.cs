@@ -91,5 +91,21 @@ namespace GasSafari.Raft
             transform.localPosition = Raft.LocalSeatPosition(Angle) + Vector3.up * HopOffset;
             transform.localRotation = Quaternion.Euler(0f, Angle + 180f + AimOffset, 0f);
         }
+
+        internal void ApplyReplicaPose(RaftSeats raft, float angle, float aim, float hop)
+        {
+            if (Raft != raft)
+            {
+                Raft = raft;
+                transform.SetParent(raft != null ? raft.transform : null, true);
+            }
+            if (raft == null)
+                return;
+
+            Angle = angle;
+            AimOffset = aim;
+            HopOffset = hop;
+            ApplyPose();
+        }
     }
 }

@@ -76,6 +76,24 @@ namespace GasSafari.Input
             manager.DisableJoining();
         }
 
+        public PlayerSlot JoinOnlinePlayer()
+        {
+            var players = Services.Session.Players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].Input != null)
+                    return players[i];
+            }
+
+            var input = manager.JoinPlayer();
+            for (int i = 0; input != null && i < players.Count; i++)
+            {
+                if (players[i].Input == input)
+                    return players[i];
+            }
+            return null;
+        }
+
         // Modo solo con 2 animales (docs/02 §13): el mando de 'owner' controla además un segundo animal, con su propio
         // slot y color. Devuelve ese slot, o null si no cabe otro jugador o el dueño no usa un mando.
         public PlayerSlot EnableDualControl(PlayerSlot owner)

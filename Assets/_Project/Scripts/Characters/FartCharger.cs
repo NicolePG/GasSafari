@@ -29,6 +29,16 @@ namespace GasSafari.Characters
         public event Action ChargeStarted;
         public event Action ChargeLost;
 
+        internal void ApplyReplicaCharge(bool charging, float fraction)
+        {
+            bool start = charging && !IsCharging;
+            holding = charging;
+            fired = false;
+            ChargeTime = fraction * balance.chargeTimeMax;
+            if (start)
+                ChargeStarted?.Invoke();
+        }
+
         private void Awake()
         {
             avatar = GetComponent<PlayerAvatar>();

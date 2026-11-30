@@ -35,6 +35,15 @@ namespace GasSafari.Characters
         public event Action<FartType, float, float> Farted;
         public event Action Coughed;
 
+        internal void ApplyReplicaState(bool blasting, Vector3 direction)
+        {
+            IsBlasting = blasting;
+            ThrustDirection = direction;
+        }
+
+        internal void ReplayFart(FartType type, float multiplier) => Farted?.Invoke(type, 0f, multiplier);
+        internal void ReplayCough() => Coughed?.Invoke();
+
         private void Awake()
         {
             avatar = GetComponent<PlayerAvatar>();

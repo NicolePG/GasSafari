@@ -81,7 +81,7 @@ namespace GasSafari.Level
         }
 
         // Un slot de bot: su BotBrain escribe los comandos en un BotCommandSource.
-        private static void AttachBot(PlayerAvatar avatar, PlayerSlot slot)
+        internal static void AttachBot(PlayerAvatar avatar, PlayerSlot slot)
         {
             var source = slot.CommandSource as Bots.BotCommandSource ?? new Bots.BotCommandSource();
             slot.CommandSource = source;
