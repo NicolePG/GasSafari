@@ -56,7 +56,7 @@ namespace GasSafari.UI
                 if (remaining[i] <= 0f)
                     continue;
                 remaining[i] -= Time.unscaledDeltaTime;
-                bool visible = remaining[i] > 0f && targets[i] != null && Place(arrows[i], targets[i].WarningCenter);
+                bool visible = remaining[i] > 0f && targets[i] != null && Place(arrows[i], targets[i].WarningIndicatorPosition);
                 arrows[i].gameObject.SetActive(visible);
             }
         }

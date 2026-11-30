@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using GasSafari.Audio;
-using GasSafari.Core;
 using GasSafari.Raft;
 using UnityEngine;
 
@@ -80,20 +79,37 @@ namespace GasSafari.Hazards
             box.size = new Vector3(width, CREST_HEIGHT, CREST_THICKNESS);
             box.center = new Vector3(0f, CREST_HEIGHT * 0.5f - 0.2f, 0f);
 
-            // Visual: cresta de agua baja y ancha.
+            CreateCrestVisual(go.transform);
+            var crest = go.AddComponent<WaveCrest>();
+            crest.Owner = this;
+            crests.Add(crest);
+            PublishPresentation(HazardCue.Crest, transform.position, CrestSpeed);
+            Warn();
+        }
+
+        private void CreateCrestVisual(Transform parent)
+        {
             var visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(visual.GetComponent<Collider>());
-            visual.transform.SetParent(go.transform, false);
+            HazardReplicaMotion.RemoveColliders(visual);
+            visual.transform.SetParent(parent, false);
             visual.transform.localScale = new Vector3(width, Amplitude, CREST_THICKNESS);
             visual.transform.localPosition = new Vector3(0f, Amplitude * 0.5f - 0.1f, 0f);
             if (crestMaterial != null)
                 visual.GetComponent<MeshRenderer>().sharedMaterial = crestMaterial;
             visual.layer = gameObject.layer;
+        }
 
-            var crest = go.AddComponent<WaveCrest>();
-            crest.Owner = this;
-            crests.Add(crest);
-            Warn();
+        private protected override void OnReplicaEffect(MonoBehaviour runner, HazardCue cue, Vector3 point, float parameter)
+        {
+            if (cue != HazardCue.Crest || parameter <= 0f)
+                return;
+            var crest = new GameObject("Crest");
+            crest.transform.SetPositionAndRotation(point, transform.rotation);
+            crest.transform.SetParent(transform, true);
+            CreateCrestVisual(crest.transform);
+            var velocity = transform.InverseTransformVector(transform.forward * parameter);
+            runner.StartCoroutine(HazardReplicaMotion.Move(crest.transform, crest.transform.localPosition,
+                velocity, length / parameter, localSpace: true, destroy: true));
         }
 
         public void ClearCrests()
@@ -119,8 +135,7 @@ namespace GasSafari.Hazards
             var direction = new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
             PushRaft(raft, direction * Push, contact);
             PushRaft(raft, Vector3.up * LiftImpulse(body.mass, Amplitude), body.worldCenterOfMass);
-            if (Services.IsReady)
-                Services.Audio.Play(SoundId.WaterSplashBig, contact);
+            PlayHazardSound(SoundId.WaterSplashBig, contact);
         }
     }
 

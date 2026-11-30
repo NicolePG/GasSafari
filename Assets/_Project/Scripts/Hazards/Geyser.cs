@@ -1,3 +1,4 @@
+using GasSafari.Audio;
 using GasSafari.Core;
 using GasSafari.Level;
 using GasSafari.Raft;
@@ -21,6 +22,8 @@ namespace GasSafari.Hazards
         public float Cycle => Config.Get("cycle", 3f);
         public float Launch => Config.Get("launch", 12f);
         public int Launches { get; private set; }
+
+        protected override void OnWarn() => PlayHazardSound(SoundId.GeyserWarn, transform.position);
 
         public void Configure(Transform steamColumn, float startPhase)
         {
@@ -71,6 +74,7 @@ namespace GasSafari.Hazards
             var v = body.velocity;
             // Lanzamiento vertical: velocidad vertical = launch (los pedos del aire hacen el resto).
             PushRaft(inside, Vector3.up * ((Launch - Mathf.Max(0f, v.y)) * body.mass), body.worldCenterOfMass);
+            PlayHazardSound(SoundId.GeyserBurst, transform.position);
             Launches++;
         }
     }

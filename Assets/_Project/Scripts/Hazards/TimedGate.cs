@@ -64,7 +64,7 @@ namespace GasSafari.Hazards
             {
                 IsClosed = closed;
                 if (!closed && Services.IsReady)
-                    Services.Audio.Play(SoundId.GateOpen, transform.position);
+                    PlayHazardSound(SoundId.GateOpen, transform.position);
             }
 
             if (door == null)

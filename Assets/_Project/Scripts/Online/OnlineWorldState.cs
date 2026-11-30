@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GasSafari.Hazards;
 using GasSafari.Level;
 using Unity.Netcode;
 using UnityEngine;
@@ -36,6 +37,8 @@ namespace GasSafari.Online
                     }
             if (tracked)
                 objects.Add(new OnlineWorldObject(target));
+            if (target.TryGetComponent<CraneBoss>(out var crane) && crane.Shadow != null)
+                objects.Add(new OnlineWorldObject(crane.Shadow));
 
             for (int i = 0; i < target.childCount; i++)
                 Collect(target.GetChild(i), tracked);

@@ -1,3 +1,4 @@
+using GasSafari.Audio;
 using GasSafari.Core;
 using GasSafari.Raft;
 using UnityEngine;
@@ -41,6 +42,7 @@ namespace GasSafari.Hazards
         public Transform[] Targets => targets;
         public bool AimsAtRaft => aimAtRaft;
         public Vector3 StrikePoint => strikePoint;
+        public override Vector3 WarningCenter => current >= 0 ? strikePoint : transform.position;
 
         public void Configure(Transform[] points, float secondsBetween, Transform shadowDisc, float startPhase = 0f)
         {
@@ -52,6 +54,8 @@ namespace GasSafari.Hazards
         }
 
         public void SetTemplate(GameObject template) => coconutTemplate = template;
+
+        protected override void OnWarn() => PlayHazardSound(SoundId.CoconutWhistle, strikePoint);
 
         // Lluvia sobre la balsa: sin puntos fijos, cada coco cae 'lead' s por delante de ella.
         public void ConfigureRain(float secondsBetween, Transform shadowDisc, float lead = 0.8f, float startPhase = 0f)
@@ -126,28 +130,37 @@ namespace GasSafari.Hazards
                     falling.gameObject.SetActive(false);
                 return;
             }
-            if (falling == null)
-            {
-                GameObject coco;
-                if (coconutTemplate != null)
-                {
-                    coco = Instantiate(coconutTemplate);
-                    coco.SetActive(true);
-                }
-                else
-                {
-                    coco = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    Destroy(coco.GetComponent<Collider>());
-                    coco.transform.localScale = Vector3.one * 1.1f;
-                }
-                coco.name = "Coco";
-                falling = coco.transform;
-                falling.SetParent(transform, true);
-            }
+            EnsureCoconut();
             float remaining = Config.warningTime * (1f - WarningProgress);
-            falling.gameObject.SetActive(remaining <= DROP_TIME);
+            bool visible = remaining <= DROP_TIME;
+            if (visible && !falling.gameObject.activeSelf)
+                PublishPresentation(HazardCue.Drop, strikePoint);
+            falling.gameObject.SetActive(visible);
             float k = Mathf.Clamp01(remaining / DROP_TIME);
             falling.position = strikePoint + Vector3.up * (0.6f + DROP_HEIGHT * k);
+        }
+
+        private void EnsureCoconut()
+        {
+            if (falling != null)
+                return;
+            var coco = coconutTemplate != null ? Instantiate(coconutTemplate) : GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            if (coconutTemplate == null)
+                coco.transform.localScale = Vector3.one * 1.1f;
+            coco.name = "Coco";
+            falling = coco.transform;
+            falling.SetParent(transform, true);
+            HazardReplicaMotion.RemoveColliders(coco);
+            coco.SetActive(false);
+        }
+
+        private protected override void OnReplicaEffect(MonoBehaviour runner, HazardCue cue, Vector3 point, float parameter)
+        {
+            if (cue != HazardCue.Drop)
+                return;
+            EnsureCoconut();
+            runner.StartCoroutine(HazardReplicaMotion.Move(falling, point + Vector3.up * (0.6f + DROP_HEIGHT),
+                Vector3.down * (DROP_HEIGHT / DROP_TIME), DROP_TIME));
         }
 
         protected override void OnWarningEnded()

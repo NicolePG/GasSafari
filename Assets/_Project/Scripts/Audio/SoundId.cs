@@ -38,6 +38,11 @@ namespace GasSafari.Audio
         RockImpact,
         // Apagón de las luciérnagas de W4-2: provisional con wind_gust (se apagan con un soplo) y star_earn (vuelven con un destello)
         LightsOut,
-        LightsOn
+        LightsOn,
+        CoconutWhistle,
+        GeyserWarn,
+        GeyserBurst,
+        BarrelFuse,
+        BarrelExplode
     }
 }

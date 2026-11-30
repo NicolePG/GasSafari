@@ -84,7 +84,7 @@ namespace GasSafari.Hazards
             var point = t.position;
             Strikes++;
             if (Services.IsReady)
-                Services.Audio.Play(SoundId.WaterSplashBig, point);
+                PlayHazardSound(SoundId.WaterSplashBig, point);
             int count = Physics.OverlapSphereNonAlloc(point, Radius, hits, 1 << GameLayers.Raft, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {

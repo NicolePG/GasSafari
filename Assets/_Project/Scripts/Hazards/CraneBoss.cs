@@ -51,6 +51,8 @@ namespace GasSafari.Hazards
         public float Impulse => Config.Get("impulse", 35f);
         public bool IsIdle => phase == Phase.Idle;
         public bool IsWarningPhase => phase == Phase.Warning;
+        internal Transform Shadow => shadow;
+        public override Vector3 WarningCenter => new Vector3(target.x, waterY, target.z);
 
         // Intervalo del ataque n (pura: pruebas).
         public static float IntervalAt(int index) => Pattern[index % Pattern.Length];
@@ -197,8 +199,7 @@ namespace GasSafari.Hazards
 
         protected override void OnWarn()
         {
-            if (Services.IsReady)
-                Services.Audio.Play(SoundId.CraneWarn, new Vector3(target.x, waterY, target.z));
+            PlayHazardSound(SoundId.CraneWarn, WarningCenter);
         }
 
         protected override void OnWarningEnded()
@@ -215,8 +216,7 @@ namespace GasSafari.Hazards
             var point = new Vector3(target.x, waterY, target.z);
             Strikes++;
             shadow.gameObject.SetActive(false);
-            if (Services.IsReady)
-                Services.Audio.Play(SoundId.CraneSlam, point);
+            PlayHazardSound(SoundId.CraneSlam, point);
 
             // Contenedores y cajas de la zona (momento estrella de W1-5), balsa y animales.
             foreach (var hit in Physics.OverlapSphere(point, Radius))

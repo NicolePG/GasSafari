@@ -75,3 +75,13 @@ MonoBehaviour:
     sound: {fileID: 11400000, guid: 391331d4579db6f44abc8d4552f75f7a, type: 2}
   - id: 27
     sound: {fileID: 11400000, guid: 6596c8d223225e047a636cdb25dc08fe, type: 2}
+  - id: 32
+    sound: {fileID: 11400000, guid: 7e968afc6b1bd16448b8e42470a8795d, type: 2}
+  - id: 33
+    sound: {fileID: 11400000, guid: 15e4b3451b90f9a4ebed4e9286226f30, type: 2}
+  - id: 34
+    sound: {fileID: 11400000, guid: ed6c2d27718c00843824ad139647fbf1, type: 2}
+  - id: 35
+    sound: {fileID: 11400000, guid: 2e88d865a428498498f12a4ff648ca02, type: 2}
+  - id: 36
+    sound: {fileID: 11400000, guid: dcc767d5450758245a4746f1fad7c899, type: 2}

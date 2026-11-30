@@ -37,13 +37,20 @@ namespace GasSafari.Editor
             (SoundId.LightsOut, "wind_gust"), (SoundId.LightsOn, "star_earn")
         };
 
+        private static readonly (SoundId id, string prefix)[] OnlineHazardSounds =
+        {
+            (SoundId.CoconutWhistle, "coconut_whistle"),
+            (SoundId.GeyserWarn, "geyser_warn"), (SoundId.GeyserBurst, "geyser_burst"),
+            (SoundId.BarrelFuse, "barrel_fuse"), (SoundId.BarrelExplode, "barrel_explode")
+        };
+
         [MenuItem("Gas Safari/Setup/Crear sonidos y SfxSet (M2-13)")]
         public static void Build()
         {
             ReimportAudio();
             var entries = new List<SoundLibrary.Entry>();
 
-            foreach (var (id, prefix) in Globals)
+            foreach (var (id, prefix) in Globals.Concat(OnlineHazardSounds))
             {
                 var def = Def(SOUNDS + id + ".asset", Clips(prefix), 1f, false);
                 entries.Add(new SoundLibrary.Entry { id = id, sound = def });
@@ -70,6 +77,22 @@ namespace GasSafari.Editor
 
             foreach (var file in Directory.GetFiles(AUDIO + "SFX", "fart_prov*.wav"))
                 AssetDatabase.DeleteAsset(file.Replace('\\', '/'));
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Gas Safari/Setup/Enlazar sonidos de peligros online")]
+        public static void BuildOnlineHazardSounds()
+        {
+            var library = ProvisionalFartFeedbackBuilder.LoadOrCreate<SoundLibrary>(SOUNDS + "SoundLibrary.asset");
+            var entries = new List<SoundLibrary.Entry>(library.entries);
+            foreach (var (id, prefix) in OnlineHazardSounds)
+            {
+                var def = Def(SOUNDS + id + ".asset", Clips(prefix), 1f, false);
+                entries.RemoveAll(entry => entry.id == id);
+                entries.Add(new SoundLibrary.Entry { id = id, sound = def });
+            }
+            library.entries = entries.ToArray();
+            EditorUtility.SetDirty(library);
             AssetDatabase.SaveAssets();
         }
 

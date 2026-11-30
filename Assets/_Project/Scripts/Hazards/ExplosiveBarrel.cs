@@ -26,9 +26,17 @@ namespace GasSafari.Hazards
 
         protected override void OnWarn()
         {
+            LightFuse();
+            PlayHazardSound(SoundId.BarrelFuse, transform.position);
+        }
+
+        private void LightFuse()
+        {
             foreach (var r in GetComponentsInChildren<Renderer>())
                 r.material.SetColor("_BaseColor", new Color(1f, 0.3f, 0.1f)); // la mecha encendida
         }
+
+        private protected override void OnReplicaWarning() => LightFuse();
 
         protected override void OnWarningEnded()
         {
@@ -49,8 +57,7 @@ namespace GasSafari.Hazards
                 away.y = 0f;
                 PushRaft(hitRaft, away.normalized * Push, hitRaft.Body.worldCenterOfMass);
             }
-            if (Services.IsReady)
-                Services.Audio.Play(SoundId.RaftHitHard, transform.position); // provisional: docs/08 no tiene explosión
+            PlayHazardSound(SoundId.BarrelExplode, transform.position);
             SetGone(true);
         }
 

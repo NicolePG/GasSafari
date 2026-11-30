@@ -1,3 +1,4 @@
+using GasSafari.Audio;
 using GasSafari.Core;
 using GasSafari.Raft;
 using UnityEngine;
@@ -30,6 +31,7 @@ namespace GasSafari.Hazards
         public float SurgeSeconds => Config.Get("surgeSeconds", 3f);
         public float Surge => Config.Get("surge", 10f) * surgeScale;
         public int Openings { get; private set; }
+        internal Transform Door => door;
 
         public void Configure(Transform doorTransform, Collider blockingCollider, float startPhase, float surgeFactor)
         {
@@ -78,6 +80,7 @@ namespace GasSafari.Hazards
                     Current = State.Closed;
                     timer = 0f;
                     Apply();
+                    PlayHazardSound(SoundId.GateClose, transform.position);
                 }
             }
             AnimateDoor();
@@ -102,6 +105,7 @@ namespace GasSafari.Hazards
             Openings++;
             CancelWarning();
             Apply();
+            PlayHazardSound(SoundId.GateOpen, transform.position);
         }
 
         private void Apply()

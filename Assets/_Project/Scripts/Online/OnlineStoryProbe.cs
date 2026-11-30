@@ -17,6 +17,7 @@ namespace GasSafari.Online
         public const string GuestArgument = "-gasSafariOnlineTrial";
         public const float Timeout = 480f;
         public const string RelayOnlyArgument = "-gasSafariRelayOnly";
+        public const string HazardArgument = "-gasSafariHazardTrial";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -30,7 +31,8 @@ namespace GasSafari.Online
                 var runner = new GameObject(nameof(OnlineStoryProbe)).AddComponent<OnlineStoryProbe>();
                 DontDestroyOnLoad(runner);
                 bool relayOnly = Array.IndexOf(args, RelayOnlyArgument) >= 0;
-                runner.StartCoroutine(runner.RunGuest(args[index + 1], args[index + 2], relayOnly));
+                bool hazards = Array.IndexOf(args, HazardArgument) >= 0;
+                runner.StartCoroutine(runner.RunGuest(args[index + 1], args[index + 2], relayOnly, hazards));
             }
         }
 
@@ -59,7 +61,7 @@ namespace GasSafari.Online
         public static System.Threading.Tasks.Task OpenTestRoom(NetSession session, bool relayOnly) =>
             relayOnly ? session.OpenRelayTrialAsync() : session.CreateAsync();
 
-        private IEnumerator RunGuest(string code, string folder, bool relayOnly)
+        private IEnumerator RunGuest(string code, string folder, bool relayOnly, bool hazards)
         {
             string outcome = Path.Combine(folder, "guest.outcome");
             string stage = Path.Combine(folder, "guest.stage");
@@ -88,6 +90,11 @@ namespace GasSafari.Online
             }
             Click("ChooseCharacter");
             File.WriteAllText(stage, "character confirmed: seat " + session.Match.LocalSeat);
+            if (hazards)
+            {
+                yield return OnlineHazardProbe.WatchGuest(session, folder, deadline);
+                yield break;
+            }
             yield return WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running, deadline);
             var level = LevelManager.Current;
             if (level == null || level.Data.id != "W1-1" || level.State != LevelState.Running)

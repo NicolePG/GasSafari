@@ -65,7 +65,7 @@ namespace GasSafari.Hazards
             Launched?.Invoke(raft);
             squashTime = 0.3f;
             if (Services.IsReady)
-                Services.Audio.Play(SoundId.RaftBounce, transform.position);
+                PlayHazardSound(SoundId.RaftBounce, transform.position);
         }
 
         protected override void Update()

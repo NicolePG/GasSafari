@@ -109,7 +109,7 @@ namespace GasSafari.Hazards
             averageSpeed = FlatSpeed(hit);
             Trigger("Swim");
             if (Services.IsReady && Services.Audio != null)
-                Services.Audio.Play(Audio.SoundId.RockWarn, body != null ? body.position : transform.position);
+                PlayHazardSound(Audio.SoundId.RockWarn, body != null ? body.position : transform.position);
             Warn();
         }
 

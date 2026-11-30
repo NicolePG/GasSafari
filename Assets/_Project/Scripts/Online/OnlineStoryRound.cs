@@ -18,6 +18,7 @@ namespace GasSafari.Online
         private readonly RaftCameraRig cameraRig;
         private readonly ResultsController results;
         private readonly OnlineWorldState world;
+        private readonly OnlineWorldFeedback feedback;
         private readonly GameObject prefab;
         private NetworkRaft raft;
         private NetworkCrew crew;
@@ -38,6 +39,7 @@ namespace GasSafari.Online
             cameraRig = UnityEngine.Object.FindFirstObjectByType<RaftCameraRig>();
             checkpoints = UnityEngine.Object.FindFirstObjectByType<CheckpointSystem>();
             results = UnityEngine.Object.FindFirstObjectByType<ResultsController>();
+            feedback = new OnlineWorldFeedback(manager, scene);
             world = new OnlineWorldState(scene, manager.IsServer);
             if (results != null && manager.IsServer)
                 results.ResultsReady += result => ResultsReady?.Invoke(result);
@@ -122,6 +124,7 @@ namespace GasSafari.Online
             writer.WriteValueSafe(checkpoints != null ? checkpoints.Active.Count - 1 : 0);
             writer.WriteValueSafe(hud != null ? hud.Progress.Mangos : 0);
             world.WriteChanges(ref writer);
+            feedback.Write(ref writer);
         }
 
         public void ApplyState(ref FastBufferReader reader)
@@ -136,7 +139,10 @@ namespace GasSafari.Online
             if (HasRaft)
                 hud?.Progress.ApplyReplicaProgress(checkpoint, checkpointCount, mangos);
             world.ApplyChanges(ref reader);
+            feedback.Apply(ref reader);
         }
+
+        public void Dispose() => feedback.Dispose();
 
         public void ApplyResults(LevelResults result)
         {

@@ -141,11 +141,20 @@ namespace GasSafari.PowerUps
         // Sonido propio y destello del color del jugador.
         private void Feedback(PlayerAvatar taker)
         {
+            Vector3 point = transform.position;
+            Color color = taker != null ? taker.PlayerColor : Color.white;
+            PlayPresentation(point, color);
+            Presentation?.Invoke(this, point, color);
+        }
+
+        internal event System.Action<PowerUpBase, Vector3, Color> Presentation;
+
+        internal void PlayPresentation(Vector3 point, Color color)
+        {
             if (Services.Audio != null)
-                Services.Audio.Play(data.pickupSound, transform.position);
+                Services.Audio.Play(data.pickupSound, point);
             if (Services.Vfx != null && Services.Vfx.Has(VfxId.Pickup))
-                Services.Vfx.Play(VfxId.Pickup, transform.position, Quaternion.identity,
-                    taker != null ? taker.PlayerColor : Color.white);
+                Services.Vfx.Play(VfxId.Pickup, point, Quaternion.identity, color);
         }
     }
 }

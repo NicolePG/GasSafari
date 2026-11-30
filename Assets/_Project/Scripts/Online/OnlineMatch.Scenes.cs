@@ -167,7 +167,10 @@ namespace GasSafari.Online
         private void ClearRound()
         {
             if (round != null)
+            {
                 round.ResultsReady -= SendResults;
+                round.Dispose();
+            }
             round = null;
             if (Services.IsReady)
                 Services.Session.IsOnline = false;

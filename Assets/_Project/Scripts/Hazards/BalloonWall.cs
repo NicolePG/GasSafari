@@ -51,7 +51,7 @@ namespace GasSafari.Hazards
             Broken = true;
             SetSolid(false);
             if (Services.IsReady)
-                Services.Audio.Play(SoundId.CrateBreak, transform.position); // provisional: docs/08 no tiene sonido de globos
+                PlayHazardSound(SoundId.CrateBreak, transform.position); // provisional: docs/08 no tiene sonido de globos
         }
 
         public void Restore()

@@ -26,7 +26,9 @@ namespace GasSafari.Hazards
             lastWarn = Time.time;
             Warnings++;
             Warn();
-            ScreenEdgeWarning.Show(DangerRed, EDGE_SECONDS);
         }
+
+        protected override void OnWarn() => ScreenEdgeWarning.Show(DangerRed, EDGE_SECONDS);
+        private protected override void OnReplicaWarning() => OnWarn();
     }
 }

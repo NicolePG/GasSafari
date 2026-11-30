@@ -1,3 +1,4 @@
+using GasSafari.Audio;
 using GasSafari.Core;
 using GasSafari.Level;
 using GasSafari.Raft;
@@ -28,6 +29,9 @@ namespace GasSafari.Hazards
 
         public int Strikes { get; private set; }
         public float Radius => Config.Get("radius", 2.5f);
+        public override Vector3 WarningCenter => current >= 0 ? targets[current].position : transform.position;
+
+        protected override void OnWarn() => PlayHazardSound(SoundId.RockWarn, WarningCenter);
 
         public void Configure(Transform[] points, float secondsBetween, Transform shadowDisc)
         {
@@ -84,28 +88,37 @@ namespace GasSafari.Hazards
                     fallingRock.gameObject.SetActive(false);
                 return;
             }
-            if (fallingRock == null)
-            {
-                GameObject rock;
-                if (rockTemplate != null)
-                {
-                    rock = Instantiate(rockTemplate);
-                    rock.SetActive(true);
-                }
-                else
-                {
-                    rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    Destroy(rock.GetComponent<Collider>());
-                    rock.transform.localScale = Vector3.one * 2f;
-                }
-                rock.name = "Roca";
-                fallingRock = rock.transform;
-                fallingRock.SetParent(transform, true);
-            }
+            EnsureRock();
             float remaining = Config.warningTime * (1f - WarningProgress);
-            fallingRock.gameObject.SetActive(remaining <= DROP_TIME);
+            bool visible = remaining <= DROP_TIME;
+            if (visible && !fallingRock.gameObject.activeSelf)
+                PublishPresentation(HazardCue.Drop, targets[current].position);
+            fallingRock.gameObject.SetActive(visible);
             float k = Mathf.Clamp01(remaining / DROP_TIME);
             fallingRock.position = targets[current].position + Vector3.up * (1f + DROP_HEIGHT * k);
+        }
+
+        private void EnsureRock()
+        {
+            if (fallingRock != null)
+                return;
+            var rock = rockTemplate != null ? Instantiate(rockTemplate) : GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            if (rockTemplate == null)
+                rock.transform.localScale = Vector3.one * 2f;
+            rock.name = "Roca";
+            fallingRock = rock.transform;
+            fallingRock.SetParent(transform, true);
+            HazardReplicaMotion.RemoveColliders(rock);
+            rock.SetActive(false);
+        }
+
+        private protected override void OnReplicaEffect(MonoBehaviour runner, HazardCue cue, Vector3 point, float parameter)
+        {
+            if (cue != HazardCue.Drop)
+                return;
+            EnsureRock();
+            runner.StartCoroutine(HazardReplicaMotion.Move(fallingRock, point + Vector3.up * (1f + DROP_HEIGHT),
+                Vector3.down * (DROP_HEIGHT / DROP_TIME), DROP_TIME));
         }
 
         protected override void OnWarningEnded()
@@ -118,6 +131,7 @@ namespace GasSafari.Hazards
                 return;
             Strikes++;
             var point = targets[current].position;
+            PlayHazardSound(SoundId.RockImpact, point);
             var flat = raft.transform.position - point;
             flat.y = 0f;
             if (flat.magnitude <= Radius)

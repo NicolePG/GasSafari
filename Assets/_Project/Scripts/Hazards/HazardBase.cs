@@ -1,3 +1,5 @@
+using System;
+using GasSafari.Audio;
 using GasSafari.Characters;
 using GasSafari.Core;
 using GasSafari.Raft;
@@ -18,6 +20,12 @@ namespace GasSafari.Hazards
 
         private float warningTimer;
         private bool approachArmed = true;
+        private Vector3? replicaWarningCenter;
+
+        internal event Action<HazardBase, HazardCue, Vector3, float> Presentation;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal static event Action<SoundId> ReplicaSoundPlayed;
+#endif
 
         public HazardConfig Config => config;
         public bool IsWarning { get; private set; }
@@ -39,6 +47,7 @@ namespace GasSafari.Hazards
         public virtual float WarningRadius => 0f;
         // Dónde está el peligro: centro del aviso por cercanía, flecha del HUD y esquive de los bots.
         public virtual Vector3 WarningCenter => transform.position;
+        internal Vector3 WarningIndicatorPosition => replicaWarningCenter ?? WarningCenter;
 
         public void Configure(HazardConfig hazardConfig)
         {
@@ -53,11 +62,48 @@ namespace GasSafari.Hazards
 
             IsWarning = true;
             warningTimer = config.warningTime;
-            if (config.warningSound != Audio.SoundId.None && Services.Audio != null)
-                Services.Audio.Play(config.warningSound, transform.position);
+            PlayHazardSound(config.warningSound, transform.position);
             GameEvents.RaiseHazardWarning(this);
+            PublishPresentation(HazardCue.Warning, WarningCenter);
             OnWarn();
         }
+
+        protected void PlayHazardSound(SoundId sound, Vector3 position)
+        {
+            if (sound == SoundId.None)
+                return;
+            Services.Audio?.Play(sound, position);
+            PublishPresentation(HazardCue.Sound, position, (float)sound);
+        }
+
+        private protected void PublishPresentation(HazardCue cue, Vector3 point, float parameter = 0f) =>
+            Presentation?.Invoke(this, cue, point, parameter);
+
+        internal void ReplayPresentation(MonoBehaviour runner, HazardCue cue, Vector3 point, float parameter)
+        {
+            switch (cue)
+            {
+                case HazardCue.Warning:
+                    replicaWarningCenter = point;
+                    GameEvents.RaiseHazardWarning(this);
+                    OnReplicaWarning();
+                    break;
+                case HazardCue.Sound:
+                    var sound = (SoundId)parameter;
+                    int voice = Services.Audio?.Play(sound, point) ?? 0;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    if (voice != 0)
+                        ReplicaSoundPlayed?.Invoke(sound);
+#endif
+                    break;
+                default:
+                    OnReplicaEffect(runner, cue, point, parameter);
+                    break;
+            }
+        }
+
+        private protected virtual void OnReplicaWarning() { }
+        private protected virtual void OnReplicaEffect(MonoBehaviour runner, HazardCue cue, Vector3 point, float parameter) { }
 
         // Cancela el aviso (reaparición en un checkpoint).
         public void CancelWarning()
