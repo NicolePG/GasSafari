@@ -30,6 +30,11 @@ MonoBehaviour:
   goalPauseSeconds: 2.5
   ballStallSeconds: 6
   ballStallDistance: 1.5
+  botAttackSeconds: 7
+  botFlankDistance: 6
+  botApproachSpeed: 4
+  botShotSpeed: 7
+  botGasReserve: 0.3
   pushRadius: 2.5
   pushSpeed: 3.5
   spinDegreesPerSecond: 30

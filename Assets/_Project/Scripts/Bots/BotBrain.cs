@@ -163,7 +163,6 @@ namespace GasSafari.Bots
                 return;
             }
 
-            var balance = raft.Controller.Balance;
             var body = raft.Controller.Body;
             var position = body.worldCenterOfMass;
             var velocity = Flatten(body.velocity, false);
@@ -174,14 +173,7 @@ namespace GasSafari.Bots
             var lateral = velocity - heading * Vector3.Dot(velocity, heading);
             var thrust = (heading - lateral * config.lateralDamping).normalized;
 
-            // Asiento: opuesto al empuje (el pedo empuja hacia el centro), repartido entre los bots.
-            var local = raft.transform.InverseTransformDirection(thrust);
-            float thrustAngle = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
-            float targetSeat = ReachableSeat(raft, thrustAngle + 180f + SeatOffset(raft, thrustAngle + 180f));
-            float seatError = Mathf.DeltaAngle(seat.Angle, targetSeat);
-            float step = balance.seatMoveSpeed * config.decideInterval;
-            // SeatMove positivo reduce el ángulo (PlayerSeat.Update).
-            cmd.SeatMove = Mathf.Abs(seatError) < SEAT_DEADZONE ? 0f : -Mathf.Clamp(seatError / step, -1f, 1f);
+            float seatError = SteerSeat(ref cmd, raft, thrust);
 
             // Sin puntería el empuje es radial: pasa por el centro y no hace girar la balsa. La puntería solo sirve
             // para frenar el giro que quede (Aim positivo gira a la derecha, sentido horario = velocidad angular +Y).
@@ -190,6 +182,18 @@ namespace GasSafari.Bots
             bool aligned = Mathf.Abs(seatError) <= config.seatTolerance;
             Fire(ref cmd, aligned, position, velocity, heading);
             NavigateSkills(ref cmd, position, velocity, heading);
+        }
+
+        private float SteerSeat(ref Input.PlayerCommand cmd, RaftSeats raft, Vector3 thrust)
+        {
+            var local = raft.transform.InverseTransformDirection(thrust);
+            float rear = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg + 180f;
+            float targetSeat = ReachableSeat(raft, rear + SeatOffset(raft, rear));
+            float seatError = Mathf.DeltaAngle(seat.Angle, targetSeat);
+            float step = raft.Controller.Balance.seatMoveSpeed * config.decideInterval;
+            // SeatMove positivo reduce el ángulo (PlayerSeat.Update).
+            cmd.SeatMove = Mathf.Abs(seatError) < SEAT_DEADZONE ? 0f : -Mathf.Clamp(seatError / step, -1f, 1f);
+            return seatError;
         }
 
         private Vector3 DesiredHeading(Vector3 position, float speed)

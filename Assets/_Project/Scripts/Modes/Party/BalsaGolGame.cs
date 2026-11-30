@@ -1,12 +1,11 @@
 using System.Collections.Generic;
-using GasSafari.Bots;
 using UnityEngine;
 
 namespace GasSafari.Modes
 {
     // Balsa-Gol (docs/06 §1): 2 balsas (1 vs 1 o 2 vs 2) empujan una pelota de playa gigante a la portería rival.
     // 3 min o 5 goles. Equipos: J1 y J3 en la balsa azul, J2 y J4 en la naranja. Empate si el tiempo acaba igualado.
-    public class BalsaGolGame : PartyGameBase
+    public partial class BalsaGolGame : PartyGameBase
     {
         public static readonly Color[] TeamColors = { new Color(0.2f, 0.55f, 1f), new Color(1f, 0.55f, 0.12f) };
         private static readonly string[] TeamKeys = { "party.team.blue", "party.team.orange" };
@@ -28,11 +27,6 @@ namespace GasSafari.Modes
         private float goalPause;
         private float stallTimer;
         private Vector3 stallFrom;
-        // Ángulo de llegada de cada equipo a la pelota (grados): cambia cada pocos segundos para que las dos balsas de bots
-        // no lleguen siempre de frente y se queden empujando a la par.
-        private readonly float[] approachJitter = new float[2];
-        private float jitterTimer;
-
         public PartyBall Ball => ball;
         public int GoalsOf(int team) => goalsFor[team];
         public int TeamOf(int player) => teamOf[player];
@@ -71,7 +65,10 @@ namespace GasSafari.Modes
         {
             teamOf = new int[players.Count];
             for (int i = 0; i < players.Count; i++)
+            {
                 teamOf[i] = i % 2;
+                botCrew[teamOf[i]] &= players[i].IsBot;
+            }
             for (int team = 0; team < 2; team++)
             {
                 crew.Clear();
@@ -86,6 +83,7 @@ namespace GasSafari.Modes
             }
             ball.Setup(data.ballRadius, data.ballMass);
             ball.ResetTo(ballSpawn.position);
+            StartBotAttack(Random.Range(0, 2));
         }
 
         // Bandera del color del equipo en el centro de la balsa (sin colisión): se distingue cuál es cuál desde la cámara.
@@ -123,20 +121,15 @@ namespace GasSafari.Modes
                 return;
             }
             goalPause = data.goalPauseSeconds;
+            attackingTeam = zone.Team;
             SetLocked(true);
         }
 
         protected override void Tick(float deltaTime)
         {
-            jitterTimer -= deltaTime;
-            if (jitterTimer <= 0f)
-            {
-                jitterTimer = 3f;
-                for (int team = 0; team < 2; team++)
-                    approachJitter[team] = Random.Range(-30f, 30f);
-            }
             if (goalPause <= 0f)
             {
+                UpdateBotAttack(deltaTime);
                 CheckStall(deltaTime);
                 return;
             }
@@ -164,6 +157,7 @@ namespace GasSafari.Modes
             // Un poco corrida del centro: si no, las dos balsas vuelven a chocar de frente sobre ella.
             ball.ResetTo(ballSpawn.position + new Vector3(Random.Range(-2f, 2f), 0f, Random.Range(-5f, 5f)));
             stallFrom = Flat(ball.transform.position);
+            StartBotAttack(1 - attackingTeam);
             Announce("party.ball_reset");
         }
 
@@ -173,6 +167,7 @@ namespace GasSafari.Modes
             for (int team = 0; team < 2; team++)
                 ResetRaft(teamRafts[team], teamSpawns[team].position, teamSpawns[team].rotation);
             ball.ResetTo(ballSpawn.position);
+            StartBotAttack(attackingTeam);
             stallTimer = 0f;
             stallFrom = Flat(ballSpawn.position);
         }
@@ -201,58 +196,6 @@ namespace GasSafari.Modes
         {
             int team = teamOf[player];
             return goalsFor[team] + " - " + goalsFor[1 - team];
-        }
-
-        // ---------------------------------------------------------------- bots
-        // Se colocan detrás de la pelota, en la línea hacia la portería rival, y empujan; si quedan del lado equivocado,
-        // la rodean por el costado en que están para no meterla en la propia.
-        public override bool TryGetHeading(BotBrain bot, Vector3 raftPosition, out Vector3 heading)
-        {
-            heading = Vector3.zero;
-            int player = IndexOf(bot.Avatar);
-            if (player < 0 || ball == null)
-                return false;
-            var target = BotTarget(teamOf[player], raftPosition, bot.Seat.Raft != null ? bot.Seat.Raft.Controller.Radius : 2f);
-            // Un punto detrás de la pelota pegada a un borde queda fuera de la cancha: se lo trae adentro.
-            target.x = Mathf.Clamp(target.x, -fieldHalf.x, fieldHalf.x);
-            target.z = Mathf.Clamp(target.z, -fieldHalf.y, fieldHalf.y);
-            heading = Flat(target - raftPosition);
-            if (heading.sqrMagnitude < 0.01f)
-                heading = Flat(ball.transform.position - raftPosition);
-            heading.Normalize();
-            return true;
-        }
-
-        public Vector3 BotTarget(int team, Vector3 raftPosition, float raftRadius)
-        {
-            var ballPosition = Flat(ball.transform.position);
-            var position = Flat(raftPosition);
-            var goal = Flat(goals[1 - team].transform.position);
-            var toGoal = (goal - ballPosition).normalized;
-            float reach = ball.Radius + raftRadius;
-            // Rival pegado a la pelota del lado de la portería: empujar de frente acaba en empate de fuerzas; se la
-            // saca de costado (60°) por el lado contrario al rival.
-            var rival = teamRafts[1 - team] != null ? Flat(teamRafts[1 - team].transform.position) - ballPosition : Vector3.zero;
-            if (rival.sqrMagnitude > 0f && rival.magnitude < reach + 2.5f && Vector3.Dot(rival, toGoal) > 0f)
-            {
-                float rivalSide = Mathf.Sign(Vector3.Cross(toGoal, rival).y);
-                toGoal = Quaternion.AngleAxis(-rivalSide * 60f, Vector3.up) * toGoal;
-            }
-            var offset = position - ballPosition;
-            float along = Vector3.Dot(offset, toGoal);
-            var lateral = offset - toGoal * along;
-            // Llegada con el ángulo del equipo; el empuje final apunta a la portería.
-            var approach = Quaternion.AngleAxis(approachJitter[team], Vector3.up) * toGoal;
-            if (along < -reach * 0.5f)
-            {
-                // Detrás de la pelota: si está bien alineado, atraviesa la pelota hacia la portería.
-                if (lateral.magnitude < reach * 0.6f)
-                    return ballPosition + toGoal * 3f;
-                return ballPosition - approach * (reach + 1.5f);
-            }
-            var side = Vector3.Cross(Vector3.up, toGoal);
-            float sign = Vector3.Dot(offset, side) >= 0f ? 1f : -1f;
-            return ballPosition - toGoal * (reach + 2f) + side * (sign * (reach + 2.5f));
         }
     }
 }

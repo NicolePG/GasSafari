@@ -31,6 +31,11 @@ namespace GasSafari.Modes
         [Tooltip("Segundos entre un gol y el saque")] public float goalPauseSeconds = 2.5f;
         [Tooltip("Saque neutral: si la pelota se mueve menos de ballStallDistance en estos segundos, vuelve al centro")] public float ballStallSeconds = 5f;
         [Tooltip("Metros en horizontal que debe moverse la pelota en ballStallSeconds (flotando nunca está del todo quieta)")] public float ballStallDistance = 1.5f;
+        [Tooltip("Segundos antes de reconsiderar quién presiona la pelota")] public float botAttackSeconds = 7f;
+        public float botFlankDistance = 6f;
+        public float botApproachSpeed = 4f;
+        public float botShotSpeed = 7f;
+        [Range(0f, 1f)] public float botGasReserve = 0.3f;
 
         [Header("Rey de la Balsa")]
         [Tooltip("docs/06: cada pedo empuja a los animales a menos de 2.5 m")] public float pushRadius = 2.5f;
