@@ -90,6 +90,18 @@ namespace GasSafari.Audio
             return index >= 0 && voices2D[index].Source.isPlaying;
         }
 
+        internal bool IsPlayingSound(SoundId id)
+        {
+            var sound = library.Get(id);
+            if (sound == null)
+                return false;
+            var pool = sound.spatial ? voices3D : voices2D;
+            foreach (var voice in pool)
+                if (voice.Def == sound && voice.Source.isPlaying)
+                    return true;
+            return false;
+        }
+
         public void SetPitch(int handle, float pitch)
         {
             int index = Find(voices3D, handle);

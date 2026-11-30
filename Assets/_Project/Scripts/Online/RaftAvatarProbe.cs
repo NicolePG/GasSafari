@@ -23,7 +23,7 @@ namespace GasSafari.Online
         private int superCount;
         private float lastPower;
 
-        public void Configure(bool isHost, bool automatic)
+        public void Configure(bool isHost, bool automatic, string characterId, string captureDirectory)
         {
             host = isHost;
             if (!Services.IsReady)
@@ -42,7 +42,7 @@ namespace GasSafari.Online
             Services.Stats.enabled = false;
             Services.Achievements.enabled = false;
             if (automatic)
-                trial = new RaftAvatarTrial(host, characters);
+                trial = new RaftAvatarTrial(host, characters, characterId, captureDirectory);
         }
 
         public void Attach(NetworkRaft networkRaft)

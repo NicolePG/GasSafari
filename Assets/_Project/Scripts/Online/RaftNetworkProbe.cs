@@ -42,6 +42,7 @@ namespace GasSafari.Online
         public static int? TrialDelayMs { get; set; }
         public static string TrialCaptureDirectory { get; set; }
         public static ushort TrialPort { get; set; }
+        public static string TrialAvatarCharacter { get; set; }
         public int ConnectionNumber => connectionNumber;
 
         public void DisconnectTrialGuest()
@@ -64,10 +65,12 @@ namespace GasSafari.Online
             Application.runInBackground = true;
             var transport = gameObject.AddComponent<UnityTransport>();
             string captureDirectory = null;
+            string avatarCharacter = null;
 #if UNITY_EDITOR
             if (TrialDelayMs.HasValue)
             {
-                avatarMode = false;
+                avatarCharacter = TrialAvatarCharacter;
+                avatarMode = automaticAvatarTrial = avatarCharacter != null;
                 packetDelayMs = TrialDelayMs.Value;
                 packetLossPercent = 2;
                 captureDirectory = TrialCaptureDirectory;
@@ -81,6 +84,9 @@ namespace GasSafari.Online
                 captureDirectory = args[trial + 2];
                 NetworkRaft.TrialDefaultInterpolation = args[trial + 3] == "antes";
             }
+            int character = Array.IndexOf(args, "-avatarCharacter");
+            if (character >= 0 && character + 1 < args.Length)
+                avatarCharacter = args[character + 1];
 #endif
             transport.SetConnectionData("127.0.0.1", port, "127.0.0.1");
             transport.SetDebugSimulatorParameters(packetDelayMs, 0, packetLossPercent);
@@ -96,7 +102,8 @@ namespace GasSafari.Online
             if (avatarMode && Array.IndexOf(args, "-raftOnly") < 0)
             {
                 avatarProbe = gameObject.AddComponent<RaftAvatarProbe>();
-                avatarProbe.Configure(host, automaticAvatarTrial || Array.IndexOf(args, "-avatarTrial") >= 0);
+                avatarProbe.Configure(host, automaticAvatarTrial || Array.IndexOf(args, "-avatarTrial") >= 0,
+                    avatarCharacter, captureDirectory);
             }
             else
                 capture = new RaftProbeCapture(host, captureDirectory);
