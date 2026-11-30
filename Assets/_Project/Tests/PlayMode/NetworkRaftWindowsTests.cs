@@ -127,8 +127,17 @@ namespace GasSafari.Tests
 
         private static Sample[] ReadSamples(string path, long captureStartedUtc)
         {
-            return File.ReadLines(path).Skip(1).Select(row => new Sample(row.Split(',')))
-                .Where(sample => sample.Utc >= captureStartedUtc).ToArray();
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(file);
+            reader.ReadLine();
+            var samples = new System.Collections.Generic.List<Sample>();
+            while (reader.ReadLine() is string row)
+            {
+                var sample = new Sample(row.Split(','));
+                if (sample.Utc >= captureStartedUtc)
+                    samples.Add(sample);
+            }
+            return samples.ToArray();
         }
 
         private static double Compare(Sample[] host, Sample[] guest)

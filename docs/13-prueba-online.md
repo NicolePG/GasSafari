@@ -164,3 +164,122 @@ Pasaron 33 pruebas EditMode relacionadas. El Development Build de Windows se gen
 La prueba `OnlineStoryWindowsTests.EditorAndBuildFinishW1_1ThroughRelay` repitió el flujo normal con Unity Lobby después del error de DNS. Ambos procesos completaron W1-1 en **256,329 s**, con **3 estrellas, 2 mangos y 90 frijolitos**, y volvieron a la misma sala. Solo el anfitrión guardó. Hubo **258,28 s** de muestras en común, **2435 muestras** y **3,213 m** de desfase máximo de balsa a los 215,256 s, en el checkpoint 4. Ambos registraron **40 toques** del invitado y cuatro avatares. El gas mínimo del invitado fue **20,41 %** en el anfitrión y **20,39 %** en el ejecutable. Ambas pruebas PlayMode terminaron sin errores de juego en la consola del editor.
 
 La comprobación manual sigue pendiente para los efectos audiovisuales y para los objetos creados en tiempo de juego en niveles posteriores, como cocos o rocas desprendidas. La réplica de escena sincroniza los objetos precolocados y el estado de la balsa. Si esos objetos dinámicos afectan la lectura del peligro, la alternativa es replicar sus prefabs mediante NGO junto con sus señales visuales.
+
+## Verificación del 30 de noviembre de 2026
+
+### Balsa y latencia
+
+La repetición en dos procesos con el flujo normal de Unity Lobby completó W1-1 en 228,513 s, con 3 estrellas, 1 mango y 90 frijolitos en ambas instancias. Antes del ajuste, 2097 muestras alineadas dieron un máximo de **3,921 m** en el checkpoint 4 a los 197,814 s. En el tramo de 190 a 217 s, el error RMS bajó de 1,737 m a 0,183–0,177 m al comparar al invitado con el historial del anfitrión de 250–300 ms antes. En las dos corridas del día anterior el pico también fue en ese checkpoint, durante el salto y descenso, con aproximadamente 12–14 m/s.
+
+**decisión provisional, pendiente de playtest** · La balsa limita el suavizado adicional de `NetworkTransform` a un tick de 30 Hz (33 ms) sobre su búfer de interpolación. La física, la frecuencia de envío y el cálculo del reloj conservan sus ajustes. El desfase residual incluye transporte, búfer y frecuencia de presentación. [API de NetworkTransform en NGO 1.15](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@1.15/api/Unity.Netcode.Components.NetworkTransform.html).
+
+En el primer par de capturas a 25 ms y 2 % de pérdida, el máximo durante 60 s bajó de **4,927 m a 4,606 m**. El pico apareció tras reinflar la balsa. Se verificaron el Rigidbody cinemático del invitado, el comando remoto, el pinchazo, el hundimiento, el reinflado y una segunda conexión. Las aserciones de esa ejecución se detuvieron al abrir el CSV desde Mono. Las capturas estaban completas y se calcularon directamente con PowerShell.
+
+En la corrida ajustada a 75 ms, el máximo se dio a los 40,112 s, tras reinflar. Comparar al invitado con la posición del anfitrión 250 ms antes redujo el error RMS de 0,90 m a 0,04 m entre los segundos 2 y 25, y de 3,13 m a 0,18 m entre los segundos 37 y 44. El mayor error instantáneo entre los primeros 25 s y después del segundo 47 fue 1,168 m. Estos análisis señalan retraso de presentación también fuera del rebote y la medida de aceptación sigue siendo el máximo bruto de los 60 s.
+
+| Retardo del simulador | Suavizado original | Ajuste de un tick |
+|---|---:|---:|
+| 25 ms | 5,103 m | 4,965 m |
+| 75 ms | 6,397 m | 5,847 m |
+| 150 ms | 7,900 m | 7,865 m |
+
+La tanda repitió el comando remoto, los cambios de cámaras y una reconexión en cada caso. Las seis mediciones usaron 2 % de pérdida y 60 s en común. La meta de menos de 1 m a 75 ms sigue pendiente. Falta una corrección que reduzca el desfase residual, seguida de la revisión visual de saltos entre ventanas.
+
+1. Con el Development Build de `TEST_Online_Raft` en `Builds/PV-47-Raft/GasSafari.exe`, abre **Window → General → Test Runner → PlayMode**. Ejecuta `NetworkRaftWindowsTests.MeasureBefore` y `MeasureAfter`. Una sola revisión ofrece el suavizado original en el invitado de la primera prueba y el ajuste en la segunda.
+2. Cada caso usa un puerto local separado y `SetDebugSimulatorParameters` en el anfitrión con 25, 75 o 150 ms y 2 % de pérdida. Las capturas se escriben en `Builds/PV-47-Raft-Mediciones`. El máximo se calcula sobre 60 s de la primera conexión y el anfitrión inicia la reconexión tras la ventana de medición.
+3. Para observar saltos en las dos vistas, abre la escena `TEST_Online_Raft`, desmarca **Avatar Mode**, configura **Packet Delay Ms** y **Packet Loss Percent** en el editor y entra en Play Mode. Ejecuta `Builds/PV-47-Raft/GasSafari.exe -raftOnly -screen-fullscreen 0 -screen-width 960 -screen-height 540`. Repite con 25, 75 y 150 ms. La aceptación requiere menos de 1 m a 75 ms y movimiento visual fluido.
+
+### Inventario de los 31 niveles
+
+La columna de instancias distingue los objetos de peligro que se crean durante la carrera. Una sombra, puerta, columna de vapor, enemigo, puente de ayuda o power-up colocado en la escena puede cambiar durante el juego. **Warn** también genera un aviso cuando la mecánica llama a `HazardBase.Warn()`.
+
+| Nivel | Instancias durante la carrera | Activación o presentación de escena relevante |
+|---|---|---|
+| T-0 | — | Tutorial, feedback de lecciones y Súper Pedo. Está fuera del selector de Historia online. |
+| W1-1 | — | Chorros laterales y fuente de salto. |
+| W1-2 | — | Compuertas, aviso de cierre y sonido de apertura. |
+| W1-3 | Crestas y estelas de lanchas y ferry | Barcos y oleaje, aviso y salpicadura de contacto. |
+| W1-4 | Escombros de cajas H07 | Cargas de puestos volcables, toldos y cartón. |
+| W1-5 | Sombra del gancho y escombros | Grúa, bajada del gancho, golpe y plataforma hundible. |
+| W2-1 | Escombros H07 | Cajas flotantes, barriles, mecha, explosión y redes. |
+| W2-2 | Crestas de tormenta y ola gigante | Indicadores de viento, iluminación y lluvia. |
+| W2-3 | — | Anclas, cascos móviles y bodega oscura. |
+| W2-4 | — | Remolinos y avisos de cercanía. |
+| W2-5 | Escombros de coral rompible | Pinchos, tentáculos, marcas y salpicaduras. |
+| W3-1 | Cresta de marea | Cangrejos y bancos de arena. |
+| W3-2 | — | Lianas, troncos y su estado de quema. |
+| W3-3 | — | Fosas, arbustos de aviso y emboscada. |
+| W3-4 | — | Cocodrilos y estampida precolocados, efecto de cebolla. |
+| W3-5 | — | Obstáculos rítmicos, chorros y confeti de escena. |
+| W4-1 | — | Cascadas y sus avisos. |
+| W4-2 | — | Apagón, luces y pinchos. |
+| W4-3 | — | Vapor y salto de géiser, géiser dorado, aviso de abismo y puente de ayuda. |
+| W4-4 | — | Murciélagos, pinchos y zona oscura. |
+| W4-5 | Roca en caída H20 | Sombra, escombros precolocados del derrumbe, onda de cámara y géiser final. |
+| W5-1 | — | Rápidos y sus avisos. |
+| W5-2 | — | Abismos, avisos, géiser dorado y puente de ayuda. |
+| W5-3 | — | Anclas, niebla y power-ups de las rutas. |
+| W5-4 | — | Esclusas y compuertas. La oleada se aplica como corriente del anfitrión. |
+| W5-5 | — | Túnel oscuro, géiseres y cocodrilo perseguidor. |
+| W6-1 | — | Compuertas, fosas, barras y chorros rítmicos. |
+| W6-2 | — | Oscuridad, luciérnagas, fosas y remolinos. |
+| W6-3 | — | Rápidos a contracorriente, compuertas, cascada y géiser dorado. |
+| W6-4 | Coco en caída H30 | Sombra, cocodrilos y pinchos. |
+| W6-5 | — | Compuertas, remolinos, fosas, cocodrilos, géiseres dorados, abismos y final rítmico. |
+
+**decisión provisional, pendiente de playtest** · Los avisos, sonidos y efectos de recogida usan el canal fiable de estado de Historia. Las crestas, los cocos, las rocas y los escombros reciben un evento y se presentan en el invitado sin colliders ni Rigidbody. La trayectoria del escombro es cosmética. Los objetos precolocados conservan la réplica a 10 Hz. El efecto de oscuridad de `DarkZone` y los temblores de cámara ajenos a `Warn` requieren una comprobación específica.
+
+Para repetir la prueba automática de peligros, abre **Test Runner → PlayMode** y ejecuta `OnlineHazardWindowsTests.GuestReceivesFeedbackInEveryWorld` con `Builds/Online-2026-11-30/GasSafari.exe`. Selecciona W1-3, W2-1, W3-1, W4-5, W5-4 y W6-4, activa el peligro desde el anfitrión y registra avisos, voces de sonido y objetos sin física en el invitado. Los archivos `W*.result` se guardan en la carpeta `hazards-*` junto al ejecutable.
+
+| Nivel probado por Lobby y Relay | Resultado en el Development Build invitado |
+|---|---|
+| W1-3 | Cresta activa, 11 avisos y salpicadura de contacto. |
+| W2-1 | Escombros activos, aviso, mecha, rotura de caja y explosión. |
+| W3-1 | Cresta de marea activa, aviso y salpicadura. |
+| W4-5 | Roca activa, cuatro avisos, advertencia sonora e impacto. |
+| W5-4 | Once avisos y sonidos de apertura y cierre. La prueba de movimiento de la puerta elegida falló también con el paso libre. |
+| W6-4 | Coco activo, 14 avisos y silbido. |
+
+En los seis niveles la balsa del invitado fue cinemática y los componentes de peligro permanecieron sin simulación. Queda pendiente comprobar la posición de las puertas de W5-4 y el efecto audiovisual de reaparición, incluida la limpieza de las crestas que sigan activas en el invitado.
+
+### Lobby y DNS
+
+`lobby.services.api.unity.com` resolvió desde el equipo. El flujo normal de Lobby y Relay se repitió con éxito antes del ajuste. El mensaje original `Cannot resolve destination host` sitúa el error en la resolución del nombre, con evidencia insuficiente para atribuirlo al resolvedor local o a un incidente DNS aguas arriba.
+
+**decisión provisional, pendiente de playtest** · Una operación de crear, unirse o registrar la asignación de Lobby vuelve a intentarse una vez al cabo de 1 s si el SDK devuelve un error de resolución. Durante la espera se muestra `online.lobby_dns_retry`. Un segundo fallo muestra `online.error.lobby_dns`. Ambas claves están en español e inglés.
+
+Pasaron 20 pruebas EditMode de sala, historia y comandos. Cubren la clasificación de un error DNS anidado y un reintento con éxito cuando el primer intento devuelve el mensaje de resolución de Unity.
+
+El invitado del build actual se unió por código de Lobby y Relay a la sala que recorrió los seis mundos. La prueba usó el flujo normal de creación, unión, confirmación de personaje y arranque de cada nivel.
+
+También pasó `OnlineStoryWindowsTests.EditorAndCurrentBuildJoinLobbyAndRunW1_1` con el build actual. Registró 31,90 s en común y cuatro toques del invitado en ambos procesos, con la balsa cinemática solo en el invitado. La prueba de humo cubrió la unión y el inicio de W1-1. Queda pendiente repetir el recorrido completo para medir otra vez el checkpoint 4 con esta revisión. La consola conservó advertencias de NGO sobre mensajes diferidos de `OnSpawn` durante la tanda online.
+
+### Cinco avatares
+
+Con `Builds/PV-47-Raft/GasSafari.exe`, ejecuta `OnlineAvatarWindowsTests.EditorAndBuildExerciseAllFiveCharacters` en **Test Runner → PlayMode**. Usa Alex y Marty a 25 ms, Melman y Gloria a 75 ms, y Julien y Alex a 150 ms con 2 % de pérdida. El banco añade un ancla de prueba para Melman, conserva un CSV y una captura por proceso bajo `Builds/M8-03-Mediciones`, y registra por separado animación, audio, partículas y potencia del Súper Pedo. Para revisar la jugabilidad y el sonido a oído, repite el procedimiento manual de M8-03.
+
+La primera corrida de Alex y Marty registró **65,51 s** comunes, 12 pedos por personaje, 3 rugidos de Alex, 5 galopes de Marty y **5 Súper Pedos al 100 %** en las dos instancias. Ambos procesos entraron en las animaciones de habilidad y de pedo, reprodujeron los sonidos de habilidad y alcanzaron dos efectos de pedo activos. En el CSV del invitado el audio alcanzó un pico de 0,530. Queda por comprobar el frenado del Rugido, su efecto sobre la fauna y la estela de Galope.
+
+La prueba ampliada de tres parejas pasó. Ambas instancias coincidieron en el recuento de pedos, activaciones de habilidad y Súper Pedos. En los CSV, cada personaje entró en el estado de animación de habilidad y de pedo. Se registraron voces de habilidad, audio y partículas de pedo. Se vieron ambos avatares y el Súper Pedo al 100 % en las capturas de Alex y Marty. El invitado mantuvo la balsa y sus avatares cinemáticos, con las colisiones de los avatares desactivadas y la pose de agarre comprobada.
+
+| Pareja y retardo | Segundos comunes | Activaciones por personaje | Súper Pedos | Potencia máxima | Diferencia máxima entre muestras de Súper Pedo |
+|---|---:|---|---:|---:|---:|
+| Alex y Marty, 25 ms | 65,54 | Rugido 3, Galope 5 | 5 | 100 % | 93 ms |
+| Melman y Gloria, 75 ms | 65,45 | Cuello Gancho con ancla 1, Panzazo 3 | 4 | 100 % | 137 ms |
+| Julien y Alex, 150 ms | 65,29 | Fiesta Real 2, Rugido 3 | 4 | 150 % | 389 ms |
+
+La diferencia temporal usa la primera muestra de cada incremento, con una resolución aproximada de 100 ms. Queda por revisar el desfase audiovisual del Súper Pedo a 150 ms y los efectos específicos de las habilidades durante una carrera. Los casos pendientes incluyen la estela de Marty, la reacción de fauna y obstáculos al Rugido, rescate de un compañero con Cuello Gancho, el efecto de Panzazo en un remolino y el multiplicador de carga de Fiesta Real.
+
+### Recorrido manual con dos instancias
+
+1. En Unity 2022.3.62f2, abre `Assets/_Project/Scenes/Juego/00_Boot.unity` y pulsa **Play**. Desde la raíz del repo, ejecuta el Development Build de Historia.
+
+   ```powershell
+   & './Builds/Online-2026-11-30/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
+   ```
+
+2. En el editor, entra en **Jugar → Historia → Crear sala online** y vuelve a pulsar **Crear sala online**. Copia el código y pégalo en **Jugar → Historia → Unirse con código** del ejecutable. Espera a que ambos vean dos jugadores. Confirma un personaje distinto en cada instancia, selecciona nivel en el editor y pulsa **Iniciar partida**.
+3. Observa las dos ventanas. En W1-3 espera las crestas de la lancha. En W2-1 toca un barril para ver la mecha y oír la explosión, y rompe una caja para ver los escombros. En W3-1 busca la cresta de marea. En W4-5 acércate al tramo de rocas y compara la sombra, el descenso y el sonido. En W5-4 espera la apertura de una compuerta. En W6-4 compara la sombra, el silbido y la caída de cocos.
+4. Para aislar la red de la balsa y avatares, usa `TEST_Online_Raft` y el ejecutable de `Builds/PV-47-Raft` con los pasos de las secciones anteriores.
+
+Se usó `execute_code` solo para cancelar un Test Runner huérfano que bloqueaba la compilación. Las primeras llamadas buscaron `CancelRun` en la API interna. La cancelación marcó `TestJobData.isRunning` como falso, retiró la entrada activa de `TestJobDataHolder.TestRuns` e invocó `TestRunnerService.OnError` para liberar el estado de MCP.

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR_WIN
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using GasSafari.Core;
@@ -45,8 +46,13 @@ namespace GasSafari.Tests
                         $"{OnlineStoryProbe.GuestArgument} {session.RoomCode} \"{folder}\" " +
                         $"-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{Path.Combine(folder, "guest.log")}\""
                 });
-                yield return Wait(CanStart, 55f);
-                Assert.That(CanStart(), Is.True, session.StatusKey);
+                bool GuestIsReady() => CanStart() &&
+                    GameObject.Find("Player1")?.GetComponent<LocalizedText>()?.Label?.text.Contains("Marty") == true;
+                yield return Wait(() => GuestIsReady() || guest.HasExited, 55f);
+                Assert.That(GuestIsReady(), Is.True,
+                    File.Exists(Path.Combine(folder, "guest.outcome"))
+                        ? File.ReadAllText(Path.Combine(folder, "guest.outcome")) : session.StatusKey);
+                var feedbackFailures = new List<string>();
                 foreach (string id in OnlineHazardProbe.Levels)
                 {
                     Assert.That(OnlineHazardProbe.Select(session, id), Is.True, id);
@@ -56,27 +62,34 @@ namespace GasSafari.Tests
                     Assert.That(File.Exists(ready), Is.True, id + ": el invitado no llegó al nivel");
                     var level = LevelManager.Current;
                     Assert.That(level?.Data.id, Is.EqualTo(id));
-                    Assert.That(OnlineHazardProbe.Trigger(level.Raft.GetComponent<NetworkRaft>(), id), Is.True, id);
+                    // La puerta no cierra si la balsa ocupa el umbral. Aquí interesa observar un ciclo completo.
+                    if (id != "W5-4")
+                        Assert.That(OnlineHazardProbe.Trigger(level.Raft.GetComponent<NetworkRaft>(), id), Is.True, id);
                     string result = Path.Combine(folder, id + ".result");
                     yield return Wait(() => File.Exists(result), 17f);
                     Assert.That(File.Exists(result), Is.True, id);
-                    string report = File.ReadAllText(result);
+                    yield return new WaitForSecondsRealtime(0.25f);
+                    string report = ReadGuestFile(result);
                     TestContext.WriteLine(id + " " + report);
-                    StringAssert.Contains("visible=True;kinematic=True;simulates=False", report, id);
-                    StringAssert.DoesNotContain("warnings=0;", report, id);
+                    if (!report.Contains("visible=True;kinematic=True;simulates=False") || report.Contains("warnings=0;"))
+                        feedbackFailures.Add(id + " " + report);
+                    string expectedSound = null;
                     switch (id)
                     {
-                        case "W2-1": StringAssert.Contains("BarrelExplode", report, id); break;
-                        case "W4-5": StringAssert.Contains("RockWarn", report, id); break;
-                        case "W5-4": StringAssert.Contains("GateOpen", report, id); break;
-                        case "W6-4": StringAssert.Contains("CoconutWhistle", report, id); break;
+                        case "W2-1": expectedSound = "BarrelExplode"; break;
+                        case "W4-5": expectedSound = "RockWarn"; break;
+                        case "W5-4": expectedSound = "GateOpen"; break;
+                        case "W6-4": expectedSound = "CoconutWhistle"; break;
                     }
+                    if (expectedSound != null && !report.Contains(expectedSound))
+                        feedbackFailures.Add(id + " falta " + expectedSound);
                     level.EndRun();
                     yield return Wait(() => GameObject.Find("Next")?.GetComponent<UnityEngine.UI.Button>()?.interactable == true, 20f);
                     OnlineStoryProbe.Click("Next");
                     yield return Wait(CanStart, 25f);
                     Assert.That(CanStart(), Is.True, id + ": regreso a la sala");
                 }
+                Assert.That(feedbackFailures, Is.Empty, string.Join("\n", feedbackFailures));
             }
             finally
             {
@@ -93,6 +106,13 @@ namespace GasSafari.Tests
 
         private static IEnumerator Wait(Func<bool> condition, float seconds) =>
             OnlineStoryProbe.WaitUntil(condition, Time.realtimeSinceStartup + seconds);
+
+        private static string ReadGuestFile(string path)
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(file);
+            return reader.ReadToEnd();
+        }
 
         private static bool CanStart() =>
             GameObject.Find("Start")?.GetComponent<UnityEngine.UI.Button>()?.interactable == true;
