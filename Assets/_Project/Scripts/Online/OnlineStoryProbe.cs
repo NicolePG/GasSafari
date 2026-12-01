@@ -18,6 +18,7 @@ namespace GasSafari.Online
         public const float Timeout = 480f;
         public const string RelayOnlyArgument = "-gasSafariRelayOnly";
         public const string HazardArgument = "-gasSafariHazardTrial";
+        public const string DamGateArgument = "-gasSafariDamGateTrial";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -32,7 +33,8 @@ namespace GasSafari.Online
                 DontDestroyOnLoad(runner);
                 bool relayOnly = Array.IndexOf(args, RelayOnlyArgument) >= 0;
                 bool hazards = Array.IndexOf(args, HazardArgument) >= 0;
-                runner.StartCoroutine(runner.RunGuest(args[index + 1], args[index + 2], relayOnly, hazards));
+                bool gatesOnly = Array.IndexOf(args, DamGateArgument) >= 0;
+                runner.StartCoroutine(runner.RunGuest(args[index + 1], args[index + 2], relayOnly, hazards, gatesOnly));
             }
         }
 
@@ -61,7 +63,7 @@ namespace GasSafari.Online
         public static System.Threading.Tasks.Task OpenTestRoom(NetSession session, bool relayOnly) =>
             relayOnly ? session.OpenRelayTrialAsync() : session.CreateAsync();
 
-        private IEnumerator RunGuest(string code, string folder, bool relayOnly, bool hazards)
+        private IEnumerator RunGuest(string code, string folder, bool relayOnly, bool hazards, bool gatesOnly)
         {
             string outcome = Path.Combine(folder, "guest.outcome");
             string stage = Path.Combine(folder, "guest.stage");
@@ -90,9 +92,9 @@ namespace GasSafari.Online
             }
             Click("ChooseCharacter");
             File.WriteAllText(stage, "character confirmed: seat " + session.Match.LocalSeat);
-            if (hazards)
+            if (hazards || gatesOnly)
             {
-                yield return OnlineHazardProbe.WatchGuest(session, folder, deadline);
+                yield return OnlineHazardProbe.WatchGuest(session, folder, deadline, gatesOnly);
                 yield break;
             }
             yield return WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running, deadline);

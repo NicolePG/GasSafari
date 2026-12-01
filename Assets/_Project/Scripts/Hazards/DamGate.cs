@@ -32,6 +32,23 @@ namespace GasSafari.Hazards
         public float Surge => Config.Get("surge", 10f) * surgeScale;
         public int Openings { get; private set; }
         internal Transform Door => door;
+        internal float DoorOffset => door != null ? door.localPosition.y - doorClosedPosition.y : 0f;
+        internal float DoorLift => doorLift;
+
+        internal void PrepareReplica()
+        {
+            if (blocker != null)
+                blocker.enabled = false;
+        }
+
+        internal void ApplyReplicaDoor(float offset)
+        {
+            if (door == null)
+                return;
+            var position = door.localPosition;
+            position.y = doorClosedPosition.y + offset;
+            door.localPosition = position;
+        }
 
         public void Configure(Transform doorTransform, Collider blockingCollider, float startPhase, float surgeFactor)
         {

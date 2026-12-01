@@ -55,11 +55,11 @@ La configuración de referencia usa 30 Hz, el búfer predeterminado de NGO y un 
 
 | Simulación por trayecto | Retraso referencia → rápido | RMS alineado referencia → rápido | Saltos referencia → rápido | Corrección máxima referencia → rápido |
 |---:|---:|---:|---:|---:|
-| 25 ms | 191 → 182 ms | 0,089 → 0,672 m | 0 → 17 | 0,257 → 6,365 m |
-| 75 ms | 239 → 239 ms | 0,052 → 0,518 m | 0 → 22 | 0,117 → 3,637 m |
-| 150 ms | 316 → 288 ms | 0,048 → 0,117 m | 0 → 7 | 0,134 → 1,311 m |
+| 25 ms | 418 → 182 ms | 1,200 → 0,672 m | 46 → 17 | 6,562 → 6,365 m |
+| 75 ms | 396 → 239 ms | 1,163 → 0,518 m | 48 → 22 | 7,600 → 3,637 m |
+| 150 ms | 404 → 288 ms | 1,002 → 0,117 m | 39 → 7 | 10,820 → 1,311 m |
 
-La referencia se recalculó desde los CSV de PV-47 con la misma métrica. La variante de 50 Hz mantuvo la autoridad, los comandos remotos, las cámaras de aire y la segunda conexión. Falló el criterio nuevo a 75 ms y queda disponible en el banco de pruebas. El juego conserva el ajuste de referencia.
+La tabla compara las seis corridas entre el editor y el mismo ejecutable de PV-52. Mantuvieron la autoridad, los comandos remotos, las cámaras de aire y la segunda conexión. Al aplicar la misma métrica al historial de PV-47, la configuración de referencia dio 191/239/316 ms y cero correcciones a 25/75/150 ms. La referencia varió entre tandas. La variante rápida falló el criterio nuevo a 75 ms y queda disponible en el banco. Historia conserva la configuración de referencia.
 
 ### Frecuencias y presupuesto
 
@@ -225,6 +225,18 @@ Para repetir la prueba automática de peligros, abre **Test Runner → PlayMode*
 | W6-4 | Coco activo, 14 avisos y silbido. |
 
 En los seis niveles la balsa del invitado fue cinemática y los componentes de peligro permanecieron sin simulación. Queda pendiente comprobar la posición de las puertas de W5-4 y el efecto audiovisual de reaparición, incluida la limpieza de las crestas que sigan activas en el invitado.
+
+### W5-4 · Réplica visual de las puertas
+
+PV-53 envía la altura de cada puerta H37 en el estado de Historia publicado por el anfitrión. El invitado aplica esa altura a la malla y deja desactivada la simulación de la compuerta. Las tres corridas de `OnlineHazardWindowsTests.GuestSeesEveryDamDoorInThreeConsecutiveRounds` usaron el editor y `Builds/PV-53-Online/GasSafari.exe` por Lobby y Relay. En cada corrida, las seis puertas visibles alcanzaron al menos el 80 % de su apertura y quedaron a menos del 10 % de su altura cerrada en una muestra. También llegaron los sonidos de apertura y cierre.
+
+| Corrida | Puertas verificadas | Avisos |
+|---:|---:|---:|
+| 1 | 6/6 | 13 |
+| 2 | 6/6 | 14 |
+| 3 | 6/6 | 12 |
+
+El ensayo pasó en 95,06 s. La consola del editor mostró cero errores y dos advertencias de mensajes diferidos de NGO al volver a la sala. Los resultados se guardaron en `Builds/PV-53-Online/hazards-*`.
 
 ### Lobby y DNS
 

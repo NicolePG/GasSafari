@@ -19,9 +19,14 @@ namespace GasSafari.Tests
     public sealed class OnlineHazardWindowsTests
     {
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(410000)]
-        public IEnumerator GuestReceivesFeedbackInEveryWorld()
+        public IEnumerator GuestReceivesFeedbackInEveryWorld() => Run(false);
+
+        [UnityTest, Explicit("Requires the Windows development build in Builds/PV-53-Online and a UGS project."), Timeout(310000)]
+        public IEnumerator GuestSeesEveryDamDoorInThreeConsecutiveRounds() => Run(true);
+
+        private static IEnumerator Run(bool gatesOnly)
         {
-            string root = Path.GetFullPath("Builds/Online-2026-11-30");
+            string root = Path.GetFullPath("Builds/PV-53-Online");
             string exe = Path.Combine(root, "GasSafari.exe");
             Assert.That(File.Exists(exe), Is.True, exe);
             string folder = Path.Combine(root, "hazards-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
@@ -42,7 +47,7 @@ namespace GasSafari.Tests
                 guest = Process.Start(new ProcessStartInfo(exe)
                 {
                     UseShellExecute = false,
-                    Arguments = $"-gasSafariProfile online-hazards {OnlineStoryProbe.HazardArgument} " +
+                    Arguments = $"-gasSafariProfile online-hazards {(gatesOnly ? OnlineStoryProbe.DamGateArgument : OnlineStoryProbe.HazardArgument)} " +
                         $"{OnlineStoryProbe.GuestArgument} {session.RoomCode} \"{folder}\" " +
                         $"-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{Path.Combine(folder, "guest.log")}\""
                 });
@@ -53,11 +58,14 @@ namespace GasSafari.Tests
                     File.Exists(Path.Combine(folder, "guest.outcome"))
                         ? File.ReadAllText(Path.Combine(folder, "guest.outcome")) : session.StatusKey);
                 var feedbackFailures = new List<string>();
-                foreach (string id in OnlineHazardProbe.Levels)
+                var levels = gatesOnly ? OnlineHazardProbe.DamGateRounds : OnlineHazardProbe.Levels;
+                for (int i = 0; i < levels.Length; i++)
                 {
+                    string id = levels[i];
+                    string reportName = OnlineHazardProbe.ReportName(gatesOnly, id, i);
                     Assert.That(OnlineHazardProbe.Select(session, id), Is.True, id);
                     OnlineStoryProbe.Click("Start");
-                    string ready = Path.Combine(folder, id + ".ready");
+                    string ready = Path.Combine(folder, reportName + ".ready");
                     yield return Wait(() => File.Exists(ready), 45f);
                     Assert.That(File.Exists(ready), Is.True, id + ": el invitado no llegó al nivel");
                     var level = LevelManager.Current;
@@ -65,14 +73,14 @@ namespace GasSafari.Tests
                     // La puerta no cierra si la balsa ocupa el umbral. Aquí interesa observar un ciclo completo.
                     if (id != "W5-4")
                         Assert.That(OnlineHazardProbe.Trigger(level.Raft.GetComponent<NetworkRaft>(), id), Is.True, id);
-                    string result = Path.Combine(folder, id + ".result");
-                    yield return Wait(() => File.Exists(result), 17f);
+                    string result = Path.Combine(folder, reportName + ".result");
+                    yield return Wait(() => File.Exists(result), 22f);
                     Assert.That(File.Exists(result), Is.True, id);
                     yield return new WaitForSecondsRealtime(0.25f);
                     string report = ReadGuestFile(result);
-                    TestContext.WriteLine(id + " " + report);
+                    TestContext.WriteLine(reportName + " " + report);
                     if (!report.Contains("visible=True;kinematic=True;simulates=False") || report.Contains("warnings=0;"))
-                        feedbackFailures.Add(id + " " + report);
+                        feedbackFailures.Add(reportName + " " + report);
                     string expectedSound = null;
                     switch (id)
                     {

@@ -16,6 +16,7 @@ namespace GasSafari.Online
     public static class OnlineHazardProbe
     {
         public static readonly string[] Levels = { "W1-3", "W2-1", "W3-1", "W4-5", "W5-4", "W6-4" };
+        public static readonly string[] DamGateRounds = { "W5-4", "W5-4", "W5-4" };
 
         public static bool Select(NetSession session, string id)
         {
@@ -82,23 +83,29 @@ namespace GasSafari.Online
             raft.SnapToRespawn();
         }
 
-        public static IEnumerator WatchGuest(NetSession session, string folder, float deadline)
+        public static IEnumerator WatchGuest(NetSession session, string folder, float deadline, bool gatesOnly)
         {
-            foreach (string id in Levels)
+            var levels = gatesOnly ? DamGateRounds : Levels;
+            LevelManager previous = null;
+            for (int i = 0; i < levels.Length; i++)
             {
+                string id = levels[i];
                 bool Running() => LevelManager.Current != null && LevelManager.Current.Data.id == id &&
-                    LevelManager.Current.State == LevelState.Running;
+                    LevelManager.Current != previous && LevelManager.Current.State == LevelState.Running;
                 yield return OnlineStoryProbe.WaitUntil(Running, deadline);
                 if (!Running())
                     yield break;
-                yield return Observe(id, folder);
+                previous = LevelManager.Current;
+                yield return Observe(id, folder, ReportName(gatesOnly, id, i));
             }
             yield return OnlineStoryProbe.WaitUntil(() => MenuApp.Current?.Top is OnlineRoomScreen, deadline);
             yield return session.LeaveAsync();
             Application.Quit();
         }
 
-        private static IEnumerator Observe(string id, string folder)
+        public static string ReportName(bool gatesOnly, string id, int index) => gatesOnly ? $"{id}-{index + 1}" : id;
+
+        private static IEnumerator Observe(string id, string folder, string reportName)
         {
             int warnings = 0;
             var sounds = new HashSet<SoundId>();
@@ -112,8 +119,13 @@ namespace GasSafari.Online
                 ["W4-5"] = "Roca", ["W6-4"] = "Coco"
             };
             names.TryGetValue(id, out string visualName);
-            var gate = id == "W5-4" ? Object.FindFirstObjectByType<DamGate>()?.Door : null;
-            var doorStart = gate != null ? gate.localPosition : Vector3.zero;
+            var gates = id == "W5-4" ? Object.FindObjectsByType<DamGate>(FindObjectsSortMode.None) : Array.Empty<DamGate>();
+            var opened = new bool[gates.Length];
+            var closed = new bool[gates.Length];
+            var visibleDoors = new bool[gates.Length];
+            for (int i = 0; i < gates.Length; i++)
+                if (gates[i].Door != null && gates[i].Door.TryGetComponent<Renderer>(out var renderer))
+                    visibleDoors[i] = renderer.enabled && !renderer.isPartOfStaticBatch;
             bool seen = false;
             bool replicaHasPhysics = false;
             bool kinematic = LevelManager.Current.Raft.Body.isKinematic;
@@ -121,8 +133,8 @@ namespace GasSafari.Online
                 replicaHasPhysics |= hazard.enabled;
             try
             {
-                File.WriteAllText(Path.Combine(folder, id + ".ready"), "ready");
-                float end = Time.realtimeSinceStartup + 12f;
+                File.WriteAllText(Path.Combine(folder, reportName + ".ready"), "ready");
+                float end = Time.realtimeSinceStartup + (gates.Length > 0 ? 16f : 12f);
                 while (Time.realtimeSinceStartup < end)
                 {
                     if (visualName != null && GameObject.Find(visualName) is GameObject visual)
@@ -131,12 +143,21 @@ namespace GasSafari.Online
                         replicaHasPhysics |= visual.GetComponentInChildren<Rigidbody>() != null ||
                             Array.Exists(visual.GetComponentsInChildren<Collider>(), collider => collider.enabled);
                     }
-                    if (gate != null)
-                        seen |= (gate.localPosition - doorStart).sqrMagnitude > 0.09f;
+                    for (int i = 0; i < gates.Length; i++)
+                    {
+                        opened[i] |= gates[i].DoorOffset >= 0.8f * gates[i].DoorLift;
+                        closed[i] |= Mathf.Abs(gates[i].DoorOffset) <= 0.1f * gates[i].DoorLift;
+                    }
                     yield return null;
                 }
-                File.WriteAllText(Path.Combine(folder, id + ".result"),
-                    $"visible={seen};kinematic={kinematic};simulates={replicaHasPhysics};warnings={warnings};sounds={string.Join(",", sounds)}");
+                int doorsVerified = 0;
+                for (int i = 0; i < gates.Length; i++)
+                    if (visibleDoors[i] && opened[i] && closed[i])
+                        doorsVerified++;
+                if (id == "W5-4")
+                    seen = gates.Length > 0 && doorsVerified == gates.Length;
+                File.WriteAllText(Path.Combine(folder, reportName + ".result"),
+                    $"visible={seen};kinematic={kinematic};simulates={replicaHasPhysics};warnings={warnings};sounds={string.Join(",", sounds)};doors={doorsVerified}/{gates.Length}");
             }
             finally
             {

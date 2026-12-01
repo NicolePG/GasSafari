@@ -12,20 +12,30 @@ namespace GasSafari.Online
     internal sealed class OnlineWorldState
     {
         private readonly List<OnlineWorldObject> objects = new List<OnlineWorldObject>();
+        private readonly List<DamGate> damGates = new List<DamGate>();
 
         public OnlineWorldState(Scene scene, bool authority)
         {
             var roots = scene.GetRootGameObjects();
             Array.Sort(roots, (left, right) => left.transform.GetSiblingIndex().CompareTo(right.transform.GetSiblingIndex()));
+            var damDoors = new HashSet<Transform>();
+            foreach (var root in roots)
+                foreach (var gate in root.GetComponentsInChildren<DamGate>(true))
+                {
+                    damGates.Add(gate);
+                    damDoors.Add(gate.Door);
+                    if (!authority)
+                        gate.PrepareReplica();
+                }
             foreach (var root in roots)
             {
-                Collect(root.transform, false);
+                Collect(root.transform, false, damDoors);
                 if (!authority)
                     DisableSimulation(root);
             }
         }
 
-        private void Collect(Transform target, bool trackedParent)
+        private void Collect(Transform target, bool trackedParent, HashSet<Transform> damDoors)
         {
             bool tracked = trackedParent || target.TryGetComponent<Rigidbody>(out _);
             if (!tracked)
@@ -35,13 +45,13 @@ namespace GasSafari.Online
                         tracked = true;
                         break;
                     }
-            if (tracked)
+            if (tracked && !damDoors.Contains(target))
                 objects.Add(new OnlineWorldObject(target));
             if (target.TryGetComponent<CraneBoss>(out var crane) && crane.Shadow != null)
                 objects.Add(new OnlineWorldObject(crane.Shadow));
 
             for (int i = 0; i < target.childCount; i++)
-                Collect(target.GetChild(i), tracked);
+                Collect(target.GetChild(i), tracked, damDoors);
         }
 
         private static bool IsSimulation(MonoBehaviour script)
@@ -87,6 +97,9 @@ namespace GasSafari.Online
             writer.Seek(start);
             writer.WriteValueSafe(count);
             writer.Seek(end);
+            writer.WriteValueSafe(damGates.Count);
+            foreach (var gate in damGates)
+                writer.WriteValueSafe(gate != null ? gate.DoorOffset : 0f);
         }
 
         public void ApplyChanges(ref FastBufferReader reader)
@@ -98,6 +111,13 @@ namespace GasSafari.Online
                 var state = OnlineWorldObject.Read(ref reader);
                 if (index >= 0 && index < objects.Count)
                     objects[index].Apply(state);
+            }
+            reader.ReadValueSafe(out int gateCount);
+            for (int i = 0; i < gateCount; i++)
+            {
+                reader.ReadValueSafe(out float offset);
+                if (i < damGates.Count && damGates[i] != null)
+                    damGates[i].ApplyReplicaDoor(offset);
             }
         }
     }
