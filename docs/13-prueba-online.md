@@ -196,6 +196,23 @@ Las muestras quedan en `Builds/PV-55-Online/qa-20261201-011900/memory.csv`. La s
 
 El primer ensayo se detuvo cuando el contador de memoria privada del proceso devolvió cero. Después de salir de Play Mode, Test Runner conservó un estado activo que bloqueaba la compilación. Se ejecutó `execute_code` en Edit Mode para comprobar `TestJobDataHolder.TestRuns` e invocar `TestRunnerService.OnError("Cancelled the orphaned QA PlayMode test after exiting Play Mode.")`. La comprobación no encontró entradas activas para retirar y la llamada al servicio liberó la compilación.
 
+## QA-11 · Efectos en W1-1 y W5-4
+
+Ejecuta `OnlineHazardWindowsTests.EditorAndBuildCaptureFiveMinutesInW1_1AndW5_4` en PlayMode con `Builds/PV-58-Online/GasSafari.exe`. Crea una sala por Unity Lobby y Relay con 75 ms por trayecto y 2 % de pérdida, elige a Alex y Marty y toma 151 s por nivel en cada proceso. El banco usa las acciones de teclado de los dos jugadores y guarda reportes y capturas en `Builds/PV-58-Online/qa-visual-*`.
+
+Se comprueban las partículas y fuentes de audio activas de pedos, el sonido de Rugido, la estela y el sonido de Galope, el rebote y su sonido en W1-1, y la apertura y los sonidos de la compuerta en W5-4. Para activar la fuente al principio del ensayo, el banco mueve la balsa directamente a su zona de rebote. Ese reposicionamiento es parte del ensayo. Las fuentes de audio se observan mediante el reproductor del juego.
+
+La prueba automatizada del 30 de noviembre pasó en 348,07 s, incluidas la conexión y las transiciones. Ambas instancias acumularon unos **302 s de carrera**. Los reportes y las 12 capturas están en `Builds/PV-58-Online/qa-visual-20261201-022525`.
+
+| Nivel | Editor / build | Toques por instancia | Habilidades por instancia | Peligro registrado |
+|---|---:|---:|---:|---|
+| W1-1 | 151,00 / 151,01 s | 58 | 18 | Rebote de la fuente y sonido activo en ambos procesos. |
+| W5-4 | 151,00 / 151,00 s | 78 | 18 | Apertura al 80 % o más y sonidos de apertura y cierre activos en ambos procesos. |
+
+Los dos procesos detectaron partículas y sonido de pedo, sonido de Rugido y geometría y sonido de la estela de Galope. La consola del editor quedó con cero errores y una advertencia de NGO sobre un mensaje diferido `OnSpawn`. El build registró cero errores durante las carreras.
+
+Las capturas muestran a los jugadores y el entorno en las dos vistas de W5-4. El encuadre de la compuerta quedó parcial. En W1-1 la captura del invitado muestra la balsa junto a la fuente y la del anfitrión muestra solo el HUD justo después del reposicionamiento. Quedan pendientes la observación continua de saltos y peligros durante un recorrido normal en ambas ventanas, la escucha directa y los efectos específicos de habilidad enumerados en M8-03.
+
 ## Verificación del 30 de noviembre de 2026
 
 ### Balsa y latencia
@@ -283,7 +300,7 @@ PV-53 envía la altura de cada puerta H37 en el estado de Historia publicado por
 | 2 | 6/6 | 14 |
 | 3 | 6/6 | 12 |
 
-El ensayo pasó en 95,06 s. La consola del editor mostró cero errores y dos advertencias de mensajes diferidos de NGO al volver a la sala. Los resultados se guardaron en `Builds/PV-53-Online/hazards-*`. Para repetir en la rama actual, usa `Builds/PV-55-Online/GasSafari.exe`.
+El ensayo pasó en 95,06 s. La consola del editor mostró cero errores y dos advertencias de mensajes diferidos de NGO al volver a la sala. Los resultados se guardaron en `Builds/PV-53-Online/hazards-*`. Para repetir en la rama actual, usa `Builds/PV-58-Online/GasSafari.exe`.
 
 ### Lobby y DNS
 
@@ -330,7 +347,7 @@ Ambas instancias registraron animación y sonido de habilidad de los cinco anima
 1. En Unity 2022.3.62f2, abre `Assets/_Project/Scenes/Juego/00_Boot.unity` y pulsa **Play**. Desde la raíz del repo, ejecuta el Development Build de Historia.
 
    ```powershell
-   & './Builds/PV-55-Online/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
+   & './Builds/PV-58-Online/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
    ```
 
 2. En el editor, entra en **Jugar → Historia → Crear sala online** y vuelve a pulsar **Crear sala online**. Copia el código y pégalo en **Jugar → Historia → Unirse con código** del ejecutable. Espera a que ambos vean dos jugadores. Confirma un personaje distinto en cada instancia, selecciona nivel en el editor y pulsa **Iniciar partida**.

@@ -37,6 +37,8 @@ namespace GasSafari.Online
                 return false;
             switch (id)
             {
+                case "W1-1":
+                    return Approach<Trampoline>(raft);
                 case "W1-3":
                 case "W3-1":
                     var wave = Object.FindFirstObjectByType<WaveHazard>();

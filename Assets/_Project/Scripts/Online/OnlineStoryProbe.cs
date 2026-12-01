@@ -20,6 +20,7 @@ namespace GasSafari.Online
         public const string HazardArgument = "-gasSafariHazardTrial";
         public const string DamGateArgument = "-gasSafariDamGateTrial";
         public const string ReconnectArgument = "-gasSafariReconnectTrial";
+        public const string VisualArgument = "-gasSafariVisualTrial";
         public const string RaftMeasurementArgument = "-gasSafariRaftMeasurement";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -95,6 +96,11 @@ namespace GasSafari.Online
             }
             Click("ChooseCharacter");
             File.WriteAllText(stage, "character confirmed: seat " + session.Match.LocalSeat);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), VisualArgument) >= 0)
+            {
+                yield return OnlineVisualProbe.WatchGuest(session, folder, deadline);
+                yield break;
+            }
             if (hazards || gatesOnly)
             {
                 yield return OnlineHazardProbe.WatchGuest(session, folder, deadline, gatesOnly);
