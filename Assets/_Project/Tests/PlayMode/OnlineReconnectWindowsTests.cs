@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using GasSafari.Bots;
 using GasSafari.Characters;
@@ -13,6 +14,7 @@ using GasSafari.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Profiling;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -20,20 +22,19 @@ namespace GasSafari.Tests
 {
     public sealed class OnlineReconnectWindowsTests
     {
-        [UnityTest, Explicit("Requires Builds/PV-54-Online and a UGS project."), Timeout(240000)]
+        [UnityTest, Explicit("Requires Builds/PV-55-Online and a UGS project."), Timeout(240000)]
         public IEnumerator GuestReclaimsTheSameAvatarAndSeesTheHostLossNotice() => Run(false);
 
-        [UnityTest, Explicit("Requires Builds/PV-54-Online and a UGS project."), Timeout(860000)]
+        [UnityTest, Explicit("Requires Builds/PV-55-Online and a UGS project."), Timeout(860000)]
         public IEnumerator TenMinutesAcrossTwoWorldsWithAReconnect() => Run(true);
 
         private static IEnumerator Run(bool soak)
         {
-            string root = Path.GetFullPath("Builds/PV-54-Online");
+            string root = Path.GetFullPath("Builds/PV-55-Online");
             string exe = Path.Combine(root, "GasSafari.exe");
             Assert.That(File.Exists(exe), Is.True, exe);
             string folder = Path.Combine(root, (soak ? "qa-" : "rejoin-") + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
             Directory.CreateDirectory(folder);
-            using var host = Process.GetCurrentProcess();
             Process guest = null;
             NetSession session = null;
             try
@@ -107,7 +108,7 @@ namespace GasSafari.Tests
                 TestContext.WriteLine($"El invitado volvió al mismo animal y cupo: {initial}. El reloj avanzó de {takeoverTime:F2} a {level.Timer.Total:F2} s.");
 
                 if (soak)
-                    yield return MeasureSession(startedAt, session, host, guest, folder);
+                    yield return MeasureSession(startedAt, session, guest, folder);
 
                 var closing = session.LeaveAsync();
                 yield return Wait(() => closing.IsCompleted, 25f);
@@ -129,10 +130,10 @@ namespace GasSafari.Tests
             }
         }
 
-        private static IEnumerator MeasureSession(float start, NetSession session, Process host, Process guest, string folder)
+        private static IEnumerator MeasureSession(float start, NetSession session, Process guest, string folder)
         {
             using var output = new StreamWriter(Path.Combine(folder, "memory.csv")) { AutoFlush = true };
-            output.WriteLine("seconds,level,hostPrivateMiB,guestPrivateMiB");
+            output.WriteLine("seconds,level,hostUnityReservedMiB,guestUnityReservedMiB");
             float nextSample = Time.realtimeSinceStartup;
             bool secondWorld = false;
             double hostBaseline = 0, guestBaseline = 0, hostLast = 0, guestLast = 0;
@@ -156,15 +157,15 @@ namespace GasSafari.Tests
                     secondWorld = true;
                     nextSample = Time.realtimeSinceStartup + 45f;
                 }
-                if (Time.realtimeSinceStartup >= nextSample && LevelManager.Current != null)
+                var current = LevelManager.Current;
+                if (Time.realtimeSinceStartup >= nextSample && current != null &&
+                    TryReadGuestMemory(folder, current.Data.id, out double guestReservedMiB))
                 {
                     Assert.That(guest.HasExited, Is.False);
                     nextSample += 15f;
-                    host.Refresh();
-                    guest.Refresh();
-                    hostLast = host.PrivateMemorySize64 / 1048576d;
-                    guestLast = guest.PrivateMemorySize64 / 1048576d;
-                    output.WriteLine(FormattableString.Invariant($"{elapsed:F1},{LevelManager.Current.Data.id},{hostLast:F1},{guestLast:F1}"));
+                    hostLast = Profiler.GetTotalReservedMemoryLong() / 1048576d;
+                    guestLast = guestReservedMiB;
+                    output.WriteLine(FormattableString.Invariant($"{elapsed:F1},{current.Data.id},{hostLast:F1},{guestLast:F1}"));
                     if (secondWorld && hostBaseline == 0)
                     {
                         hostBaseline = hostLast;
@@ -174,9 +175,21 @@ namespace GasSafari.Tests
                 yield return null;
             }
             Assert.That(secondWorld && hostBaseline > 0 && guestBaseline > 0, Is.True);
-            Assert.That(hostLast - hostBaseline, Is.LessThan(Math.Max(128d, hostBaseline * 0.20d)), "Memoria privada del editor en W2-1.");
-            Assert.That(guestLast - guestBaseline, Is.LessThan(Math.Max(128d, guestBaseline * 0.20d)), "Memoria privada del build en W2-1.");
+            Assert.That(hostLast - hostBaseline, Is.LessThan(Math.Max(128d, hostBaseline * 0.20d)), "Memoria reservada de Unity en el editor.");
+            Assert.That(guestLast - guestBaseline, Is.LessThan(Math.Max(128d, guestBaseline * 0.20d)), "Memoria reservada de Unity en el build.");
             TestContext.WriteLine($"600 s · memoria W2-1 editor {hostBaseline:F1} → {hostLast:F1} MiB · build {guestBaseline:F1} → {guestLast:F1} MiB.");
+        }
+
+        private static bool TryReadGuestMemory(string folder, string levelId, out double reservedMiB)
+        {
+            reservedMiB = 0d;
+            string report = ReadReport(folder, "guest-unity-memory.csv");
+            var lines = report.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            if (lines.Length == 0)
+                return false;
+            var fields = lines[^1].Split(',');
+            return fields.Length == 2 && fields[0] == levelId &&
+                double.TryParse(fields[1], NumberStyles.Float, CultureInfo.InvariantCulture, out reservedMiB) && reservedMiB > 0d;
         }
 
         private static IEnumerator Wait(Func<bool> condition, float seconds) =>

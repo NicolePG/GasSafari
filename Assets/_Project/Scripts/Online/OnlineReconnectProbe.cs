@@ -1,4 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
 using System.Collections;
 using System.IO;
 using GasSafari.Characters;
@@ -8,6 +9,7 @@ using GasSafari.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Profiling;
 
 namespace GasSafari.Online
 {
@@ -21,6 +23,8 @@ namespace GasSafari.Online
         internal static IEnumerator WatchGuest(NetSession session, string code, string folder, float deadline)
         {
             bool resumed = false;
+            float nextMemorySample = 0f;
+            string memoryPath = Path.Combine(folder, "guest-unity-memory.csv");
             LevelManager previous = null;
             var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -48,6 +52,12 @@ namespace GasSafari.Online
                     }
 
                     var level = LevelManager.Current;
+                    if (level != null && level.Raft != null && Time.realtimeSinceStartup >= nextMemorySample)
+                    {
+                        nextMemorySample = Time.realtimeSinceStartup + 10f;
+                        double reservedMiB = Profiler.GetTotalReservedMemoryLong() / 1048576d;
+                        File.AppendAllText(memoryPath, FormattableString.Invariant($"{level.Data.id},{reservedMiB:F1}\n"));
+                    }
                     if (level != null && level != previous && level.State == LevelState.Running && level.Raft != null &&
                         level.Raft.TryGetComponent<NetworkCrew>(out var crew) && crew.LocalSeat >= 0)
                     {

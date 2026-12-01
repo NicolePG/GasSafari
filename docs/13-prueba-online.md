@@ -151,7 +151,7 @@ La comprobación manual sigue pendiente para los efectos audiovisuales y para lo
 
 ## M8-05 · Relevo por bot y reconexión
 
-1. Abre `Assets/_Project/Scenes/Juego/00_Boot.unity` en el editor y pulsa **Play**. Desde la raíz del repo, abre el Development Build de la misma revisión con `& './Builds/PV-54-Online/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540`.
+1. Abre `Assets/_Project/Scenes/Juego/00_Boot.unity` en el editor y pulsa **Play**. Desde la raíz del repo, abre el Development Build de la misma revisión con `& './Builds/PV-55-Online/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540`.
 2. En el editor abre **Jugar → Historia → Crear sala online**, crea la sala y copia su código. En el ejecutable abre **Jugar → Historia → Unirse con código** y usa ese código. Elige personajes distintos y arranca W1-1 como anfitrión. En el ejecutable, pulsa **Espacio** para confirmar que controlas tu animal.
 3. Mientras corre el reloj, en el ejecutable pulsa **Esc → Salir al mapa → Sí**. Mantén la carrera en el editor y confirma que el mismo animal siga a bordo con el bot. Registra el cronómetro y el checkpoint antes y después de la salida.
 4. Sin terminar la carrera, vuelve a **Jugar → Historia → Unirse con código** en el ejecutable. Usa el mismo código y perfil. El invitado debe cargar el nivel en curso y volver a su animal sin elegir personaje. Pulsa **Espacio** otra vez y comprueba que el anfitrión reciba el comando.
@@ -160,6 +160,25 @@ La comprobación manual sigue pendiente para los efectos audiovisuales y para lo
 **decisión provisional, pendiente de playtest** · El código permite entrar a mitad del nivel únicamente para recuperar un cupo reservado. El cliente conserva un identificador aleatorio por sala y perfil de Authentication. El anfitrión lo asocia al cupo y conserva la reserva hasta que termina el nivel. El relevo conserva el animal, el asiento, el gas y la recarga. Si el anfitrión se pierde, la clave `online.error.host_connection_lost` muestra el aviso en el idioma del invitado.
 
 Pasaron 38 pruebas EditMode de sala, roster, avatar y comandos. En PlayMode, `OnlineReconnectWindowsTests.GuestReclaimsTheSameAvatarAndSeesTheHostLossNotice` pasó en 34,75 s con el editor y el Development Build de Windows. El anfitrión mantuvo la misma instancia de Marty en el cupo 1 mientras el bot tomó el relevo. El reloj avanzó de 4,10 a 12,28 s y el invitado volvió a enviar comandos al recuperar su animal. Su balsa siguió cinemática. Al cerrar el anfitrión, el invitado volvió al menú y mostró el aviso localizado. El build registró cero errores durante el ensayo.
+
+## M8-07 · Sesión reducida de QA-11 y QA-12
+
+En el editor abre **Window → General → Test Runner → PlayMode** y ejecuta `OnlineReconnectWindowsTests.TenMinutesAcrossTwoWorldsWithAReconnect` con `Builds/PV-55-Online/GasSafari.exe`. La prueba usa Unity Lobby y Relay DTLS, 75 ms simulados por trayecto y 2 % de pérdida. Arranca W1-1, desconecta al invitado, comprueba que su bot mantenga el mismo animal y vuelve a unirlo por el mismo código. Luego abre W2-1 y completa 600 s desde el inicio de W1-1. Al cerrar el anfitrión comprueba el aviso del invitado.
+
+Cada instancia registra la memoria reservada por Unity con `Profiler.GetTotalReservedMemoryLong`. El ensayo compara dos muestras de W2-1 tras un calentamiento de 45 s. Los CSV y los registros del ejecutable quedan en `Builds/PV-55-Online/qa-*`.
+
+**decisión provisional, pendiente de playtest** · Se considera crecimiento fuerte un aumento desde la primera muestra estable de W2-1 igual o superior a 128 MiB o al 20 % de esa primera muestra, lo que sea mayor.
+
+El ensayo pasó. W1-1 y W2-1 se jugaron durante una sesión de 600 s en ambas instancias. Marty volvió al cupo 1 y su comando llegó al anfitrión cuando el cronómetro ya había pasado de 32,00 a 41,53 s. Al cerrar la sala, el invitado volvió al menú con el aviso localizado. Hubo cero errores en la consola del editor y en el build. El editor mostró una advertencia de mensaje diferido `OnSpawn` de NGO durante el cambio de nivel.
+
+| Instancia | Primera muestra estable de W2-1 (352 s) | Última muestra de W2-1 (592 s) |
+|---|---:|---:|
+| Editor | 882,6 MiB | 882,6 MiB |
+| Development Build | 233,7 MiB | 233,7 MiB |
+
+Las muestras quedan en `Builds/PV-55-Online/qa-20261201-011900/memory.csv`. La sesión confirma QA-12 en estas condiciones y cierra el alcance reducido de M8-07. La aceptación visual completa de QA-11 sigue pendiente de las correcciones de la balsa y la sincronía audiovisual descritas en M8-02 y M8-03.
+
+El primer ensayo se detuvo cuando el contador de memoria privada del proceso devolvió cero. Después de salir de Play Mode, Test Runner conservó un estado activo que bloqueaba la compilación. Se ejecutó `execute_code` en Edit Mode para comprobar `TestJobDataHolder.TestRuns` e invocar `TestRunnerService.OnError("Cancelled the orphaned QA PlayMode test after exiting Play Mode.")`. La comprobación no encontró entradas activas para retirar y la llamada al servicio liberó la compilación.
 
 ## Verificación del 30 de noviembre de 2026
 
@@ -179,11 +198,11 @@ En la corrida ajustada a 75 ms, el máximo se dio a los 40,112 s, tras reinflar.
 | 75 ms | 6,397 m | 5,847 m |
 | 150 ms | 7,900 m | 7,865 m |
 
-La tanda repitió el comando remoto, los cambios de cámaras y una reconexión en cada caso. Las seis mediciones usaron 2 % de pérdida y 60 s en común. La meta de menos de 1 m a 75 ms sigue pendiente. Falta una corrección que reduzca el desfase residual, seguida de la revisión visual de saltos entre ventanas.
+La tanda histórica de PV-47 repitió el comando remoto, los cambios de cámaras y una reconexión en cada caso. Las seis mediciones usaron 2 % de pérdida y 60 s en común. La [métrica vigente](#medir-retraso-y-correcciones) usa retraso de presentación y correcciones por tick.
 
 1. Con el Development Build de `TEST_Online_Raft` en `Builds/PV-47-Raft/GasSafari.exe`, abre **Window → General → Test Runner → PlayMode**. Ejecuta `NetworkRaftWindowsTests.MeasureBefore` y `MeasureAfter`. Una sola revisión ofrece el suavizado original en el invitado de la primera prueba y el ajuste en la segunda.
 2. Cada caso usa un puerto local separado y `SetDebugSimulatorParameters` en el anfitrión con 25, 75 o 150 ms y 2 % de pérdida. Las capturas se escriben en `Builds/PV-47-Raft-Mediciones`. El máximo se calcula sobre 60 s de la primera conexión y el anfitrión inicia la reconexión tras la ventana de medición.
-3. Para observar saltos en las dos vistas, abre la escena `TEST_Online_Raft`, desmarca **Avatar Mode**, configura **Packet Delay Ms** y **Packet Loss Percent** en el editor y entra en Play Mode. Ejecuta `Builds/PV-47-Raft/GasSafari.exe -raftOnly -screen-fullscreen 0 -screen-width 960 -screen-height 540`. Repite con 25, 75 y 150 ms. La aceptación requiere menos de 1 m a 75 ms y movimiento visual fluido.
+3. Para observar saltos en las dos vistas, abre la escena `TEST_Online_Raft`, desmarca **Avatar Mode**, configura **Packet Delay Ms** y **Packet Loss Percent** en el editor y entra en Play Mode. Ejecuta `Builds/PV-52-Raft/GasSafari.exe -raftOnly -screen-fullscreen 0 -screen-width 960 -screen-height 540`. Repite con 25, 75 y 150 ms.
 
 ### Inventario de los 31 niveles
 
@@ -225,7 +244,7 @@ La columna de instancias distingue los objetos de peligro que se crean durante l
 
 **decisión provisional, pendiente de playtest** · Los avisos, sonidos y efectos de recogida usan el canal fiable de estado de Historia. Las crestas, los cocos, las rocas y los escombros reciben un evento y se presentan en el invitado sin colliders ni Rigidbody. La trayectoria del escombro es cosmética. Los objetos precolocados conservan la réplica a 10 Hz. El efecto de oscuridad de `DarkZone` y los temblores de cámara ajenos a `Warn` requieren una comprobación específica.
 
-Para repetir la prueba automática de peligros, abre **Test Runner → PlayMode** y ejecuta `OnlineHazardWindowsTests.GuestReceivesFeedbackInEveryWorld` con `Builds/Online-2026-11-30/GasSafari.exe`. Selecciona W1-3, W2-1, W3-1, W4-5, W5-4 y W6-4, activa el peligro desde el anfitrión y registra avisos, voces de sonido y objetos sin física en el invitado. Los archivos `W*.result` se guardan en la carpeta `hazards-*` junto al ejecutable.
+Para repetir la prueba automática de peligros, abre **Test Runner → PlayMode** y ejecuta `OnlineHazardWindowsTests.GuestReceivesFeedbackInEveryWorld` con `Builds/PV-55-Online/GasSafari.exe`. Selecciona W1-3, W2-1, W3-1, W4-5, W5-4 y W6-4, activa el peligro desde el anfitrión y registra avisos, voces de sonido y objetos sin física en el invitado. Los archivos `W*.result` se guardan en la carpeta `hazards-*` junto al ejecutable.
 
 | Nivel probado por Lobby y Relay | Resultado en el Development Build invitado |
 |---|---|
@@ -248,7 +267,7 @@ PV-53 envía la altura de cada puerta H37 en el estado de Historia publicado por
 | 2 | 6/6 | 14 |
 | 3 | 6/6 | 12 |
 
-El ensayo pasó en 95,06 s. La consola del editor mostró cero errores y dos advertencias de mensajes diferidos de NGO al volver a la sala. Los resultados se guardaron en `Builds/PV-53-Online/hazards-*`.
+El ensayo pasó en 95,06 s. La consola del editor mostró cero errores y dos advertencias de mensajes diferidos de NGO al volver a la sala. Los resultados se guardaron en `Builds/PV-53-Online/hazards-*`. Para repetir en la rama actual, usa `Builds/PV-55-Online/GasSafari.exe`.
 
 ### Lobby y DNS
 
@@ -283,11 +302,11 @@ La diferencia temporal usa la primera muestra de cada incremento, con una resolu
 1. En Unity 2022.3.62f2, abre `Assets/_Project/Scenes/Juego/00_Boot.unity` y pulsa **Play**. Desde la raíz del repo, ejecuta el Development Build de Historia.
 
    ```powershell
-   & './Builds/Online-2026-11-30/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
+   & './Builds/PV-55-Online/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
    ```
 
 2. En el editor, entra en **Jugar → Historia → Crear sala online** y vuelve a pulsar **Crear sala online**. Copia el código y pégalo en **Jugar → Historia → Unirse con código** del ejecutable. Espera a que ambos vean dos jugadores. Confirma un personaje distinto en cada instancia, selecciona nivel en el editor y pulsa **Iniciar partida**.
 3. Observa las dos ventanas. En W1-3 espera las crestas de la lancha. En W2-1 toca un barril para ver la mecha y oír la explosión, y rompe una caja para ver los escombros. En W3-1 busca la cresta de marea. En W4-5 acércate al tramo de rocas y compara la sombra, el descenso y el sonido. En W5-4 espera la apertura de una compuerta. En W6-4 compara la sombra, el silbido y la caída de cocos.
-4. Para aislar la red de la balsa y avatares, usa `TEST_Online_Raft` y el ejecutable de `Builds/PV-47-Raft` con los pasos de las secciones anteriores.
+4. Para aislar la red de la balsa y avatares, usa `TEST_Online_Raft` y el ejecutable de `Builds/PV-52-Raft` con los pasos de las secciones anteriores.
 
 Se usó `execute_code` solo para cancelar un Test Runner huérfano que bloqueaba la compilación. Las primeras llamadas buscaron `CancelRun` en la API interna. La cancelación marcó `TestJobData.isRunning` como falso, retiró la entrada activa de `TestJobDataHolder.TestRuns` e invocó `TestRunnerService.OnError` para liberar el estado de MCP.

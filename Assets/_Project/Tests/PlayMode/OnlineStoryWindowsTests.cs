@@ -16,21 +16,21 @@ namespace GasSafari.Tests
 {
     public sealed class OnlineStoryWindowsTests
     {
-        [UnityTest, Explicit("Requires the Windows development build in Builds/M8-04 and a UGS project."), Timeout(520000)]
+        [UnityTest, Explicit("Requires the Windows development build in Builds/PV-55-Online and a UGS project."), Timeout(520000)]
         public IEnumerator EditorAndBuildFinishW1_1ThroughRelay() => Run(relayOnly: false);
 
         [UnityTest, Explicit("Diagnostic when Unity Lobby is unavailable."), Timeout(520000)]
         public IEnumerator EditorAndBuildFinishW1_1ThroughDirectRelay() => Run(relayOnly: true);
 
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(520000)]
-        public IEnumerator EditorAndCurrentBuildFinishW1_1ThroughLobby() => Run(false, "Builds/Online-2026-11-30");
+        public IEnumerator EditorAndCurrentBuildFinishW1_1ThroughLobby() => Run(false);
 
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(170000)]
-        public IEnumerator EditorAndCurrentBuildJoinLobbyAndRunW1_1() => Run(false, "Builds/Online-2026-11-30", smokeOnly: true);
+        public IEnumerator EditorAndCurrentBuildJoinLobbyAndRunW1_1() => Run(false, smokeOnly: true);
 
-        private static IEnumerator Run(bool relayOnly, string buildFolder = "Builds/M8-04", bool smokeOnly = false)
+        private static IEnumerator Run(bool relayOnly, bool smokeOnly = false)
         {
-            var root = Path.GetFullPath(buildFolder);
+            var root = Path.GetFullPath("Builds/PV-55-Online");
             var exe = Path.Combine(root, "GasSafari.exe");
             Assert.IsTrue(File.Exists(exe), exe);
             var folder = Path.Combine(root, "trial-" + System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
