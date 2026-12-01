@@ -199,7 +199,7 @@ Las etiquetas Fragile, Heavy, Fauna, Burnable y Anchor se implementan con un `[F
 ## 14. Online (NGO 1.x)
 
 - Anfitrión con autoridad: solo el anfitrión simula la física de la balsa. `NetworkRigidbody` deja la balsa kinematic en clientes; `NetworkTransform` con interpolación.
-- Cada cliente envía su `PlayerCommand` en cada tick de red (`TickRate` 30) con `ServerRpc` no confiable; las pulsaciones viajan como contadores (no se pierden).
+- Cada cliente envía su `PlayerCommand` en cada tick de red con `ServerRpc` no confiable. Las pulsaciones viajan como contadores. Historia usa 50 Hz y `ServerBufferSec = 0` en el invitado (**decisión provisional, pendiente de playtest**). Los cambios de estado del nivel conservan 10 Hz.
 - Sincronía calculada en el anfitrión con la hora de recepción menos la mitad del RTT del cliente.
 - Estado visual replicado: ángulo de asiento (`NetworkVariable<float>`), estado del avatar (`NetworkVariable<byte>`), gas (`NetworkVariable<byte>` 0-255).
 - Escenas con `NetworkManager.SceneManager`. Relay: hasta 3 conexiones en cooperativo, 7 en Carrera por Equipos. Lobby con código de 6 caracteres. Autenticación anónima de UGS.

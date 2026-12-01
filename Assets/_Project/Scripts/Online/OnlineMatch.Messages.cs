@@ -10,6 +10,7 @@ namespace GasSafari.Online
     {
         private const string StateMessage = "gas.story.state";
         private const string ResultsMessage = "gas.story.results";
+        private const int StateSamplesPerSecond = 10;
 
         private void AttachRoundMessages()
         {
@@ -31,7 +32,8 @@ namespace GasSafari.Online
         private void SendRoundState()
         {
             if (!IsHost || returning || round == null || !round.HasRaft ||
-                manager.ConnectedClientsIds.Count < 2 || manager.ServerTime.Tick % 3 != 0)
+                manager.ConnectedClientsIds.Count < 2 ||
+                manager.ServerTime.Tick % (manager.NetworkConfig.TickRate / StateSamplesPerSecond) != 0)
                 return;
             var writer = new FastBufferWriter(256, Allocator.Temp, 65536);
             try

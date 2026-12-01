@@ -46,13 +46,13 @@ namespace GasSafari.Online
                 remoteCues++;
         }
 
-        public IEnumerator ObserveWithGuestInput(float deadline)
+        public IEnumerator ObserveWithGuestInput(float deadline, bool measureRaft = false)
         {
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             var keyboard = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
             try
             {
-                using var observations = Observe(deadline);
+                using var observations = Observe(deadline, measureRaft);
                 for (int attempt = 0; attempt < 4 && Results == null; attempt++)
                 {
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
@@ -72,7 +72,7 @@ namespace GasSafari.Online
             }
         }
 
-        public IEnumerator<object> Observe(float deadline)
+        public IEnumerator<object> Observe(float deadline, bool measureRaft = false)
         {
             using var writer = new StreamWriter(path) { AutoFlush = true };
             writer.WriteLine("utcTicks,x,y,z,kinematic,avatarCount,guestKinematic,guestGas,guestPuffs,checkpoint,time");
@@ -83,7 +83,7 @@ namespace GasSafari.Online
                 {
                     if (Time.realtimeSinceStartup >= next)
                     {
-                        next = Time.realtimeSinceStartup + 0.10f;
+                        next = Time.realtimeSinceStartup + (measureRaft ? 0f : 0.10f);
                         var position = raft.transform.position;
                         var guest = crew.GetAvatar(1);
                         int count = 0;

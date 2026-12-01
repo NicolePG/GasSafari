@@ -25,8 +25,8 @@ namespace GasSafari.Online
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = 3,
-                TickRate = 30,
+                ProtocolVersion = 4,
+                TickRate = 50,
                 ClientConnectionBufferTimeout = ConnectTimeoutSeconds,
                 ConnectionApproval = true,
                 EnableSceneManagement = true,
@@ -62,6 +62,7 @@ namespace GasSafari.Online
             transport.SetRelayServerData(new RelayServerData(allocation, Protocol));
             if (!manager.StartClient())
                 throw new InvalidOperationException("NGO could not start the client.");
+            manager.NetworkTimeSystem.ServerBufferSec = 0d;
 
             float deadline = Time.realtimeSinceStartup + ConnectTimeoutSeconds;
             while (manager != null && manager.IsListening && !manager.ShutdownInProgress)

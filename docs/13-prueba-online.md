@@ -59,14 +59,29 @@ La configuración de referencia usa 30 Hz, el búfer predeterminado de NGO y un 
 | 75 ms | 396 → 239 ms | 1,163 → 0,518 m | 48 → 22 | 7,600 → 3,637 m |
 | 150 ms | 404 → 288 ms | 1,002 → 0,117 m | 39 → 7 | 10,820 → 1,311 m |
 
-La tabla compara las seis corridas entre el editor y el mismo ejecutable de PV-52. Mantuvieron la autoridad, los comandos remotos, las cámaras de aire y la segunda conexión. Al aplicar la misma métrica al historial de PV-47, la configuración de referencia dio 191/239/316 ms y cero correcciones a 25/75/150 ms. La referencia varió entre tandas. La variante rápida falló el criterio nuevo a 75 ms y queda disponible en el banco. Historia conserva la configuración de referencia.
+La tabla compara las seis corridas de PV-52 entre el editor y el mismo ejecutable. Mantuvieron la autoridad, los comandos remotos, las cámaras de aire y la segunda conexión. Al aplicar la misma métrica al historial de PV-47, la configuración de referencia dio 191/239/316 ms y cero correcciones a 25/75/150 ms. La referencia varió entre tandas. La variante rápida falló el criterio a 75 ms e Historia mantuvo la referencia hasta repetir la comparación.
+
+#### Repetición a 75 ms
+
+`NetworkRaftWindowsTests.MeasureBaselineAt75Ms` y `MeasureFastAt75Ms` repitieron el banco con el mismo Development Build de PV-52, 2 % de pérdida y 60 s por configuración. Ambas pruebas pasaron las comprobaciones de autoridad, envío de comandos, cámaras y reconexión.
+
+| Configuración | Retraso | RMS alineado | Correcciones > 0,5 m | Corrección máxima |
+|---|---:|---:|---:|---:|
+| Referencia (30 Hz) | 304 ms | 0,831 m | 64 | 8,095 m |
+| Rápida (50 Hz) | 225 ms | 0,335 m | 49 | 3,247 m |
+
+**decisión provisional, pendiente de playtest** · Historia activa la variante rápida tras esta comparación. El invitado usa `ServerBufferSec = 0` y la balsa conserva un límite de suavizado de un tick. El protocolo de sala pasa a 4 y requiere el mismo build en ambas instancias. La publicación del estado del nivel conserva 10 Hz.
+
+`OnlineStoryWindowsTests.MeasureRaftPresentationInW1_1` repitió el cálculo en una carrera de Historia por Lobby y Relay con `Builds/PV-57-Online/GasSafari.exe`. Usa 75 ms por trayecto y 2 % de pérdida en el anfitrión. Tras el primer comando del invitado activa el piloto automático y toma posiciones de ambas instancias cada cuadro. En 60 s, el retraso fue de **290 ms**, el RMS alineado de **0,078 m**, y hubo **0 correcciones mayores de 0,5 m**. La mayor fue de **0,411 m**. La balsa solo simuló en el anfitrión y la consola del editor quedó sin errores. La corrida cubrió el comienzo de W1-1 y dejó la revisión visual sostenida en las dos ventanas pendiente. Las capturas de posición están en `Builds/PV-57-Online/trial-20261201-020723`.
+
+Las pruebas actuales de Historia, peligros y reconexión usan el build de `Builds/PV-57-Online`. Las rutas de builds anteriores identifican las corridas históricas.
 
 ### Frecuencias y presupuesto
 
-- El tick de 30 Hz y los comandos acumulativos por `ServerRpc` no confiable siguen [Arquitectura §14](10-arquitectura.md#14-online-ngo-1x).
-- **decisión provisional, pendiente de playtest** · Posición y rotación interpoladas con deltas no confiables de hasta 30 Hz. Umbrales de 2 cm y 0,5°, quaternion comprimido y escala fija. Un delta completo de pose contiene aproximadamente 16 B de coordenadas y rotación, hasta 480 B/s por invitado, más cabeceras y sincronizaciones completas de NGO.
+- El banco de referencia usa 30 Hz. Historia usa 50 Hz y comandos acumulativos por `ServerRpc` no confiable. [Arquitectura §14](10-arquitectura.md#14-online-ngo-1x).
+- **decisión provisional, pendiente de playtest** · Posición y rotación interpoladas con deltas no confiables de hasta 50 Hz en Historia. Umbrales de 2 cm y 0,5°, quaternion comprimido y escala fija. Un delta completo de pose contiene aproximadamente 16 B de coordenadas y rotación, hasta 800 B/s por invitado, más cabeceras y sincronizaciones completas de NGO.
 - **decisión provisional, pendiente de playtest** · Velocidad lineal fiable de hasta 10 Hz, 12 B por cambio de al menos 0,05 m/s, hasta 120 B/s por invitado más cabeceras. Las cuatro cámaras, el escudo y el hundimiento ocupan un byte fiable al cambiar. El gas pertenece al avatar.
-- **decisión provisional, pendiente de playtest** · El comando y su secuencia ocupan 29 B de campos serializados por muestra, hasta 870 B/s por invitado más cabeceras. El anfitrión limpia la entrada mantenida tras 0,5 s sin paquetes y conserva los contadores de pulsaciones. Estas cifras son estimaciones de los campos, sin medición de tráfico.
+- **decisión provisional, pendiente de playtest** · El comando y su secuencia ocupan 29 B de campos serializados por muestra, hasta 1450 B/s por invitado en Historia más cabeceras. El anfitrión limpia la entrada mantenida tras 0,5 s sin paquetes y conserva los contadores de pulsaciones. Estas cifras son estimaciones de los campos, sin medición de tráfico.
 
 ### Resultado en el editor
 

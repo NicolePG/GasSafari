@@ -16,7 +16,9 @@ namespace GasSafari.Tests
 {
     public sealed class OnlineStoryWindowsTests
     {
-        [UnityTest, Explicit("Requires the Windows development build in Builds/PV-55-Online and a UGS project."), Timeout(520000)]
+        internal const string DevelopmentBuildDirectory = "Builds/PV-57-Online";
+
+        [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(520000)]
         public IEnumerator EditorAndBuildFinishW1_1ThroughRelay() => Run(relayOnly: false);
 
         [UnityTest, Explicit("Diagnostic when Unity Lobby is unavailable."), Timeout(520000)]
@@ -28,14 +30,17 @@ namespace GasSafari.Tests
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(170000)]
         public IEnumerator EditorAndCurrentBuildJoinLobbyAndRunW1_1() => Run(false, smokeOnly: true);
 
-        private static IEnumerator Run(bool relayOnly, bool smokeOnly = false)
+        [UnityTest, Explicit("Requires Builds/PV-57-Online and a UGS project."), Timeout(200000)]
+        public IEnumerator MeasureRaftPresentationInW1_1() => Run(false, measureRaft: true);
+
+        private static IEnumerator Run(bool relayOnly, bool smokeOnly = false, bool measureRaft = false)
         {
-            var root = Path.GetFullPath("Builds/PV-55-Online");
+            var root = Path.GetFullPath(DevelopmentBuildDirectory);
             var exe = Path.Combine(root, "GasSafari.exe");
             Assert.IsTrue(File.Exists(exe), exe);
             var folder = Path.Combine(root, "trial-" + System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
             Directory.CreateDirectory(folder);
-            float deadline = Time.realtimeSinceStartup + (smokeOnly ? 155f : OnlineStoryProbe.Timeout);
+            float deadline = Time.realtimeSinceStartup + (smokeOnly || measureRaft ? 180f : OnlineStoryProbe.Timeout);
             Process guest = null;
             NetSession session = null;
             try
@@ -45,6 +50,8 @@ namespace GasSafari.Tests
                 Services.Progression.Initialize(new SaveSystem(Path.Combine(folder, "host-save.json")));
                 OnlineStoryProbe.ShowRoom();
                 session = NetSession.GetOrCreate();
+                if (measureRaft)
+                    OnlineReconnectProbe.SetDelay(session, 75);
                 yield return OnlineStoryProbe.WaitUntil(() => !session.IsBusy,
                     Mathf.Min(deadline, Time.realtimeSinceStartup + 15f));
                 if (session.RoomCode != null)
@@ -61,18 +68,20 @@ namespace GasSafari.Tests
                 string outcome = Path.Combine(folder, "guest.outcome");
                 string guestStage = Path.Combine(folder, "guest.stage");
                 string relayOption = relayOnly ? OnlineStoryProbe.RelayOnlyArgument : string.Empty;
+                string measurementOption = measureRaft ? OnlineStoryProbe.RaftMeasurementArgument : string.Empty;
                 guest = Process.Start(new ProcessStartInfo(exe)
                 {
                     UseShellExecute = false,
-                    Arguments = $"{relayOption} -gasSafariProfile m804-trial {OnlineStoryProbe.GuestArgument} {session.RoomCode} \"{folder}\" " +
+                    Arguments = $"{relayOption} {measurementOption} -gasSafariProfile m804-trial {OnlineStoryProbe.GuestArgument} {session.RoomCode} \"{folder}\" " +
                         $"-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{Path.Combine(folder, "guest.log")}\""
                 });
                 bool GuestIsReady() => File.Exists(guestStage) &&
                     GameObject.Find("Start")?.GetComponent<UnityEngine.UI.Button>()?.interactable == true &&
                     (relayOnly || session.PlayerCount == 2);
-                yield return OnlineStoryProbe.WaitUntil(() => GuestIsReady() || File.Exists(outcome),
+                yield return OnlineStoryProbe.WaitUntil(() => GuestIsReady() || File.Exists(outcome) || guest.HasExited,
                     Mathf.Min(deadline, Time.realtimeSinceStartup + 60f));
-                Assert.IsTrue(GuestIsReady(), File.Exists(outcome) ? File.ReadAllText(outcome) : "La sala sigue esperando al invitado.");
+                Assert.IsTrue(GuestIsReady(), File.Exists(outcome) ? File.ReadAllText(outcome) :
+                    (guest.HasExited ? $"El invitado salió con código {guest.ExitCode}." : "La sala sigue esperando al invitado."));
                 OnlineStoryProbe.Click("Start");
                 yield return OnlineStoryProbe.WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running,
                     Mathf.Min(deadline, Time.realtimeSinceStartup + 45f));
@@ -87,6 +96,14 @@ namespace GasSafari.Tests
                 float inputDeadline = Mathf.Min(deadline, Time.realtimeSinceStartup + 12f);
                 yield return OnlineStoryProbe.WaitUntil(() => trial.ReceivedGuestCue, inputDeadline);
                 File.WriteAllText(Path.Combine(folder, "guest-command.txt"), trial.ReceivedGuestCue.ToString());
+                if (measureRaft)
+                {
+                    Assert.IsTrue(trial.ReceivedGuestCue, "El comando del invitado no llegó por la sala de Lobby.");
+                    OnlineStoryProbe.Autopilot(trial);
+                    yield return trial.Observe(Mathf.Min(deadline, Time.realtimeSinceStartup + 64f), measureRaft: true);
+                    NetworkRaftWindowsTests.MeasureStory(folder);
+                    yield break;
+                }
                 if (smokeOnly)
                 {
                     Assert.IsTrue(trial.ReceivedGuestCue, "El comando del invitado no llegó por la sala de Lobby.");

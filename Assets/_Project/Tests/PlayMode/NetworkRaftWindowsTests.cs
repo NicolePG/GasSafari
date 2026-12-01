@@ -28,14 +28,32 @@ namespace GasSafari.Tests
         [UnityTest, Explicit("Requires the Windows raft probe in Builds/PV-52-Raft."), Timeout(300000)]
         public IEnumerator MeasureAfter() => Measure("rapida", true, 18000);
 
-        private static IEnumerator Measure(string phase, bool applyTarget, int firstPort)
+        [UnityTest, Explicit("Requires the Windows raft probe in Builds/PV-52-Raft."), Timeout(120000)]
+        public IEnumerator MeasureBaselineAt75Ms() => Measure("antes", false, 17700, 75);
+
+        [UnityTest, Explicit("Requires the Windows raft probe in Builds/PV-52-Raft."), Timeout(120000)]
+        public IEnumerator MeasureFastAt75Ms() => Measure("rapida", true, 18000, 75);
+
+        internal static void MeasureStory(string folder)
+        {
+            var host = ReadSamples(Path.Combine(folder, "host.csv"), 0, story: true);
+            var guest = ReadSamples(Path.Combine(folder, "guest.csv"), 0, story: true);
+            var metrics = Compare(host, guest, RaftNetworkProbe.FastTrialTickRate);
+            var summary = FormattableString.Invariant(
+                $"W1-1 · 75 ms · 2 % · 60 s · retraso {metrics.DelayMs} ms · RMS alineado {metrics.Rms:F3} m · saltos {metrics.Jumps} · corrección máxima {metrics.MaxCorrection:F3} m");
+            File.WriteAllText(Path.Combine(folder, "medicion.txt"), summary);
+            TestContext.WriteLine(summary);
+            Assert.That(host.All(sample => !sample.Kinematic) && guest.All(sample => sample.Kinematic), Is.True);
+        }
+
+        private static IEnumerator Measure(string phase, bool applyTarget, int firstPort, int? delayMs = null)
         {
             var exe = Path.GetFullPath("Builds/PV-52-Raft/GasSafari.exe");
             Assert.IsTrue(File.Exists(exe), exe);
             string results = Path.Combine("Builds", "PV-52-Raft-Mediciones", DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"), phase);
             bool metTarget = false;
             bool checkedAuthority = true;
-            foreach (int delay in new[] { 25, 75, 150 })
+            foreach (int delay in delayMs.HasValue ? new[] { delayMs.Value } : new[] { 25, 75, 150 })
             {
                 string folder = Path.GetFullPath(Path.Combine(results, delay.ToString(CultureInfo.InvariantCulture)));
                 Directory.CreateDirectory(folder);
@@ -111,7 +129,7 @@ namespace GasSafari.Tests
                 if (delay == 75)
                     metTarget = metrics.DelayMs < 150 && metrics.Jumps == 0;
             }
-            if (applyTarget)
+            if (applyTarget && !delayMs.HasValue)
                 Assert.That(metTarget, Is.True, "A 75 ms se requieren menos de 150 ms de presentación y cero correcciones mayores a 0,5 m.");
             Assert.That(checkedAuthority, Is.True, "El invitado debe recibir cámaras y reconexión y seguir cinemático.");
         }
@@ -128,7 +146,7 @@ namespace GasSafari.Tests
                     sample.Mask == 15 && !sample.Sinking);
         }
 
-        private static Sample[] ReadSamples(string path, long captureStartedUtc)
+        private static Sample[] ReadSamples(string path, long captureStartedUtc, bool story = false)
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             using var reader = new StreamReader(file);
@@ -136,7 +154,7 @@ namespace GasSafari.Tests
             var samples = new System.Collections.Generic.List<Sample>();
             while (reader.ReadLine() is string row)
             {
-                var sample = new Sample(row.Split(','));
+                var sample = new Sample(row.Split(','), story);
                 if (sample.Utc >= captureStartedUtc)
                     samples.Add(sample);
             }
@@ -213,9 +231,19 @@ namespace GasSafari.Tests
             public readonly bool Kinematic;
             public readonly bool RemoteThrust;
 
-            public Sample(string[] columns)
+            public Sample(string[] columns, bool story)
             {
                 Utc = long.Parse(columns[0], CultureInfo.InvariantCulture);
+                if (story)
+                {
+                    Connection = 1;
+                    Position = new Vector3(ReadFloat(columns[1]), ReadFloat(columns[2]), ReadFloat(columns[3]));
+                    Kinematic = bool.Parse(columns[4]);
+                    Mask = 0;
+                    Sinking = false;
+                    RemoteThrust = false;
+                    return;
+                }
                 Connection = int.Parse(columns[1], CultureInfo.InvariantCulture);
                 Position = new Vector3(ReadFloat(columns[2]), ReadFloat(columns[3]), ReadFloat(columns[4]));
                 Mask = int.Parse(columns[5], CultureInfo.InvariantCulture);

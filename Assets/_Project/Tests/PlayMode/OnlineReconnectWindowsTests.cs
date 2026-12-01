@@ -22,15 +22,15 @@ namespace GasSafari.Tests
 {
     public sealed class OnlineReconnectWindowsTests
     {
-        [UnityTest, Explicit("Requires Builds/PV-55-Online and a UGS project."), Timeout(240000)]
+        [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(240000)]
         public IEnumerator GuestReclaimsTheSameAvatarAndSeesTheHostLossNotice() => Run(false);
 
-        [UnityTest, Explicit("Requires Builds/PV-55-Online and a UGS project."), Timeout(860000)]
+        [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(860000)]
         public IEnumerator TenMinutesAcrossTwoWorldsWithAReconnect() => Run(true);
 
         private static IEnumerator Run(bool soak)
         {
-            string root = Path.GetFullPath("Builds/PV-55-Online");
+            string root = Path.GetFullPath(OnlineStoryWindowsTests.DevelopmentBuildDirectory);
             string exe = Path.Combine(root, "GasSafari.exe");
             Assert.That(File.Exists(exe), Is.True, exe);
             string folder = Path.Combine(root, (soak ? "qa-" : "rejoin-") + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));

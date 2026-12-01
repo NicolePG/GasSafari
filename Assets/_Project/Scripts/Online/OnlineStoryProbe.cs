@@ -20,6 +20,7 @@ namespace GasSafari.Online
         public const string HazardArgument = "-gasSafariHazardTrial";
         public const string DamGateArgument = "-gasSafariDamGateTrial";
         public const string ReconnectArgument = "-gasSafariReconnectTrial";
+        public const string RaftMeasurementArgument = "-gasSafariRaftMeasurement";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -112,7 +113,8 @@ namespace GasSafari.Online
                 yield break;
             }
             var trial = new ExecutionLevel(level, folder, "guest");
-            yield return trial.ObserveWithGuestInput(deadline);
+            bool measureRaft = Array.IndexOf(Environment.GetCommandLineArgs(), RaftMeasurementArgument) >= 0;
+            yield return trial.ObserveWithGuestInput(deadline, measureRaft);
             if (trial.Results == null)
             {
                 Finish(outcome, "finish timed out");

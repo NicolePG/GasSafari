@@ -21,12 +21,12 @@ namespace GasSafari.Tests
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(410000)]
         public IEnumerator GuestReceivesFeedbackInEveryWorld() => Run(false);
 
-        [UnityTest, Explicit("Requires the Windows development build in Builds/PV-55-Online and a UGS project."), Timeout(310000)]
+        [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(310000)]
         public IEnumerator GuestSeesEveryDamDoorInThreeConsecutiveRounds() => Run(true);
 
         private static IEnumerator Run(bool gatesOnly)
         {
-            string root = Path.GetFullPath("Builds/PV-55-Online");
+            string root = Path.GetFullPath(OnlineStoryWindowsTests.DevelopmentBuildDirectory);
             string exe = Path.Combine(root, "GasSafari.exe");
             Assert.That(File.Exists(exe), Is.True, exe);
             string folder = Path.Combine(root, "hazards-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
