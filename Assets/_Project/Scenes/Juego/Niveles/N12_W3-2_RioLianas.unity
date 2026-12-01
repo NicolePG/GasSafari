@@ -13493,7 +13493,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 949294601376729677, guid: aecf7d1d62ebe7d4e8e73dc07c9f4fac, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.73099273
+      value: 0.5116949
       objectReference: {fileID: 0}
     - target: {fileID: 949294601376729677, guid: aecf7d1d62ebe7d4e8e73dc07c9f4fac, type: 3}
       propertyPath: m_LocalScale.y
@@ -13505,7 +13505,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 949294601376729677, guid: aecf7d1d62ebe7d4e8e73dc07c9f4fac, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.3001525
+      value: -4.1001525
       objectReference: {fileID: 0}
     - target: {fileID: 949294601376729677, guid: aecf7d1d62ebe7d4e8e73dc07c9f4fac, type: 3}
       propertyPath: m_LocalPosition.y

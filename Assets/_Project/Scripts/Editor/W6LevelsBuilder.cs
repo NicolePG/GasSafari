@@ -401,7 +401,7 @@ namespace GasSafari.Editor
             // S4: cueva: primer Súper Pedo obligatorio.
             var gold1 = level.Place(HZ + "H36_GoldGasGeyser.prefab", abyss1 - 30f, 0f);
             gold1.name = "H36_GeiserGasDorado_1";
-            Abyss(level, abyss1, abyss1End, 8f);
+            Abyss(level, abyss1, abyss1End, level.WidthAt(abyss1));
             level.Hint(Bots.BotHintType.SuperFart, abyss1 - 1.5f, 0f, 6f);
             var air = level.Mango(1, 0f, 0f, 1f);                                     // segundo tercio: en el aire sobre el abismo
             air.transform.position = level.PointAt((abyss1 + abyss1End) * 0.5f, 0f, 3.6f);
@@ -415,7 +415,7 @@ namespace GasSafari.Editor
             Prop(level, "W6_Rock_B", canyon + 42f, -4.2f, 90f, 0.9f);
             var gold2 = level.Place(HZ + "H36_GoldGasGeyser.prefab", abyss2 - 30f, 0f);
             gold2.name = "H36_GeiserGasDorado_2";
-            Abyss(level, abyss2, abyss2End, 8f);
+            Abyss(level, abyss2, abyss2End, level.WidthAt(abyss2));
             level.Hint(Bots.BotHintType.SuperFart, abyss2 - 1.5f, 0f, 6f);
             level.PowerUp("P01", canyon + 10f, 0f);
             level.PowerUp("P01", abyss2 - 40f, 0f);

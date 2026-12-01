@@ -440,7 +440,7 @@ namespace GasSafari.Editor
             level.Place(HZ + "H27_Jet.prefab", shipJump - 5f, 0f);
             level.Mango(2, shipJump - 6f, 0f, 3.2f);                                  // en la rampa final
             level.PowerUp("P01", sea + 8f, 0f);
-            Abyss(level, shipJump, deck, 8f);
+            Abyss(level, shipJump, deck, level.WidthAt(shipJump));
             level.Hint(Bots.BotHintType.Ramp, shipJump - 10f, 0f, 5f);
             Ship(level, deck, level.Length);
             Anchor(level, shipJump - 4f, 0f);

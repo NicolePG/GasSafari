@@ -249,6 +249,12 @@ namespace GasSafari.Tests
             if (runMode != null)
                 GasSafari.Modes.ModeDirector.Attach(manager, runMode);
             var telemetry = manager.Raft.gameObject.AddComponent<RaftTelemetry>();
+            RaftCollisionProbe audit = null;
+            if (System.IO.File.Exists(RaftCollisionProbe.Flag))
+            {
+                audit = manager.Raft.gameObject.AddComponent<RaftCollisionProbe>();
+                audit.Bind(manager, id);
+            }
             float finishedAt = -1f;
             manager.Finished += time => finishedAt = time;
             int falls = 0;
@@ -270,6 +276,8 @@ namespace GasSafari.Tests
             {
                 var p = manager.Raft.transform.position;
                 Debug.Log($"W1BOT {id} REAPARECE desde ({p.x:F1},{p.y:F1},{p.z:F1}) checkpoint={checkpoints.CurrentIndex}");
+                if (audit != null)
+                    audit.OnRespawn(checkpoints.CurrentIndex);
             };
             checkpoints.RespawnStarted += respawning;
             // Habilidades de Marty y Gloria junto a las marcas BotHint (PV-12): galope ante rampa o abismo, Panzazo en un remolino.
@@ -295,7 +303,7 @@ namespace GasSafari.Tests
 
             // Tiempo de juego x3: la física por paso no cambia y el límite se mide en tiempo de juego.
             // Por TimeController: así la cámara lenta del Súper Pedo no la devuelve a x1.
-            SetSpeed(3f);
+            SetSpeed(audit == null ? 3f : RaftCollisionProbe.AuditSpeed);
             float elapsed = 0f;
             float realStart = Time.realtimeSinceStartup;
             while (finishedAt < 0f && elapsed < limit)
@@ -318,7 +326,9 @@ namespace GasSafari.Tests
             GameEvents.OnAbilityUsed -= ability;
             Debug.Log($"W1BOT {id} habilidades galope={gallops} (ante marca {gallopsAtHint}) panzazo={flops} (en remolino marcado {flopsAtHint})");
 
-            string csv = System.IO.Path.Combine(RaftHighSpeedTests.TelemetryFolder, $"bots_{id}.csv");
+            string csv = audit == null
+                ? System.IO.Path.Combine(RaftHighSpeedTests.TelemetryFolder, $"bots_{id}.csv")
+                : System.IO.Path.Combine(RaftCollisionProbe.Folder, $"bots_{id}.csv");
             telemetry.WriteCsv(csv);
             telemetry.PitchStats(out float pitchMax, out float pitchP95);
             Debug.Log($"W1BOT {id} telemetría vMax={telemetry.MaxSpeed:F1} inclMax={telemetry.MaxTilt:F0} cabeceoMax={pitchMax:F1} cabeceoP95={pitchP95:F1} csv={csv}");
@@ -330,8 +340,15 @@ namespace GasSafari.Tests
             }
             Debug.Log($"W1BOT {id} terminó={finishedAt >= 0f} tiempo={finishedAt:F1}s espera={elapsed:F0}s real={Time.realtimeSinceStartup - realStart:F0}s caídas={falls} reapariciones={respawns}");
             // Tiempos de los bots para recalibrar Oro y Plata (Oro = tiempo medio de 4 bots x 1.25): un renglón por corrida.
-            System.IO.File.AppendAllText("Screenshots/bot_times.csv",
-                string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2:F1},{3},{4}\n", id, route ?? "", finishedAt, falls, respawns));
+            if (audit == null)
+            {
+                System.IO.File.AppendAllText("Screenshots/bot_times.csv",
+                    string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2:F1},{3},{4}\n", id, route ?? "", finishedAt, falls, respawns));
+            }
+            else
+            {
+                audit.WriteResult(finishedAt, falls, respawns, telemetry.MaxSpeed);
+            }
             // Se evalúa antes de limpiar y se afirma después: un fallo no debe dejar la escena ni la balsa cargadas
             // (contaminaba las pruebas siguientes).
             var problems = new System.Collections.Generic.List<string>();
@@ -354,6 +371,13 @@ namespace GasSafari.Tests
             var finale = Object.FindFirstObjectByType<CraneFinale>();
             if (finale != null && !finale.Played)
                 problems.Add($"{id}: el gancho cae tras la balsa en la rampa");
+
+            if (audit != null && problems.Count > 0)
+            {
+                audit.Capture("fallo");
+                yield return new WaitForEndOfFrame();
+                yield return null;
+            }
 
             BotHint.ForcedRoute = null;
             foreach (var avatar in manager.Avatars)

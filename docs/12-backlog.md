@@ -170,7 +170,7 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - [ ] **M9-06** Bugs bloqueantes y críticos en 0 · qa-check · 11 §5
 - [ ] **M9-07** `CREDITS.md` completo · audio-sfx · 08 §6
 - [ ] **M9-08** Build final de Windows · build-release · —
-- [ ] **M9-09** Auditoría final de colisiones y clipping (los 31 niveles + tienda): balsa vs paredes/props a todas las velocidades, animales vs balsa y entre ellos en todas las animaciones (incluidas celebraciones), sombreros, fauna, cámara contra paredes y techos, agua dentro de la balsa · qa-check · 11
+- [ ] **M9-09** Auditoría final de colisiones y clipping (los 31 niveles + tienda): balsa vs paredes/props a todas las velocidades, animales vs balsa y entre ellos en todas las animaciones (incluidas celebraciones), sombreros, fauna, cámara contra paredes y techos, agua dentro de la balsa · qa-check · 11 · PV-61 auditó las 31 escenas, completó 33 recorridos de Historia con bots y verificó 10 triggers de abismo. Corrigió el último tronco de W3-2 y los puentes de W5-5 y W6-5. [Resultados y capturas](15-colisiones.md). Queda por reproducir una caída con ayuda activa en W5-5 y revisar el clipping no cubierto por los recorridos de la balsa.
 
 ## M10 · Extras
 - [x] **M10-01** Localización al inglés: tabla de textos ES/EN y selector de idioma en Opciones · ui-hud · 07 · hecho 2026-11-09 · `Resources/Strings.asset` (666 textos es/en importados de `Tools/Export/Localization/strings.csv` con `Gas Safari/Setup/Importar textos (CSV)`) reemplaza a Strings_es.asset; `Localization` + `LocalizedText` + selector en Opciones guardado en el save; niveles, mundos, dificultades, personajes, tutorial y viñetas leen por clave

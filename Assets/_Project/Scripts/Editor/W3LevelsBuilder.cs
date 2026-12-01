@@ -127,8 +127,15 @@ namespace GasSafari.Editor
             {
                 float d = logs + 25f + i * 32f;
                 float logSide = i % 2 == 0 ? 3.3f : -3.3f;
+                var scale = Vector3.one * logScale;
+                // El último dejaba el casco enganchado en el centro durante todo el giro.
+                if (i == 3)
+                {
+                    logSide = -4.1f;
+                    scale.x *= 0.7f;
+                }
                 var log = level.Place(HZ + "H13_SpinningLog.prefab", d, logSide, i * 45f);
-                log.transform.localScale = Vector3.one * logScale;
+                log.transform.localScale = scale;
                 log.name = "Tronco_" + i;
                 if (i == 2)
                 {
