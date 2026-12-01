@@ -11,6 +11,8 @@ namespace GasSafari.Online
         public const ulong EmptyOwner = ulong.MaxValue - 1;
         private readonly ulong[] owners = new ulong[GameSession.MAX_PLAYERS];
         private readonly byte[] characters = new byte[GameSession.MAX_PLAYERS];
+        private readonly Guid[] tickets = new Guid[GameSession.MAX_PLAYERS];
+        private readonly ulong[] connecting = new ulong[GameSession.MAX_PLAYERS];
 
         public OnlineRoster() => Clear();
 
@@ -23,8 +25,8 @@ namespace GasSafari.Online
         {
             if (owner >= EmptyOwner || SeatOf(owner) >= 0)
                 return false;
-            int seat = SeatOf(EmptyOwner);
-            if (seat < 0)
+            int seat = FreeSeat();
+            if (seat == owners.Length)
                 return false;
             owners[seat] = owner;
             return true;
@@ -34,7 +36,71 @@ namespace GasSafari.Online
         {
             int seat = SeatOf(owner);
             if (seat >= 0)
-                Set(seat, EmptyOwner, 0);
+                ClearSeat(seat);
+        }
+
+        public bool ApproveConnection(ulong owner, Guid ticket, bool inRoom, bool canResume)
+        {
+            if (owner >= EmptyOwner || ticket == Guid.Empty || SeatOf(owner) >= 0 ||
+                Array.IndexOf(connecting, owner) >= 0)
+                return false;
+
+            int seat = Array.IndexOf(tickets, ticket);
+            if (seat >= 0)
+            {
+                if (!canResume || owners[seat] != BotOwner || connecting[seat] != EmptyOwner)
+                    return false;
+            }
+            else
+            {
+                if (!inRoom)
+                    return false;
+                seat = FreeSeat();
+                if (seat == owners.Length)
+                    return false;
+                tickets[seat] = ticket;
+            }
+            connecting[seat] = owner;
+            return true;
+        }
+
+        public int ConfirmConnection(ulong owner)
+        {
+            int seat = Array.IndexOf(connecting, owner);
+            if (seat < 0 || owner >= EmptyOwner)
+                return -1;
+            connecting[seat] = EmptyOwner;
+            owners[seat] = owner;
+            return seat;
+        }
+
+        public int Disconnect(ulong owner, bool keepSeat)
+        {
+            int pending = Array.IndexOf(connecting, owner);
+            if (pending >= 0)
+            {
+                connecting[pending] = EmptyOwner;
+                if (owners[pending] == EmptyOwner)
+                    tickets[pending] = Guid.Empty;
+            }
+
+            int seat = SeatOf(owner);
+            if (seat < 0 || owner >= EmptyOwner)
+                return -1;
+            if (!keepSeat || tickets[seat] == Guid.Empty || characters[seat] == 0)
+            {
+                ClearSeat(seat);
+                return -1;
+            }
+            owners[seat] = BotOwner;
+            return seat;
+        }
+
+        public void ReleaseReservations()
+        {
+            for (int i = 0; i < owners.Length; i++)
+                if (owners[i] == BotOwner)
+                    ClearSeat(i);
         }
 
         public bool Select(ulong owner, byte character, int characterCount)
@@ -54,7 +120,7 @@ namespace GasSafari.Online
             if (characterCount < owners.Length || SeatOf(0) < 0)
                 return false;
             for (int i = 0; i < owners.Length; i++)
-                if (owners[i] != EmptyOwner && characters[i] == 0)
+                if (connecting[i] != EmptyOwner || (owners[i] != EmptyOwner && characters[i] == 0))
                     return false;
             return true;
         }
@@ -86,7 +152,22 @@ namespace GasSafari.Online
         internal void Clear()
         {
             for (int i = 0; i < owners.Length; i++)
-                Set(i, EmptyOwner, 0);
+                ClearSeat(i);
+        }
+
+        private void ClearSeat(int seat)
+        {
+            Set(seat, EmptyOwner, 0);
+            tickets[seat] = Guid.Empty;
+            connecting[seat] = EmptyOwner;
+        }
+
+        private int FreeSeat()
+        {
+            int seat = 0;
+            while (seat < owners.Length && (owners[seat] != EmptyOwner || connecting[seat] != EmptyOwner))
+                seat++;
+            return seat;
         }
     }
 }

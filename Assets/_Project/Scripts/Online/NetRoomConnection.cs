@@ -25,7 +25,7 @@ namespace GasSafari.Online
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = 2,
+                ProtocolVersion = 3,
                 TickRate = 30,
                 ClientConnectionBufferTimeout = ConnectTimeoutSeconds,
                 ConnectionApproval = true,
@@ -45,6 +45,10 @@ namespace GasSafari.Online
 
         public static Task<JoinAllocation> JoinAsync(string code) =>
             RelayService.Instance.JoinAllocationAsync(code);
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void SetTrialDelay(int delayMs) => transport.SetDebugSimulatorParameters(delayMs, 0, delayMs > 0 ? 2 : 0);
+#endif
 
         public void StartHost(Allocation allocation)
         {

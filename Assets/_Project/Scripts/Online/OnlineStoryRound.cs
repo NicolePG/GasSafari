@@ -22,9 +22,11 @@ namespace GasSafari.Online
         private readonly GameObject prefab;
         private NetworkRaft raft;
         private NetworkCrew crew;
+        private bool sendWorldSnapshot;
 
         public int SceneIndex => level.gameObject.scene.buildIndex;
         public bool HasRaft => raft != null && raft.IsSpawned;
+        public bool CanResume => HasRaft && level.State < LevelState.Finished;
         public event Action<LevelResults> ResultsReady;
 
         public OnlineStoryRound(NetworkManager manager, LevelManager level, GameObject prefab,
@@ -115,6 +117,14 @@ namespace GasSafari.Online
             hud?.RefreshOnlineCrew();
         }
 
+        public bool TryChangeControl(int seat, ulong owner)
+        {
+            if (!HasRaft || !crew.ChangeMatchControl(seat, owner))
+                return false;
+            sendWorldSnapshot |= owner != OnlineRoster.BotOwner;
+            return true;
+        }
+
         public void WriteState(ref FastBufferWriter writer)
         {
             writer.WriteValueSafe((byte)level.State);
@@ -123,7 +133,8 @@ namespace GasSafari.Online
             writer.WriteValueSafe(checkpoints != null ? checkpoints.CurrentIndex : 0);
             writer.WriteValueSafe(checkpoints != null ? checkpoints.Active.Count - 1 : 0);
             writer.WriteValueSafe(hud != null ? hud.Progress.Mangos : 0);
-            world.WriteChanges(ref writer);
+            world.WriteChanges(ref writer, sendWorldSnapshot);
+            sendWorldSnapshot = false;
             feedback.Write(ref writer);
         }
 

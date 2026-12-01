@@ -217,6 +217,12 @@ MonoBehaviour:
   - key: online.error.cleanup
     text: "Saliste de la sala, pero el servicio no pudo confirmar la salida."
     en: You left the room, but the service could not confirm it.
+  - key: online.error.host_connection_lost
+    text: "Se perdi\xF3 la conexi\xF3n con el anfitri\xF3n. Si la sala sigue activa, vuelve a unirte con el mismo c\xF3digo."
+    en: Lost the connection to the host. If the room is still open, rejoin with the same code.
+  - key: online.error.round_in_progress
+    text: "La carrera ya empez\xF3. Entra cuando el equipo vuelva a la sala."
+    en: The race has already started. Join when the team returns to the room.
   - key: mode.players
     text: '{0} jugadores'
     en: '{0} players'

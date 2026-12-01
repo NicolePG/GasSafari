@@ -28,6 +28,7 @@ namespace GasSafari.UI
         // Mundo que el mapa muestra primero (el del nivel que se acaba de jugar).
         public static WorldData FocusWorld;
         public static LevelData FocusLevel;
+        internal static string InitialToastKey;
     }
 
     // Raíz de los menús (docs/07 §1): el Canvas, el EventSystem, la pila de pantallas, avisos y diálogos de confirmación.
@@ -122,6 +123,11 @@ namespace GasSafari.UI
                     break;
             }
             MenuRequest.StartAt = MenuRequest.Start.MainMenu;
+            if (MenuRequest.InitialToastKey != null)
+            {
+                Toast(MenuRequest.InitialToastKey);
+                MenuRequest.InitialToastKey = null;
+            }
         }
 
         // ---------------------------------------------------------------- construcción

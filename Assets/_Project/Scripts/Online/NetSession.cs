@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using GasSafari.UI;
 using Unity.Services.Core;
 using Unity.Services.Lobbies;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace GasSafari.Online
 {
     public sealed class NetSession : MonoBehaviour
     {
+        internal const string HostConnectionLostKey = "online.error.host_connection_lost";
         private static NetSession instance;
         private readonly NetRoomLobby room = new NetRoomLobby();
         private NetRoomConnection connection;
@@ -43,10 +45,12 @@ namespace GasSafari.Online
             Match = new OnlineMatch(connection.Manager, Progression.GameCatalog.Instance, () => _ = LeaveAsync());
             Match.LoadFailed += () => SetStatus("online.error.scene");
             Match.Changed += () => Changed?.Invoke();
-            connection.Manager.ConnectionApprovalCallback = (_, response) =>
+            connection.Manager.ConnectionApprovalCallback = (request, response) =>
             {
-                response.Approved = Match.IsInRoom;
+                response.Approved = Match.Approve(request.ClientNetworkId, request.Payload);
                 response.CreatePlayerObject = false;
+                if (!response.Approved && !Match.IsInRoom)
+                    response.Reason = OnlineMatch.RoundInProgressKey;
             };
         }
 
@@ -81,6 +85,7 @@ namespace GasSafari.Online
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal Task OpenRelayTrialAsync(string relayCode = null) => OpenAsync(relayCode == null, relayCode, true);
+        internal void SetTrialDelay(int delayMs) => connection.SetTrialDelay(delayMs);
 #endif
 
         private async Task OpenAsync(bool create, string code, bool relayTrial = false)
@@ -123,6 +128,7 @@ namespace GasSafari.Online
                     phase = "online.error.relay";
                     var allocation = await NetRoomConnection.JoinAsync(relayCode);
                     phase = "online.error.connection";
+                    connection.Manager.NetworkConfig.ConnectionData = room.GetRejoinPayload(code, relayTrial);
                     var connecting = connection.StartClientAsync(allocation);
                     if (connection.Manager.IsListening)
                         Match.Attach();
@@ -152,6 +158,8 @@ namespace GasSafari.Online
             catch (Exception error)
             {
                 string errorKey = LobbyErrorKey(error, phase);
+                if (connection.Manager.DisconnectReason == OnlineMatch.RoundInProgressKey)
+                    errorKey = OnlineMatch.RoundInProgressKey;
                 Report(errorKey, error);
                 if (this == null)
                     return;
@@ -167,7 +175,7 @@ namespace GasSafari.Online
                 return;
             IsBusy = true;
             SetStatus("online.leaving");
-            bool released = await CleanUpAsync();
+            bool released = await CleanUpAsync(reason);
             IsBusy = false;
             SetStatus(released ? reason : "online.error.cleanup");
         }
@@ -178,7 +186,7 @@ namespace GasSafari.Online
                 SetStatus(null);
         }
 
-        private async Task<bool> CleanUpAsync()
+        private async Task<bool> CleanUpAsync(string reason = null)
         {
             if (monitor != null)
             {
@@ -190,7 +198,10 @@ namespace GasSafari.Online
             Match.Detach();
             await connection.StopAsync();
             if (inLevel)
+            {
+                MenuRequest.InitialToastKey = reason;
                 Match.ExitToMenu();
+            }
 
             bool released = await NetRoomMonitor.ReleaseAsync(room, hosting);
             room.Clear();
@@ -208,7 +219,7 @@ namespace GasSafari.Online
         private void OnTransportFailed()
         {
             if (!IsBusy && RoomCode != null)
-                _ = LeaveAsync("online.error.disconnected");
+                _ = LeaveAsync(hosting ? "online.error.disconnected" : HostConnectionLostKey);
         }
 
         private void SetStatus(string key)

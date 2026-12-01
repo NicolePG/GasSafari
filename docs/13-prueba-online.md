@@ -131,8 +131,8 @@ Pasaron 36 pruebas EditMode y 30 PlayMode. Con dos participantes NGO en el edito
 ### Decisiones de Historia online
 
 - **decisión provisional, pendiente de playtest** · Solo se crea sala en Historia. Empieza en W1-1 y el anfitrión puede recorrer los niveles de Historia incluidos en el build. Las viñetas de Historia se omiten en el flujo online.
-- **decisión provisional, pendiente de playtest** · Basta elegir un personaje para quedar listo. Al iniciar, los puestos libres se llenan con los personajes disponibles en orden de catálogo. Se bloquea el ingreso por código durante la carrera.
-- **decisión provisional, pendiente de playtest** · Solo el anfitrión guarda progreso, estrellas, récord, mangos y premios de Historia. Ambos ven el mismo resultado. El anfitrión decide el regreso de todo el equipo a la sala y cada invitado puede salir por su cuenta. El reemplazo por bot tras una desconexión durante la carrera queda para M8-05.
+- **decisión provisional, pendiente de playtest** · Basta elegir un personaje para quedar listo. Al iniciar, los puestos libres se llenan con los personajes disponibles en orden de catálogo. Durante la carrera, el ingreso por código solo está disponible para recuperar un [cupo reservado](#m8-05--relevo-por-bot-y-reconexión).
+- **decisión provisional, pendiente de playtest** · Solo el anfitrión guarda progreso, estrellas, récord, mangos y premios de Historia. Ambos ven el mismo resultado. El anfitrión decide el regreso de todo el equipo a la sala y cada invitado puede salir por su cuenta.
 - **decisión provisional, pendiente de playtest** · La sesión usa la dificultad del anfitrión. Los reinicios desde pausa quedan deshabilitados en online. Los peligros y power-ups de escena publican cambios visuales del anfitrión a 10 Hz. La física, los checkpoints y las reapariciones se resuelven en ese proceso.
 
 ### Verificación del 29 de noviembre de 2026
@@ -148,6 +148,18 @@ Pasaron 33 pruebas EditMode relacionadas. El Development Build de Windows se gen
 La prueba `OnlineStoryWindowsTests.EditorAndBuildFinishW1_1ThroughRelay` repitió el flujo normal con Unity Lobby después del error de DNS. Ambos procesos completaron W1-1 en **256,329 s**, con **3 estrellas, 2 mangos y 90 frijolitos**, y volvieron a la misma sala. Solo el anfitrión guardó. Hubo **258,28 s** de muestras en común, **2435 muestras** y **3,213 m** de desfase máximo de balsa a los 215,256 s, en el checkpoint 4. Ambos registraron **40 toques** del invitado y cuatro avatares. El gas mínimo del invitado fue **20,41 %** en el anfitrión y **20,39 %** en el ejecutable. Ambas pruebas PlayMode terminaron sin errores de juego en la consola del editor.
 
 La comprobación manual sigue pendiente para los efectos audiovisuales y para los objetos creados en tiempo de juego en niveles posteriores, como cocos o rocas desprendidas. La réplica de escena sincroniza los objetos precolocados y el estado de la balsa. Si esos objetos dinámicos afectan la lectura del peligro, la alternativa es replicar sus prefabs mediante NGO junto con sus señales visuales.
+
+## M8-05 · Relevo por bot y reconexión
+
+1. Abre `Assets/_Project/Scenes/Juego/00_Boot.unity` en el editor y pulsa **Play**. Desde la raíz del repo, abre el Development Build de la misma revisión con `& './Builds/PV-54-Online/GasSafari.exe' -gasSafariProfile online-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540`.
+2. En el editor abre **Jugar → Historia → Crear sala online**, crea la sala y copia su código. En el ejecutable abre **Jugar → Historia → Unirse con código** y usa ese código. Elige personajes distintos y arranca W1-1 como anfitrión. En el ejecutable, pulsa **Espacio** para confirmar que controlas tu animal.
+3. Mientras corre el reloj, en el ejecutable pulsa **Esc → Salir al mapa → Sí**. Mantén la carrera en el editor y confirma que el mismo animal siga a bordo con el bot. Registra el cronómetro y el checkpoint antes y después de la salida.
+4. Sin terminar la carrera, vuelve a **Jugar → Historia → Unirse con código** en el ejecutable. Usa el mismo código y perfil. El invitado debe cargar el nivel en curso y volver a su animal sin elegir personaje. Pulsa **Espacio** otra vez y comprueba que el anfitrión reciba el comando.
+5. En el editor pulsa **Esc → Salir al mapa → Sí**. El invitado debe volver al menú principal y ver el aviso de pérdida de conexión con el anfitrión. Para comprobar el inglés, cambia antes el idioma del invitado desde las opciones y repite la salida del anfitrión.
+
+**decisión provisional, pendiente de playtest** · El código permite entrar a mitad del nivel únicamente para recuperar un cupo reservado. El cliente conserva un identificador aleatorio por sala y perfil de Authentication. El anfitrión lo asocia al cupo y conserva la reserva hasta que termina el nivel. El relevo conserva el animal, el asiento, el gas y la recarga. Si el anfitrión se pierde, la clave `online.error.host_connection_lost` muestra el aviso en el idioma del invitado.
+
+Pasaron 38 pruebas EditMode de sala, roster, avatar y comandos. En PlayMode, `OnlineReconnectWindowsTests.GuestReclaimsTheSameAvatarAndSeesTheHostLossNotice` pasó en 34,75 s con el editor y el Development Build de Windows. El anfitrión mantuvo la misma instancia de Marty en el cupo 1 mientras el bot tomó el relevo. El reloj avanzó de 4,10 a 12,28 s y el invitado volvió a enviar comandos al recuperar su animal. Su balsa siguió cinemática. Al cerrar el anfitrión, el invitado volvió al menú y mostró el aviso localizado. El build registró cero errores durante el ensayo.
 
 ## Verificación del 30 de noviembre de 2026
 

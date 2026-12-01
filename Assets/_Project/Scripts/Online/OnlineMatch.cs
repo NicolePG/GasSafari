@@ -16,6 +16,7 @@ namespace GasSafari.Online
         private const string RoomMessage = "gas.room.state";
         private const string ChoiceMessage = "gas.room.choice";
         private const string RefreshMessage = "gas.room.refresh";
+        internal const string RoundInProgressKey = "online.error.round_in_progress";
         private readonly NetworkManager manager;
         private readonly GameCatalog catalog;
         private readonly List<LevelData> levels = new List<LevelData>();
@@ -130,19 +131,44 @@ namespace GasSafari.Online
 
         private void OnConnected(ulong id)
         {
+            if (id == NetworkManager.ServerClientId)
+                return;
+            if (!IsInRoom && !CanResumeRound)
+            {
+                manager.DisconnectClient(id);
+                return;
+            }
+
+            int seat = Roster.ConfirmConnection(id);
+            if (seat < 0)
+            {
+                manager.DisconnectClient(id);
+                return;
+            }
             if (IsInRoom)
             {
-                Roster.Add(id);
                 PublishRoom();
+                return;
             }
+            if (round.TryChangeControl(seat, id))
+                PublishRoom();
+            else
+                manager.DisconnectClient(id);
         }
 
         private void OnDisconnected(ulong id)
         {
-            Roster.Remove(id);
-            if (IsInRoom && !manager.ShutdownInProgress)
+            if (id == NetworkManager.ServerClientId || manager.ShutdownInProgress)
+                return;
+            int seat = Roster.Disconnect(id, !IsInRoom && !returning);
+            if (seat >= 0)
+                round?.TryChangeControl(seat, OnlineRoster.BotOwner);
+            if (IsInRoom)
                 PublishRoom();
         }
+
+        public bool Approve(ulong id, byte[] payload) => id == NetworkManager.ServerClientId ||
+            (payload?.Length == 16 && Roster.ApproveConnection(id, new Guid(payload), IsInRoom, CanResumeRound));
 
         private void ReceiveRefresh(ulong sender, FastBufferReader reader)
         {

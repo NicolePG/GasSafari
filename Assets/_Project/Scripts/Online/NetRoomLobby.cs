@@ -14,6 +14,7 @@ namespace GasSafari.Online
         public const int Capacity = 4;
         private const string RelayCodeKey = "relay";
         private const string ProfileArgument = "-gasSafariProfile";
+        private string RejoinPreference => "gasSafari.online.rejoin." + playerId;
 
         private Lobby lobby;
         private string originalHost;
@@ -67,13 +68,47 @@ namespace GasSafari.Online
 
         public async Task<string> JoinAsync(string code, Action onDnsRetry)
         {
-            lobby = await LobbyDnsRetry.RunAsync(() => LobbyService.Instance.JoinLobbyByCodeAsync(code), onDnsRetry);
+            var previous = ReadRejoinTicket(code, RejoinPreference);
+            if (previous.Length == 3 && previous[1].Length != 0)
+            {
+                try
+                {
+                    lobby = await LobbyDnsRetry.RunAsync(
+                        () => LobbyService.Instance.ReconnectToLobbyAsync(previous[1]), onDnsRetry);
+                }
+                catch (LobbyServiceException error) when (RoomEnded(error) || error.Reason == LobbyExceptionReason.Forbidden)
+                {
+                    lobby = null;
+                }
+            }
+            if (lobby == null)
+                lobby = await LobbyDnsRetry.RunAsync(() => LobbyService.Instance.JoinLobbyByCodeAsync(code), onDnsRetry);
             originalHost = lobby.HostId;
             if (lobby.Data != null && lobby.Data.TryGetValue(RelayCodeKey, out var data)
                 && !string.IsNullOrEmpty(data.Value))
                 return data.Value;
 
             throw new InvalidOperationException("Lobby is missing its Relay join code.");
+        }
+
+        public byte[] GetRejoinPayload(string code, bool relayTrial)
+        {
+            string key = relayTrial ? RejoinPreference + ".relay" : RejoinPreference;
+            var previous = ReadRejoinTicket(code, key);
+            string lobbyId = Id ?? string.Empty;
+            if (previous.Length == 3 && previous[1] == lobbyId && Guid.TryParseExact(previous[2], "N", out var ticket))
+                return ticket.ToByteArray();
+
+            ticket = Guid.NewGuid();
+            PlayerPrefs.SetString(key, $"{code}|{lobbyId}|{ticket:N}");
+            PlayerPrefs.Save();
+            return ticket.ToByteArray();
+        }
+
+        private static string[] ReadRejoinTicket(string code, string key)
+        {
+            var fields = PlayerPrefs.GetString(key).Split('|');
+            return fields.Length == 3 && fields[0] == code ? fields : Array.Empty<string>();
         }
 
         public async Task RegisterAllocationAsync(Guid allocationId, Action onDnsRetry)

@@ -80,14 +80,14 @@ namespace GasSafari.Online
             }
         }
 
-        public void WriteChanges(ref FastBufferWriter writer)
+        public void WriteChanges(ref FastBufferWriter writer, bool includeSnapshot)
         {
             int start = writer.Position;
             writer.WriteValueSafe(0);
             int count = 0;
             for (int i = 0; i < objects.Count; i++)
             {
-                if (!objects[i].Capture())
+                if (!objects[i].Capture(includeSnapshot))
                     continue;
                 writer.WriteValueSafe(i);
                 objects[i].Write(ref writer);

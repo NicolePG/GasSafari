@@ -16,13 +16,14 @@ namespace GasSafari.Online
 
         private readonly Transform target;
         private readonly Renderer renderer;
+        private readonly State initial;
         private State sent;
 
         public OnlineWorldObject(Transform target)
         {
             this.target = target;
             renderer = target.GetComponent<Renderer>();
-            sent = Sample();
+            initial = sent = Sample();
         }
 
         private State Sample() => target == null
@@ -36,17 +37,18 @@ namespace GasSafari.Online
                 Visible = renderer != null && renderer.enabled
             };
 
-        public bool Capture()
+        public bool Capture(bool includeSnapshot)
         {
             var next = Sample();
-            if (next.Active == sent.Active && next.Visible == sent.Visible &&
-                (next.Position - sent.Position).sqrMagnitude < 0.0001f &&
-                Quaternion.Angle(next.Rotation, sent.Rotation) < 0.5f &&
-                (next.Scale - sent.Scale).sqrMagnitude < 0.0001f)
+            if (!HasChanged(next, sent) && (!includeSnapshot || !HasChanged(next, initial)))
                 return false;
             sent = next;
             return true;
         }
+
+        private static bool HasChanged(State left, State right) => left.Active != right.Active || left.Visible != right.Visible ||
+            (left.Position - right.Position).sqrMagnitude >= 0.0001f ||
+            Quaternion.Angle(left.Rotation, right.Rotation) >= 0.5f || (left.Scale - right.Scale).sqrMagnitude >= 0.0001f;
 
         public void Write(ref FastBufferWriter writer)
         {

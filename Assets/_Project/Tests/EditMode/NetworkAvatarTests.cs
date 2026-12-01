@@ -104,6 +104,21 @@ namespace GasSafari.Tests
             Assert.That(input.Current.Aim, Is.EqualTo(0.5f));
         }
 
+        [Test]
+        public void SwitchingToAReplacementSourceKeepsExistingPresses()
+        {
+            var source = new Source { Current = new PlayerCommand { FartPresses = 5, AbilityPresses = 1 } };
+            var previous = new PlayerCommand { FartPresses = 255, AbilityPresses = 7, JumpPresses = 2 };
+            var input = new NetworkCommandInput(source, previous);
+            Assert.That(input.Current.FartPresses, Is.EqualTo(255));
+            Assert.That(input.Current.AbilityPresses, Is.EqualTo(7));
+            Assert.That(input.Current.JumpPresses, Is.EqualTo(2));
+            source.Current = new PlayerCommand { FartPresses = 6, AbilityPresses = 1, JumpPresses = 3 };
+            Assert.That(input.Current.FartPresses, Is.Zero);
+            Assert.That(input.Current.AbilityPresses, Is.EqualTo(7));
+            Assert.That(input.Current.JumpPresses, Is.EqualTo(5));
+        }
+
         private static NetworkAvatarState RoundTrip(NetworkAvatarState original, int expectedLength)
         {
             using (var writer = new FastBufferWriter(64, Allocator.Temp))

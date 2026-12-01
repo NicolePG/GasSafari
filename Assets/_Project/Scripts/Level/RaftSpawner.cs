@@ -81,7 +81,7 @@ namespace GasSafari.Level
         }
 
         // Un slot de bot: su BotBrain escribe los comandos en un BotCommandSource.
-        internal static void AttachBot(PlayerAvatar avatar, PlayerSlot slot)
+        internal static Bots.BotBrain AttachBot(PlayerAvatar avatar, PlayerSlot slot)
         {
             var source = slot.CommandSource as Bots.BotCommandSource ?? new Bots.BotCommandSource();
             slot.CommandSource = source;
@@ -89,6 +89,8 @@ namespace GasSafari.Level
             if (brain == null)
                 brain = avatar.gameObject.AddComponent<Bots.BotBrain>();
             brain.Attach(source, Services.IsReady ? Services.Session.BotConfig : null);
+            brain.enabled = true;
+            return brain;
         }
 
         internal Online.NetworkRaft PrepareOnlineRaft(GameObject prefab)

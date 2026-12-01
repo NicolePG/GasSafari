@@ -29,6 +29,8 @@ namespace GasSafari.Online
         private TeamMeter meter;
         private SuperFartController superFart;
         private NetworkCommandInput localInput;
+        private bool matchCrew;
+        private int replicaInputSeat = -1;
 
         public float TeamCharge => IsServer ? meter.Normalized : teamCharge.Value / (float)byte.MaxValue;
         public int LocalSeat => IsSpawned ? FindSeat(NetworkManager.LocalClientId) : -1;
@@ -89,6 +91,8 @@ namespace GasSafari.Online
             }
             pendingCues.Clear();
             localInput = null;
+            replicaInputSeat = -1;
+            matchCrew = false;
         }
 
         public bool RequestSeat(CharacterData character, IPlayerCommandSource source)
@@ -138,6 +142,7 @@ namespace GasSafari.Online
         {
             if (!IsServer || !IsSpawned)
                 return false;
+            matchCrew = true;
             var input = owner == NetworkManager.LocalClientId && source != null ? new NetworkCommandInput(source) : source;
             return AssignSeat(owner, character, input, seat);
         }
@@ -149,10 +154,7 @@ namespace GasSafari.Online
                 return;
             localInput = new NetworkCommandInput(source);
             if (seat >= 0)
-            {
-                localInput.Bind(avatars[seat].Avatar);
-                commands.SetLocalSource(localInput);
-            }
+                UpdateReplicaInput(seat, true);
         }
 
         private bool AssignSeat(ulong owner, byte selection, IPlayerCommandSource source, int slot = -1)
@@ -173,12 +175,9 @@ namespace GasSafari.Online
             var avatar = avatars[slot] = new NetworkAvatar(character, color, seats, true);
             int aboard = seats.Seats.Count;
             avatar.Sit(seats.FindFreeAngle(seats.GetStartAngles(aboard + 1)[aboard]));
-            avatar.Avatar.SetCommandSource(source);
-            if (source is RemoteCommandSource remote)
-                avatar.Thruster.Delivery.SyncDelay = () => Mathf.Clamp(
-                    (float)(NetworkManager.ServerTime.Time - remote.EstimatedInputTime), 0f, (float)RemoteCommandSource.InputTimeoutSeconds);
             if (owner == BotOwner)
-                RaftSpawner.AttachBot(avatar.Avatar, new PlayerSlot(slot, color, null, null) { IsBot = true, Character = character });
+                source = AttachMatchBot(slot, avatar);
+            SetAuthorityInput(avatar, source, false);
             avatar.Cue += (cue, value) => SendCue(slot, generation, cue, value);
             avatar.Sample(ref state);
             roster[slot] = state;
@@ -187,6 +186,8 @@ namespace GasSafari.Online
 
         private void ReleaseSeat(ulong clientId)
         {
+            if (matchCrew)
+                return;
             int slot = FindSeat(clientId);
             if (slot < 0)
                 return;

@@ -1,3 +1,4 @@
+using System;
 using GasSafari.Level;
 using GasSafari.Online;
 using NUnit.Framework;
@@ -43,6 +44,51 @@ namespace GasSafari.Tests
             Assert.IsFalse(roster.CanStart(5));
             Assert.IsTrue(roster.Select(33, 1, 5));
             Assert.IsTrue(roster.CanStart(5));
+        }
+
+        [Test]
+        public void OnlyTheReservedGuestCanResumeItsOriginalSeat()
+        {
+            var roster = new OnlineRoster();
+            roster.Add(0);
+            var ticket = Guid.NewGuid();
+            Assert.That(roster.ApproveConnection(10, ticket, true, false), Is.True);
+            Assert.That(roster.ConfirmConnection(10), Is.EqualTo(1));
+            Assert.That(roster.Select(10, 3, 5), Is.True);
+
+            Assert.That(roster.Disconnect(10, true), Is.EqualTo(1));
+            Assert.That(roster.OwnerAt(1), Is.EqualTo(OnlineRoster.BotOwner));
+            Assert.That(roster.CharacterAt(1), Is.EqualTo(3));
+            Assert.That(roster.ApproveConnection(11, Guid.NewGuid(), false, true), Is.False);
+            Assert.That(roster.ApproveConnection(11, ticket, false, false), Is.False);
+            Assert.That(roster.ApproveConnection(12, ticket, false, true), Is.True);
+            Assert.That(roster.ApproveConnection(13, ticket, false, true), Is.False);
+            Assert.That(roster.OwnerAt(1), Is.EqualTo(OnlineRoster.BotOwner));
+            roster.Disconnect(12, true);
+            Assert.That(roster.ApproveConnection(13, ticket, false, true), Is.True);
+            Assert.That(roster.ConfirmConnection(13), Is.EqualTo(1));
+            Assert.That(roster.OwnerAt(1), Is.EqualTo(13));
+            Assert.That(roster.CharacterAt(1), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void ReturningToTheRoomReleasesTheReservedSeatAndCharacter()
+        {
+            var roster = new OnlineRoster();
+            roster.Add(0);
+            var ticket = Guid.NewGuid();
+            Assert.That(roster.ApproveConnection(10, ticket, true, false), Is.True);
+            Assert.That(roster.ConfirmConnection(10), Is.EqualTo(1));
+            roster.Select(10, 3, 5);
+            roster.Disconnect(10, true);
+
+            roster.ReleaseReservations();
+
+            Assert.That(roster.OwnerAt(1), Is.EqualTo(OnlineRoster.EmptyOwner));
+            Assert.That(roster.CharacterAt(1), Is.Zero);
+            Assert.That(roster.ApproveConnection(12, ticket, false, true), Is.False);
+            Assert.That(roster.ApproveConnection(12, ticket, true, false), Is.True);
+            Assert.That(roster.ConfirmConnection(12), Is.EqualTo(1));
         }
 
         [Test]

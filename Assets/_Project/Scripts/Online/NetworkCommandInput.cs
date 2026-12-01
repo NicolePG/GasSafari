@@ -7,10 +7,12 @@ namespace GasSafari.Online
     {
         private readonly IPlayerCommandSource source;
         private readonly PlayerCommand baseline;
+        private readonly PlayerCommand previous;
 
-        public NetworkCommandInput(IPlayerCommandSource source)
+        public NetworkCommandInput(IPlayerCommandSource source, PlayerCommand previous = default)
         {
             this.source = source;
+            this.previous = previous;
             baseline = source.Current;
         }
 
@@ -19,9 +21,9 @@ namespace GasSafari.Online
             get
             {
                 var command = source.Current;
-                command.FartPresses = (byte)PlayerCommand.NewPresses(command.FartPresses, baseline.FartPresses);
-                command.AbilityPresses = (byte)PlayerCommand.NewPresses(command.AbilityPresses, baseline.AbilityPresses);
-                command.JumpPresses = (byte)PlayerCommand.NewPresses(command.JumpPresses, baseline.JumpPresses);
+                command.FartPresses = unchecked((byte)(previous.FartPresses + PlayerCommand.NewPresses(command.FartPresses, baseline.FartPresses)));
+                command.AbilityPresses = unchecked((byte)(previous.AbilityPresses + PlayerCommand.NewPresses(command.AbilityPresses, baseline.AbilityPresses)));
+                command.JumpPresses = unchecked((byte)(previous.JumpPresses + PlayerCommand.NewPresses(command.JumpPresses, baseline.JumpPresses)));
                 return command;
             }
         }

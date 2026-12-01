@@ -19,6 +19,7 @@ namespace GasSafari.Online
         public const string RelayOnlyArgument = "-gasSafariRelayOnly";
         public const string HazardArgument = "-gasSafariHazardTrial";
         public const string DamGateArgument = "-gasSafariDamGateTrial";
+        public const string ReconnectArgument = "-gasSafariReconnectTrial";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -34,7 +35,8 @@ namespace GasSafari.Online
                 bool relayOnly = Array.IndexOf(args, RelayOnlyArgument) >= 0;
                 bool hazards = Array.IndexOf(args, HazardArgument) >= 0;
                 bool gatesOnly = Array.IndexOf(args, DamGateArgument) >= 0;
-                runner.StartCoroutine(runner.RunGuest(args[index + 1], args[index + 2], relayOnly, hazards, gatesOnly));
+                bool reconnect = Array.IndexOf(args, ReconnectArgument) >= 0;
+                runner.StartCoroutine(runner.RunGuest(args[index + 1], args[index + 2], relayOnly, hazards, gatesOnly, reconnect));
             }
         }
 
@@ -63,11 +65,11 @@ namespace GasSafari.Online
         public static System.Threading.Tasks.Task OpenTestRoom(NetSession session, bool relayOnly) =>
             relayOnly ? session.OpenRelayTrialAsync() : session.CreateAsync();
 
-        private IEnumerator RunGuest(string code, string folder, bool relayOnly, bool hazards, bool gatesOnly)
+        private IEnumerator RunGuest(string code, string folder, bool relayOnly, bool hazards, bool gatesOnly, bool reconnect)
         {
             string outcome = Path.Combine(folder, "guest.outcome");
             string stage = Path.Combine(folder, "guest.stage");
-            float deadline = Time.realtimeSinceStartup + Timeout;
+            float deadline = Time.realtimeSinceStartup + (reconnect ? 880f : Timeout);
             yield return WaitUntil(() => Services.IsReady && MenuApp.Current?.Top != null, deadline);
             Services.Progression.Initialize(new SaveSystem(Path.Combine(folder, "guest-save.json")));
             ShowRoom();
@@ -95,6 +97,11 @@ namespace GasSafari.Online
             if (hazards || gatesOnly)
             {
                 yield return OnlineHazardProbe.WatchGuest(session, folder, deadline, gatesOnly);
+                yield break;
+            }
+            if (reconnect)
+            {
+                yield return OnlineReconnectProbe.WatchGuest(session, code, folder, deadline);
                 yield break;
             }
             yield return WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running, deadline);

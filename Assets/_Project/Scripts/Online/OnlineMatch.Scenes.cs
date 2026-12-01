@@ -18,6 +18,7 @@ namespace GasSafari.Online
         private string loadingScene;
         private bool returning;
         private readonly Action leave;
+        private bool CanResumeRound => !returning && loadingScene == null && round?.CanResume == true;
 
         public bool IsPlaying { get; private set; }
         public event Action LoadFailed;
@@ -95,7 +96,7 @@ namespace GasSafari.Online
                             return;
                         }
                         manager.DisconnectClient(id);
-                        Roster.Remove(id);
+                        OnDisconnected(id);
                     }
 
                     loadingScene = null;
@@ -104,6 +105,7 @@ namespace GasSafari.Online
                         returning = false;
                         IsInRoom = true;
                         IsPlaying = false;
+                        Roster.ReleaseReservations();
                         PublishRoom();
                         SceneLoader.HideNetworkLoading();
                     }
@@ -151,6 +153,10 @@ namespace GasSafari.Online
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             var level = LevelManager.Current;
+            // NGO's initial synchronization can load the current level without a Load event.
+            if (!IsPlaying && manager.IsClient && !manager.IsConnectedClient && level != null &&
+                level.gameObject.scene == scene && catalog.FindLevelByScene(scene.name) is LevelData data)
+                PrepareLevel(data);
             if (!IsPlaying || returning || scene.name != loadingScene || level == null || level.gameObject.scene != scene)
                 return;
             round = new OnlineStoryRound(manager, level, catalog.NetworkRaftPrefab, ReturnToRoom, leave);

@@ -46,13 +46,9 @@ namespace GasSafari.Online
                 var character = catalog.characters[state.Character - 1];
                 var avatar = avatars[slot] = new NetworkAvatar(character, catalog.playerPalette.Get(slot), seats, false);
                 avatar.Apply(state, 1f);
-                if (state.Owner == NetworkManager.LocalClientId && localInput != null)
-                {
-                    localInput.Bind(avatar.Avatar);
-                    commands.SetLocalSource(localInput);
-                }
             }
 
+            changed |= UpdateReplicaInput(slot, state.Occupied && state.Owner == NetworkManager.LocalClientId);
             if (changed)
                 CrewChanged?.Invoke();
             for (int i = 0; i < pendingCues.Count; i++)
