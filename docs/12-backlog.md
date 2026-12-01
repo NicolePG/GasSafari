@@ -164,7 +164,7 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - [ ] **M9-01** Pase de juice: sacudidas, cámara lenta, destellos, squash · vfx-juice · 09 §6
 - [ ] **M9-02** Mezcla de audio y snapshots · audio-sfx · 08 §1
 - [ ] **M9-10** Stingers de 2-4 s: `stinger_victory` y `stinger_fail` duran hoy 1-1.4 s (docs/08 §5 los da como 0.9-1.4 s); alargarlos a 2-4 s al pulir el audio · audio-sfx · 08 §5 · anotado 2026-11-22, sin empezar
-- [ ] **M9-03** Rendimiento según presupuestos · qa-check · 10 §16
+- [ ] **M9-03** Rendimiento según presupuestos · qa-check · 10 §16 · PV-60 midió 12 niveles y los 5 minijuegos durante 30 s por escena, antes y después en Editor y Windows. Optimizó agua, estelas, emisores de peligros y lluvia. Windows quedó en 37,21–54,15 FPS medios tras el pase, con espera de presentación de 15,49–24,60 ms y GC por encima de cero. [Cifras por escena y reproducción](14-rendimiento.md). BLOQUEADO: falta aislar la espera de presentación y validar 60 FPS sostenidos en GTX 1050 Ti o RX 560.
 - [ ] **M9-04** (TÚ) Playtest con 2 grupos · — · 11 §6
 - [ ] **M9-05** Ajustes de balance del playtest · raft-physics · 02 §14
 - [ ] **M9-06** Bugs bloqueantes y críticos en 0 · qa-check · 11 §5

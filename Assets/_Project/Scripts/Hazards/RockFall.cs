@@ -42,6 +42,7 @@ namespace GasSafari.Hazards
 
         private void OnEnable() => GameEvents.OnRespawn += Reset;
         private void OnDisable() => GameEvents.OnRespawn -= Reset;
+        private void Start() => EnsureRock();
 
         private void Reset()
         {

@@ -342,7 +342,7 @@ namespace GasSafari.Editor
         }
 
         // ---------------------------------------------------------------- tamaño de la vista Game
-        private static void SetGameViewSize(int width, int height)
+        internal static void SetGameViewSize(int width, int height)
         {
             try
             {

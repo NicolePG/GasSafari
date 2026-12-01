@@ -138,8 +138,8 @@ Shader "GasSafari/SG_ToonWater"
                         o = 0.5 + 0.5 * sin(_Time.y * _RippleSpeed + 6.2831853 * o);
                         float2 r = g + o - f;
                         float d = dot(r, r);
-                        if (d < d1) { d2 = d1; d1 = d; }
-                        else if (d < d2) { d2 = d; }
+                        d2 = min(d2, max(d1, d));
+                        d1 = min(d1, d);
                     }
                 }
                 return sqrt(d2) - sqrt(d1);
@@ -167,17 +167,23 @@ Shader "GasSafari/SG_ToonWater"
                 float surfaceDepth = IN.screenPos.w;
                 float depthDiff = max(sceneDepth - surfaceDepth, 0.0);
 
-                half4 water = lerp(_ShallowColor, _DeepColor, saturate(depthDiff / max(_DepthMax, 0.01)) * _DeepMix);
+                float depth01 = saturate(depthDiff / max(_DepthMax, 0.01));
+                half4 water = lerp(_ShallowColor, _DeepColor, depth01 * _DeepMix);
 
                 float2 p = IN.positionWS.xz;
                 float2 flow = normalize(_FlowDir.xy + 1e-5);
                 float2 pf = p - flow * _Time.y * _FlowSpeed;
 
-                // Rizos: red de líneas que se mueve con la corriente; más visible donde el agua es clara.
-                half ripple = 1.0 - smoothstep(0.0, 0.16, Caustic(pf * _RippleScale));
                 // Con la distancia los rizos y las chispas se apagan: de lejos la red de líneas parpadea (aliasing).
-                half distanceFade = 1.0 - smoothstep(50.0, 220.0, distance(_WorldSpaceCameraPos, IN.positionWS));
-                half rippleMix = ripple * _RippleStrength * lerp(1.0, 0.55, saturate(depthDiff / max(_DepthMax, 0.01))) * distanceFade;
+                float3 toCamera = _WorldSpaceCameraPos - IN.positionWS;
+                float viewDistance = length(toCamera);
+                half distanceFade = 1.0 - smoothstep(50.0, 220.0, viewDistance);
+                half rippleMix = 0;
+                [branch] if (distanceFade > 0 && _RippleStrength > 0)
+                {
+                    half ripple = 1.0 - smoothstep(0.0, 0.16, Caustic(pf * _RippleScale));
+                    rippleMix = ripple * _RippleStrength * lerp(1.0, 0.55, depth01) * distanceFade;
+                }
 
                 // Normal analítica de las dos octavas de olas para el brillo especular.
                 float k = 6.2831853 / max(_WaveLength, 0.01);
@@ -186,17 +192,20 @@ Shader "GasSafari/SG_ToonWater"
                 float2 d2 = float2(-0.5, 0.87);
                 float2 slope = d1 * cos(dot(p, d1) * k + t) + d2 * cos(dot(p, d2) * k * 2.0 + t * 1.3);
                 float3 N = normalize(float3(-slope.x * _NormalStrength, 1.0, -slope.y * _NormalStrength));
-                float3 V = normalize(_WorldSpaceCameraPos - IN.positionWS);
+                float3 V = toCamera / max(viewDistance, 0.00001);
                 float3 L = normalize(_MainLightPosition.xyz);
                 float spec = pow(saturate(dot(N, normalize(L + V))), _SpecPower) * _SpecStrength;
                 half specToon = smoothstep(0.45, 0.6, spec);
 
                 // Chispas: puntos que parpadean sobre la superficie.
-                float2 sp = pf * _SparkleScale;
-                float2 cell = floor(sp);
-                float h = Hash(cell);
-                float twinkle = step(1.0 - _SparkleDensity, h) * (0.5 + 0.5 * sin(_Time.y * 4.0 + h * 40.0));
-                twinkle *= (1.0 - smoothstep(0.05, 0.16, length(frac(sp) - 0.5))) * distanceFade;
+                float twinkle = 0;
+                [branch] if (distanceFade > 0)
+                {
+                    float2 sp = pf * _SparkleScale;
+                    float h = Hash(floor(sp));
+                    twinkle = step(1.0 - _SparkleDensity, h) * (0.5 + 0.5 * sin(_Time.y * 4.0 + h * 40.0));
+                    twinkle *= (1.0 - smoothstep(0.05, 0.16, length(frac(sp) - 0.5))) * distanceFade;
+                }
 
                 half fresnel = pow(1.0 - saturate(dot(N, V)), 4.0) * _FresnelStrength;
 
@@ -205,11 +214,15 @@ Shader "GasSafari/SG_ToonWater"
                 color += _RippleColor.rgb * rippleMix;
                 color += _GlintColor.rgb * (specToon * 0.7 + twinkle);
 
-                // La espuma se desplaza con la corriente.
-                float2 uv = IN.positionWS.xz * _FoamScale * 0.2 - flow * _Time.y * _FlowSpeed;
-                float pattern = ValueNoise(uv * 3.0) * 0.6 + ValueNoise(uv * 7.0) * 0.4;
                 float edge = 1.0 - saturate(depthDiff / max(_FoamWidth, 0.01));
-                half foam = step(0.5, edge * (0.6 + pattern * 0.8));
+                half foam = 0;
+                // El ruido no puede llegar al umbral lejos de una intersección (0.35 * 1.4 < 0.5).
+                [branch] if (edge > 0.35)
+                {
+                    float2 uv = p * _FoamScale * 0.2 - flow * _Time.y * _FlowSpeed;
+                    float pattern = ValueNoise(uv * 3.0) * 0.6 + ValueNoise(uv * 7.0) * 0.4;
+                    foam = step(0.5, edge * (0.6 + pattern * 0.8));
+                }
 
                 color = lerp(color, _FoamColor.rgb, foam * _FoamColor.a);
                 color = MixFog(color, IN.fogFactor);

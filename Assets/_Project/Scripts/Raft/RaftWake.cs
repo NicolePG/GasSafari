@@ -12,13 +12,18 @@ namespace GasSafari.Raft
         private const float MIN_SPEED = 0.8f;
         private const float RATE_PER_SPEED = 2.4f;
         private const float MAX_RATE = 24f;
+        private const float MAX_LIFETIME = 2.4f;
 
         private static Texture2D softTexture;
+        private static Material sharedFoamMaterial;
+        private static int materialUsers;
 
         private RaftController raft;
         private ParticleSystem foam;
         private Transform emitter;
         private float radius = 1.5f;
+        private float emissionRate;
+        private bool usesFoamMaterial;
 
         private void Awake()
         {
@@ -36,10 +41,15 @@ namespace GasSafari.Raft
 
         private void Build()
         {
-            var material = Resources.Load<Material>(MATERIAL_PATH);
-            if (material == null)
-                return;
-            material = new Material(material) { mainTexture = SoftTexture() };
+            if (sharedFoamMaterial == null)
+            {
+                var template = Resources.Load<Material>(MATERIAL_PATH);
+                if (template == null)
+                    return;
+                sharedFoamMaterial = new Material(template) { mainTexture = SoftTexture() };
+            }
+            materialUsers++;
+            usesFoamMaterial = true;
 
             var go = new GameObject("Wake");
             emitter = go.transform;
@@ -51,12 +61,12 @@ namespace GasSafari.Raft
             main.loop = true;
             main.playOnAwake = false;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.4f);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, MAX_LIFETIME);
             main.startSpeed = 0f;
             main.startSize = new ParticleSystem.MinMaxCurve(radius * 1.1f, radius * 1.7f);
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             main.startColor = new Color(1f, 1f, 1f, 0.5f);
-            main.maxParticles = 200;
+            main.maxParticles = Mathf.CeilToInt(MAX_RATE * MAX_LIFETIME) + 2;
 
             var emission = foam.emission;
             emission.rateOverTime = 0f;
@@ -80,7 +90,7 @@ namespace GasSafari.Raft
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
-            renderer.sharedMaterial = material;
+            renderer.sharedMaterial = sharedFoamMaterial;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             foam.Play();
@@ -98,8 +108,21 @@ namespace GasSafari.Raft
             float y = WaterSurface.TryGetHeight(position, out float height) ? height + 0.05f : position.y;
             emitter.SetPositionAndRotation(new Vector3(position.x, y, position.z) - direction * radius * 0.8f, Quaternion.identity);
 
-            var emission = foam.emission;
-            emission.rateOverTime = speed > MIN_SPEED ? Mathf.Min(MAX_RATE, speed * RATE_PER_SPEED) : 0f;
+            float rate = speed > MIN_SPEED ? Mathf.Min(MAX_RATE, speed * RATE_PER_SPEED) : 0f;
+            if (rate != emissionRate)
+            {
+                var emission = foam.emission;
+                emission.rateOverTime = rate;
+                emissionRate = rate;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (!usesFoamMaterial || --materialUsers != 0)
+                return;
+            Destroy(sharedFoamMaterial);
+            sharedFoamMaterial = null;
         }
 
         private static Texture2D SoftTexture()

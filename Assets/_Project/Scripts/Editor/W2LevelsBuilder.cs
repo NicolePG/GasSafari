@@ -212,14 +212,14 @@ namespace GasSafari.Editor
             main.startSpeed = 0f;
             main.startSize = 0.06f;
             main.gravityModifier = 2.2f;
-            main.maxParticles = 1500;
+            main.maxParticles = 240;
             main.startColor = new Color(0.8f, 0.85f, 0.9f, 0.6f);
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             var emission = ps.emission;
-            emission.rateOverTime = 900f;
+            emission.rateOverTime = 200f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(40f, 1f, 40f);
+            shape.scale = new Vector3(20f, 1f, 20f);
             var renderer = rain.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
             renderer.lengthScale = 6f;
