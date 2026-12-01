@@ -146,6 +146,8 @@ namespace GasSafari.Online
                 case AvatarCue.Ability:
                     animator?.PlayAbility();
                     Services.Audio.Play(ability.Ability.sound, Avatar.transform.position);
+                    if (ability.Ability is GallopAbility gallop)
+                        gallop.PlayWake(raft.Controller);
                     break;
             }
         }

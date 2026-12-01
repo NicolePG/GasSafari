@@ -20,6 +20,11 @@ namespace GasSafari.Team
         private AbilitySynergySystem synergy;
         private float windowTimer;
         private bool wasReady;
+        private Func<double> networkTime;
+        private double networkWindowEnd;
+        private double launchLead;
+        private double launchAt = double.PositiveInfinity;
+        private float pendingPower;
 
         public bool IsReady => meter.IsFull;
         public bool IsWindowOpen => pressed.Count > 0;
@@ -28,8 +33,16 @@ namespace GasSafari.Team
         public event Action Ready;
         public event Action WindowOpened;
         public event Action<float> Launched;
+        internal event Action<float, double> LaunchScheduled;
 
         internal void RemoveParticipant(PlayerAvatar avatar) => pressed.Remove(avatar);
+
+        internal void SetNetworkClock(Func<double> clock, double lead = 0d)
+        {
+            networkTime = clock;
+            launchLead = lead;
+            launchAt = double.PositiveInfinity;
+        }
 
         private void Awake()
         {
@@ -41,6 +54,8 @@ namespace GasSafari.Team
 
         private void Update()
         {
+            if (!double.IsPositiveInfinity(launchAt))
+                return;
             if (!meter.IsFull)
             {
                 wasReady = false;
@@ -53,17 +68,28 @@ namespace GasSafari.Team
                 Ready?.Invoke();
             }
 
-            CollectPresses();
+            double now = networkTime?.Invoke() ?? 0d;
+            if (networkTime == null || pressed.Count == 0 || now <= networkWindowEnd)
+                CollectPresses(now);
             if (pressed.Count == 0)
                 return;
 
             windowTimer -= Time.deltaTime;
             int onBoard = seats.Seats.Count;
-            if (pressed.Count >= onBoard || windowTimer <= 0f)
-                Launch(onBoard > 0 ? (float)pressed.Count / onBoard : 0f);
+            bool timedOut = networkTime != null ? now >= networkWindowEnd : windowTimer <= 0f;
+            if (pressed.Count >= onBoard || timedOut)
+                Launch(onBoard > 0 ? (float)pressed.Count / onBoard : 0f, now);
         }
 
-        private void CollectPresses()
+        private void FixedUpdate()
+        {
+            if (double.IsPositiveInfinity(launchAt) || networkTime() < launchAt)
+                return;
+            launchAt = double.PositiveInfinity;
+            ApplyLaunch(pendingPower);
+        }
+
+        private void CollectPresses(double now)
         {
             var list = seats.Seats;
             for (int i = 0; i < list.Count; i++)
@@ -75,19 +101,33 @@ namespace GasSafari.Team
                 if (pressed.Count == 0)
                 {
                     windowTimer = balance.superFartWindow;
+                    networkWindowEnd = now + balance.superFartWindow;
                     WindowOpened?.Invoke();
                 }
                 pressed.Add(avatar);
             }
         }
 
-        private void Launch(float power)
+        private void Launch(float power, double now)
         {
             pressed.Clear();
             meter.Consume();
             if (synergy != null)
                 power = synergy.ApplySuperFart(power);
 
+            if (networkTime == null)
+            {
+                ApplyLaunch(power);
+                return;
+            }
+
+            pendingPower = power;
+            launchAt = now + launchLead;
+            LaunchScheduled?.Invoke(power, launchAt);
+        }
+
+        private void ApplyLaunch(float power)
+        {
             var forward = raft.transform.forward;
             forward.y = 0f;
             forward.Normalize();

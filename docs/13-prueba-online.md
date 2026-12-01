@@ -74,7 +74,7 @@ La tabla compara las seis corridas de PV-52 entre el editor y el mismo ejecutabl
 
 `OnlineStoryWindowsTests.MeasureRaftPresentationInW1_1` repitió el cálculo en una carrera de Historia por Lobby y Relay con `Builds/PV-57-Online/GasSafari.exe`. Usa 75 ms por trayecto y 2 % de pérdida en el anfitrión. Tras el primer comando del invitado activa el piloto automático y toma posiciones de ambas instancias cada cuadro. En 60 s, el retraso fue de **290 ms**, el RMS alineado de **0,078 m**, y hubo **0 correcciones mayores de 0,5 m**. La mayor fue de **0,411 m**. La balsa solo simuló en el anfitrión y la consola del editor quedó sin errores. La corrida cubrió el comienzo de W1-1 y dejó la revisión visual sostenida en las dos ventanas pendiente. Las capturas de posición están en `Builds/PV-57-Online/trial-20261201-020723`.
 
-Las pruebas actuales de Historia, peligros y reconexión usan el build de `Builds/PV-57-Online`. Las rutas de builds anteriores identifican las corridas históricas.
+Las pruebas actuales de Historia, peligros y reconexión usan el build de `Builds/PV-58-Online`. Las rutas de builds anteriores identifican las corridas históricas.
 
 ### Frecuencias y presupuesto
 
@@ -113,8 +113,9 @@ Marca **Automatic Avatar Trial** en el editor antes de pulsar **Play**, y ejecut
 ### Decisiones de replicación
 
 - **decisión provisional, pendiente de playtest** · La primera selección válida reserva el primer cupo libre. Se respeta la lista de personajes del catálogo, sin repetidos. El nuevo animal arranca en el ángulo libre más cercano al de la distribución de inicio, y quienes ya están sentados mantienen su ángulo.
-- **decisión provisional, pendiente de playtest** · La balsa publica solo cupos que cambiaron, hasta 30 veces por segundo. El estado sentado ocupa 19 B por cupo en el caso normal, más 1 B durante una carga o 4 B durante el rebote. Fuera de la balsa se agregan 14 B para posición y rumbo. El gas y el medidor de equipo se cuantizan a 0–255. La réplica interpola el ángulo y la puntería con una constante de tiempo de 50 ms. Estas cifras excluyen cabeceras.
-- **decisión provisional, pendiente de playtest** · Los toques, ráfagas, pedos cargados, toses, habilidades y Súper Pedos se notifican por RPC fiable. El Súper Pedo comparte la animación, nube y sonido de pedo cargado de cada animal. El estado de ráfaga y carga permite reconstruir sus efectos sostenidos al recibir el estado de un cupo.
+- **decisión provisional, pendiente de playtest** · La balsa publica solo cupos que cambiaron, hasta 50 veces por segundo en Historia. El estado sentado ocupa 19 B por cupo en el caso normal, más 1 B durante una carga o 4 B durante el rebote. Fuera de la balsa se agregan 14 B para posición y rumbo. El gas y el medidor de equipo se cuantizan a 0–255. La réplica interpola el ángulo y la puntería con una constante de tiempo de 50 ms. Estas cifras excluyen cabeceras.
+- **decisión provisional, pendiente de playtest** · Los toques, ráfagas, pedos cargados, toses, habilidades y Súper Pedos se notifican por RPC fiable. El Súper Pedo comparte la animación, nube y sonido de pedo cargado de cada animal. El anfitrión mide la ventana de pulsaciones con su reloj de red y anuncia el instante de lanzamiento con 350 ms de adelanto. El invitado usa ese instante para reproducir la cámara lenta, la animación, las partículas y el audio. El protocolo de Historia pasa a 5. El estado de ráfaga y carga permite reconstruir sus efectos sostenidos al recibir el estado de un cupo.
+- **decisión provisional, pendiente de playtest** · Galope Turbo dibuja tres rayas tras la balsa durante los 2 s de impulso con arrastre reducido. Los segmentos se desvanecen en 0,45 s en ambas instancias.
 
 ### Verificación en Unity 2022.3.62f2
 
@@ -298,7 +299,7 @@ También pasó `OnlineStoryWindowsTests.EditorAndCurrentBuildJoinLobbyAndRunW1_1
 
 ### Cinco avatares
 
-Con `Builds/PV-47-Raft/GasSafari.exe`, ejecuta `OnlineAvatarWindowsTests.EditorAndBuildExerciseAllFiveCharacters` en **Test Runner → PlayMode**. Usa Alex y Marty a 25 ms, Melman y Gloria a 75 ms, y Julien y Alex a 150 ms con 2 % de pérdida. El banco añade un ancla de prueba para Melman, conserva un CSV y una captura por proceso bajo `Builds/M8-03-Mediciones`, y registra por separado animación, audio, partículas y potencia del Súper Pedo. Para revisar la jugabilidad y el sonido a oído, repite el procedimiento manual de M8-03.
+Con `Builds/PV-58-Raft/GasSafari.exe`, ejecuta `OnlineAvatarWindowsTests.EditorAndBuildExerciseAllFiveCharacters` en **Test Runner → PlayMode**. Usa Alex y Marty a 25 ms, Melman y Gloria a 75 ms, y Julien y Alex a 150 ms con 2 % de pérdida. El banco añade un ancla de prueba para Melman y conserva los CSV y una captura por proceso bajo `Builds/M8-03-Mediciones`. Para revisar la jugabilidad y el sonido a oído, repite el procedimiento manual de M8-03.
 
 La primera corrida de Alex y Marty registró **65,51 s** comunes, 12 pedos por personaje, 3 rugidos de Alex, 5 galopes de Marty y **5 Súper Pedos al 100 %** en las dos instancias. Ambos procesos entraron en las animaciones de habilidad y de pedo, reprodujeron los sonidos de habilidad y alcanzaron dos efectos de pedo activos. En el CSV del invitado el audio alcanzó un pico de 0,530. Queda por comprobar el frenado del Rugido, su efecto sobre la fauna y la estela de Galope.
 
@@ -310,7 +311,19 @@ La prueba ampliada de tres parejas pasó. Ambas instancias coincidieron en el re
 | Melman y Gloria, 75 ms | 65,45 | Cuello Gancho con ancla 1, Panzazo 3 | 4 | 100 % | 137 ms |
 | Julien y Alex, 150 ms | 65,29 | Fiesta Real 2, Rugido 3 | 4 | 150 % | 389 ms |
 
-La diferencia temporal usa la primera muestra de cada incremento, con una resolución aproximada de 100 ms. Queda por revisar el desfase audiovisual del Súper Pedo a 150 ms y los efectos específicos de las habilidades durante una carrera. Los casos pendientes incluyen la estela de Marty, la reacción de fauna y obstáculos al Rugido, rescate de un compañero con Cuello Gancho, el efecto de Panzazo en un remolino y el multiplicador de carga de Fiesta Real.
+La diferencia temporal de PV-50 usa la primera muestra de cada incremento, con una resolución aproximada de 100 ms. Al cierre de esa tanda quedaban por revisar el desfase audiovisual del Súper Pedo a 150 ms y los efectos específicos de las habilidades durante una carrera.
+
+#### Súper Pedo con el reloj del anfitrión
+
+PV-58 repitió las tres parejas en el editor y el Development Build. El banco alternó una pulsación con dos dentro de la ventana y registró el momento del efecto directamente, con hora UTC compartida por los dos procesos. Los dos vieron la misma potencia por lanzamiento.
+
+| Pareja y retardo por trayecto | Segundos comunes | Lanzamientos por instancia | Potencia mínima a máxima | Desfase máximo del efecto |
+|---|---:|---:|---:|---:|
+| Alex y Marty, 25 ms | 65,57 | 4 | 50–100 % | 71,3 ms |
+| Melman y Gloria, 75 ms | 65,47 | 4 | 50–100 % | 134,4 ms |
+| Julien y Alex, 150 ms | 65,28 | 4 | 50–150 % | 208,0 ms |
+
+Ambas instancias registraron animación y sonido de habilidad de los cinco animales, partículas y sonido de pedo y geometría de la estela de Galope. Las capturas de Julien y Alex muestran la potencia de 150 % en ambas ventanas. Los datos quedaron en `Builds/M8-03-Mediciones/20261201-021728`. La prueba PlayMode de reconexión UDP `NetworkRaftTests.HostSimulatesGuestFollowsAndReconnects` registró un error de recepción de socket en la misma tanda. Las cuatro variantes en editor de réplica de avatares pasaron. La reacción de fauna y obstáculos, el rescate en el agua, el escape del remolino y la carga del medidor con Fiesta Real siguen por verificar durante una carrera.
 
 ### Recorrido manual con dos instancias
 

@@ -61,6 +61,8 @@ namespace GasSafari.Online
                 }
                 NetworkManager.OnClientDisconnectCallback += ReleaseSeat;
                 NetworkManager.NetworkTickSystem.Tick += PublishRoster;
+                superFart.SetNetworkClock(() => NetworkManager.ServerTime.Time, SuperFartLeadSeconds);
+                superFart.LaunchScheduled += OnSuperFartScheduled;
                 superFart.Launched += OnSuperFart;
                 return;
             }
@@ -78,6 +80,8 @@ namespace GasSafari.Online
             {
                 NetworkManager.OnClientDisconnectCallback -= ReleaseSeat;
                 NetworkManager.NetworkTickSystem.Tick -= PublishRoster;
+                superFart.SetNetworkClock(null);
+                superFart.LaunchScheduled -= OnSuperFartScheduled;
                 superFart.Launched -= OnSuperFart;
                 for (int i = 0; i < roster.Count; i++)
                     RemoveAvatar(i);
@@ -90,6 +94,7 @@ namespace GasSafari.Online
                     RemoveAvatar(i);
             }
             pendingCues.Clear();
+            scheduledSuperFartAt = double.PositiveInfinity;
             localInput = null;
             replicaInputSeat = -1;
             matchCrew = false;

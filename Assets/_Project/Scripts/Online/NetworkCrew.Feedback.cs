@@ -9,8 +9,12 @@ namespace GasSafari.Online
     public sealed partial class NetworkCrew
     {
         private const float PoseBlendRate = 20f;
+        private const double SuperFartLeadSeconds = 0.35d;
         private readonly List<(int slot, uint generation, AvatarCue cue, float value)> pendingCues =
             new List<(int, uint, AvatarCue, float)>();
+        private double scheduledSuperFartAt = double.PositiveInfinity;
+        private byte scheduledSuperFartMask;
+        private float scheduledSuperFartPower;
 
         public event Action<float> SuperFartPlayed;
         internal event Action<int, AvatarCue> CuePlayed;
@@ -22,6 +26,13 @@ namespace GasSafari.Online
             float blend = 1f - Mathf.Exp(-PoseBlendRate * Time.unscaledDeltaTime);
             for (int i = 0; i < roster.Count; i++)
                 avatars[i]?.Apply(roster[i], blend);
+            if (NetworkManager.ServerTime.Time >= scheduledSuperFartAt)
+            {
+                scheduledSuperFartAt = double.PositiveInfinity;
+                var balance = seats.Controller.Balance;
+                Services.TimeController.SlowMotion(balance.superFartSlowMoScale, balance.superFartSlowMoDuration);
+                PlaySuperFart(scheduledSuperFartMask, scheduledSuperFartPower);
+            }
         }
 
         private void OnRosterChanged(NetworkListEvent<NetworkAvatarState> change)
@@ -86,25 +97,27 @@ namespace GasSafari.Online
             CuePlayed?.Invoke(slot, cue);
         }
 
-        private void OnSuperFart(float power)
+        private void OnSuperFartScheduled(float power, double launchAt)
         {
             byte boardMask = 0;
             for (int i = 0; i < Capacity; i++)
                 if (avatars[i]?.IsSeated == true)
                     boardMask |= (byte)(1 << i);
 
-            PlaySuperFart(boardMask, power);
-            SuperFartClientRpc(boardMask, power);
+            scheduledSuperFartMask = boardMask;
+            ScheduleSuperFartClientRpc(boardMask, power, launchAt);
         }
 
+        private void OnSuperFart(float power) => PlaySuperFart(scheduledSuperFartMask, power);
+
         [ClientRpc]
-        private void SuperFartClientRpc(byte boardMask, float power)
+        private void ScheduleSuperFartClientRpc(byte boardMask, float power, double launchAt)
         {
             if (IsServer)
                 return;
-            var balance = seats.Controller.Balance;
-            Services.TimeController.SlowMotion(balance.superFartSlowMoScale, balance.superFartSlowMoDuration);
-            PlaySuperFart(boardMask, power);
+            scheduledSuperFartMask = boardMask;
+            scheduledSuperFartPower = power;
+            scheduledSuperFartAt = launchAt;
         }
 
         private void PlaySuperFart(byte boardMask, float power)

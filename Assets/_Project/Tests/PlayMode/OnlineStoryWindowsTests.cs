@@ -16,7 +16,7 @@ namespace GasSafari.Tests
 {
     public sealed class OnlineStoryWindowsTests
     {
-        internal const string DevelopmentBuildDirectory = "Builds/PV-57-Online";
+        internal const string DevelopmentBuildDirectory = "Builds/PV-58-Online";
 
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(520000)]
         public IEnumerator EditorAndBuildFinishW1_1ThroughRelay() => Run(relayOnly: false);
@@ -30,7 +30,7 @@ namespace GasSafari.Tests
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(170000)]
         public IEnumerator EditorAndCurrentBuildJoinLobbyAndRunW1_1() => Run(false, smokeOnly: true);
 
-        [UnityTest, Explicit("Requires Builds/PV-57-Online and a UGS project."), Timeout(200000)]
+        [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(200000)]
         public IEnumerator MeasureRaftPresentationInW1_1() => Run(false, measureRaft: true);
 
         private static IEnumerator Run(bool relayOnly, bool smokeOnly = false, bool measureRaft = false)

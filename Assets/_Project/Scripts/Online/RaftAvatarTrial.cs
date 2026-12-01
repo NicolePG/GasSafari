@@ -17,6 +17,7 @@ namespace GasSafari.Online
         private readonly bool host;
         private readonly CharacterData character;
         private readonly StreamWriter output;
+        private readonly StreamWriter superEvents;
         private readonly string screenshot;
         private readonly float[] audioSamples = new float[256];
         private readonly ProbeAvatar[] participants = new ProbeAvatar[2];
@@ -35,6 +36,8 @@ namespace GasSafari.Online
         private int filledCycle = -1;
         private int supers;
         private float power;
+        private GallopWake wake;
+        private bool gallopTrail;
         private double captureAt = double.PositiveInfinity;
 
         public PlayerCommand Current { get; private set; }
@@ -50,10 +53,12 @@ namespace GasSafari.Online
             string role = host ? "anfitrion" : "invitado";
             screenshot = Path.Combine(directory, $"super-pedo-{role}.png");
             output = new StreamWriter(Path.Combine(directory, $"avatares-{role}.csv")) { AutoFlush = true };
+            superEvents = new StreamWriter(Path.Combine(directory, $"super-{role}.csv")) { AutoFlush = true };
+            superEvents.WriteLine("utcTicks,power");
             output.WriteLine("utcTicks,serverTime,x,y,z,raftKinematic,seat0,seat1,aim0,aim1,gas0,gas1,grab0,grab1," +
                 "avatarKinematic0,avatarKinematic1,collision0,collision1,farts0,farts1,abilities0,abilities1," +
                 "super,power,activeFartAudio,activeFartVfx,audioPeak,abilityAnim0,abilityAnim1," +
-                "abilityAudio0,abilityAudio1,fartAnim0,fartAnim1");
+                "abilityAudio0,abilityAudio1,fartAnim0,fartAnim1,gallopTrail");
         }
 
         public void Attach(NetworkCrew networkCrew, TeamMeter teamMeter)
@@ -79,6 +84,12 @@ namespace GasSafari.Online
             Cache(1, second);
             ObserveFeedback(0);
             ObserveFeedback(1);
+            if (!gallopTrail)
+            {
+                if (wake == null)
+                    raft.TryGetComponent(out wake);
+                gallopTrail = wake != null && wake.HasTrail;
+            }
 
             double now = raft.NetworkManager.ServerTime.Time;
             int cycle = (int)(now / CycleSeconds);
@@ -97,7 +108,7 @@ namespace GasSafari.Online
                 AbilityPresses = unchecked((byte)(Current.AbilityPresses + (ability && !Current.AbilityHeld ? 1 : 0))),
                 AbilityHeld = ability,
                 GrabHeld = phase >= 10d && phase < 11.2d,
-                SuperHeld = phase >= 12d && phase < 12.6d
+                SuperHeld = phase >= 12d && phase < 12.6d && (host || cycle % 2 == 0)
             };
 
             if (host && phase >= 11.4d && phase < 12d && filledCycle != cycle)
@@ -128,6 +139,7 @@ namespace GasSafari.Online
 
         public void RecordSuper(float value)
         {
+            superEvents.WriteLine(FormattableString.Invariant($"{DateTime.UtcNow.Ticks},{value:R}"));
             power = value;
             supers++;
             if (supers == 1)
@@ -163,7 +175,7 @@ namespace GasSafari.Online
             string feedback = FormattableString.Invariant(
                 $",{a.State.IsGrabbing},{b.State.IsGrabbing},{a.Body.isKinematic},{b.Body.isKinematic},{a.Body.detectCollisions},{b.Body.detectCollisions},{farts[0]},{farts[1]},{abilities[0]},{abilities[1]},{supers},{power:F3},{Services.Audio.ActiveFarts},{ActiveFartVfx()},{AudioPeak():F6}");
             output.WriteLine(pose + feedback +
-                $",{abilityAnimation[0]},{abilityAnimation[1]},{abilityAudio[0]},{abilityAudio[1]},{fartAnimation[0]},{fartAnimation[1]}");
+                $",{abilityAnimation[0]},{abilityAnimation[1]},{abilityAudio[0]},{abilityAudio[1]},{fartAnimation[0]},{fartAnimation[1]},{gallopTrail}");
         }
 
         private float AudioPeak()
@@ -183,7 +195,11 @@ namespace GasSafari.Online
                 pool.CountAll(VfxId.FartMega) - pool.CountInactive(VfxId.FartMega);
         }
 
-        public void Dispose() => output.Dispose();
+        public void Dispose()
+        {
+            output.Dispose();
+            superEvents.Dispose();
+        }
 
         private readonly struct ProbeAvatar
         {
