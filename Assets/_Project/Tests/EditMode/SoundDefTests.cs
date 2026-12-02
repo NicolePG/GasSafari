@@ -23,6 +23,21 @@ namespace GasSafari.Tests
             }
         }
 
+        [TestCase("stinger_victory_02", 2.8f)]
+        [TestCase("stinger_fail_03", 2.6f)]
+        public void SelectedStingersKeepTheirReferenceAndDuration(string id, float duration)
+        {
+            var library = UnityEditor.AssetDatabase.LoadAssetAtPath<MusicLibrary>("Assets/_Project/Data/Audio/MusicLibrary.asset");
+            Assert.IsNotNull(library);
+            var track = library.Get(id);
+            Assert.IsNotNull(track);
+            var clip = track.baseClip;
+            Assert.IsNotNull(clip);
+            Assert.AreEqual(duration, clip.length, 0.01f);
+            Assert.AreEqual(2, clip.channels);
+            Assert.AreEqual(44100, clip.frequency);
+        }
+
         [Test]
         public void NextClip_NeverRepeatsTwiceInARow()
         {

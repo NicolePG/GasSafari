@@ -110,7 +110,9 @@ ui_move, ui_select, ui_back, ui_locked, ui_buy, ui_achievement, ui_join, ui_read
 | mus_w6 / mus_w6_boss | Mundo 6 | Fiesta electrónica |
 | mus_party | Fiesta | Rápida, caótica |
 | mus_results | Resultados | Corta, en loop |
-| stinger_victory / stinger_fail | Meta / hundimiento | 0.9-1.4 s (stingers cortos; el resultado largo lo da `mus_results`) |
+| stinger_victory / stinger_fail | Meta / hundimiento | 2,80 s / 2,60 s (intervalo de diseño de 2 a 4 s) |
+
+Las duraciones y envolventes de los dos stingers son una decisión provisional, pendiente de playtest. `Tools/Audio/extend_stingers.py` genera ambas versiones a partir de los originales seleccionados de Kenney (CC0), conservando sus nombres y sus referencias en `MusicLibrary`.
 
 Música adaptativa simple: cada pista de mundo tiene 2 capas (base + intensidad). La capa de intensidad sube cuando la velocidad de la balsa supera 8 m/s o en jefes; transición de 1 s.
 

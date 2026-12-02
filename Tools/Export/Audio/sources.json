@@ -645,7 +645,8 @@
   "Music Jingles (Kenney)/jingles_HIT15.ogg"
  ],
  "Music/stinger_victory_02.ogg": [
-  "Music Jingles (Kenney)/jingles_HIT11.ogg"
+  "Music Jingles (Kenney)/jingles_HIT11.ogg",
+  "Adaptación Gas Safari con sustain y reverberación (Tools/Audio/extend_stingers.py)"
  ],
  "Music/stinger_fail_01.ogg": [
   "Music Jingles (Kenney)/jingles_STEEL06.ogg"
@@ -657,7 +658,8 @@
   "Music Jingles (Kenney)/jingles_PIZZA02.ogg"
  ],
  "Music/stinger_fail_03.ogg": [
-  "Music Jingles (Kenney)/jingles_STEEL05.ogg"
+  "Music Jingles (Kenney)/jingles_STEEL05.ogg",
+  "Adaptación Gas Safari con sustain y reverberación (Tools/Audio/extend_stingers.py)"
  ],
  "Voices/julien/voice_julien_laugh_05.wav": [
   "OGA:monkey-sounds/monkey-1.wav"
