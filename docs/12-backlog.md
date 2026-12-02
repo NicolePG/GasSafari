@@ -162,7 +162,7 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 
 ## M9 · Pulido y entrega (9-10 nov)
 - [ ] **M9-01** Pase de juice: sacudidas, cámara lenta, destellos, squash · vfx-juice · 09 §6
-- [ ] **M9-02** Mezcla de audio y snapshots · audio-sfx · 08 §1
+- [x] **M9-02** Mezcla de audio y snapshots · audio-sfx · 08 §1 · hecho 2026-12-02 (PV-62) · `GasSafariMixer`, ducking −6 dB, faders de Opciones y snapshots `Normal`, `Pausa` y `SlowMo`. Se verificaron los 36 IDs reproducibles, el límite de cuatro pedos entre pools y el +3 dB. Pico de −4,76 dBFS con 22 fuentes y los controles al máximo. 2 EditMode, 14 PlayMode y un recorrido de W1-1 con bots. [Valores provisionales](08-audio.md#ajuste-de-mezcla-de-m9-02).
 - [ ] **M9-10** Stingers de 2-4 s: `stinger_victory` y `stinger_fail` duran hoy 1-1.4 s (docs/08 §5 los da como 0.9-1.4 s); alargarlos a 2-4 s al pulir el audio · audio-sfx · 08 §5 · anotado 2026-11-22, sin empezar
 - [ ] **M9-03** Rendimiento según presupuestos · qa-check · 10 §16 · PV-60 midió 12 niveles y los 5 minijuegos durante 30 s por escena, antes y después en Editor y Windows. Optimizó agua, estelas, emisores de peligros y lluvia. Windows quedó en 37,21–54,15 FPS medios tras el pase, con espera de presentación de 15,49–24,60 ms y GC por encima de cero. [Cifras por escena y reproducción](14-rendimiento.md). BLOQUEADO: falta aislar la espera de presentación y validar 60 FPS sostenidos en GTX 1050 Ti o RX 560.
 - [ ] **M9-04** (TÚ) Playtest con 2 grupos · — · 11 §6

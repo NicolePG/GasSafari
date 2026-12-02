@@ -8,6 +8,7 @@ using GasSafari.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
@@ -50,7 +51,10 @@ namespace GasSafari.Tests
             Step(options.Master, MoveDirection.Left);
             Assert.AreEqual(0.7f, options.Master.Slider01, 1e-3f);
             Assert.AreEqual(0.7f, Data.settings.volMaster, 1e-3f);
-            Assert.AreEqual(0.7f, AudioListener.volume, 1e-3f);
+            yield return null;
+            var mixer = Resources.Load<AudioMixer>("GasSafariMixer");
+            Assert.IsTrue(mixer.GetFloat("vol_master", out float masterDb));
+            Assert.AreEqual(-10f + 20f * Mathf.Log10(0.7f), masterDb, 1e-3f);
             Step(options.Music, MoveDirection.Left);
             Step(options.Music, MoveDirection.Left);
             Assert.AreEqual(0.6f, GameVolumes.Music, 1e-3f);
@@ -63,7 +67,9 @@ namespace GasSafari.Tests
             for (int i = 0; i < 15; i++)
                 Step(options.Master, MoveDirection.Left);
             Assert.AreEqual(0f, options.Master.Slider01, "la barra no pasa de 0");
-            AudioListener.volume = 1f;
+            yield return null;
+            Assert.IsTrue(mixer.GetFloat("vol_master", out masterDb));
+            Assert.AreEqual(-80f, masterDb, 1e-3f);
         }
 
         [UnityTest]

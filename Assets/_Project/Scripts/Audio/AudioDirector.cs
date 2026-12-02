@@ -22,26 +22,27 @@ namespace GasSafari.Audio
 
         private Voice[] voices3D;
         private Voice[] voices2D;
+        private AudioMix mix;
         private int nextHandle = 1;
 
-        public int ActiveFarts
+        public int ActiveFarts => CountFarts(voices3D) + CountFarts(voices2D);
+
+        private static int CountFarts(Voice[] pool)
         {
-            get
+            int count = 0;
+            for (int i = 0; i < pool.Length; i++)
             {
-                int count = 0;
-                for (int i = 0; i < voices3D.Length; i++)
-                {
-                    if (voices3D[i].Def != null && voices3D[i].Def.isFart && voices3D[i].Source.isPlaying)
-                        count++;
-                }
-                return count;
+                if (pool[i].Def != null && pool[i].Def.isFart && pool[i].Source.isPlaying)
+                    count++;
             }
+            return count;
         }
 
         private void Awake()
         {
             voices3D = CreateVoices(SOURCES_3D, true);
             voices2D = CreateVoices(SOURCES_2D, false);
+            mix = gameObject.AddComponent<AudioMix>();
         }
 
         private Voice[] CreateVoices(int count, bool spatial)
@@ -62,13 +63,17 @@ namespace GasSafari.Audio
 
         public int Play(SoundId id, Vector3 position, float gainDb = 0f)
         {
-            return Play(library.Get(id), position, gainDb, null, false);
+            var def = library.Get(id);
+            int handle = Play(def, position, gainDb, null, false);
+            if (handle != 0 && (id == SoundId.BarrelExplode || id == SoundId.CraneSlam || id == SoundId.GeyserBurst || id == SoundId.RockImpact))
+                mix.Duck(0.85f);
+            return handle;
         }
 
         // Ráfaga, carga, agua: suena hasta Stop(handle) y sigue a 'follow'.
-        public int PlayLoop(SoundId id, Transform follow)
+        public int PlayLoop(SoundId id, Transform follow, float gainDb = 0f)
         {
-            return Play(library.Get(id), follow.position, 0f, follow, true);
+            return Play(library.Get(id), follow.position, gainDb, follow, true);
         }
 
         public void Stop(int handle)
@@ -118,20 +123,29 @@ namespace GasSafari.Audio
             return index >= 0 ? voices2D[index].Source.volume : 0f;
         }
 
+        internal void SetGainDb(int handle, float gainDb)
+        {
+            int index = Find(voices3D, handle);
+            if (index >= 0)
+                ApplyGain(voices3D[index].Source, voices3D[index].Def, gainDb);
+        }
+
         public int Play(SoundDef def, Vector3 position, float gainDb, Transform follow, bool loop)
         {
             if (def == null || def.clips == null || def.clips.Length == 0)
                 return 0;
 
             var pool = def.spatial ? voices3D : voices2D;
-            int slot = def.isFart && ActiveFarts >= MAX_FARTS ? OldestFart(pool) : PickSlot(pool);
+            int slot = def.isFart && ActiveFarts >= MAX_FARTS ? MakeRoomForFart(pool) : -1;
+            if (slot < 0)
+                slot = PickSlot(pool);
 
             ref var voice = ref pool[slot];
             var source = voice.Source;
             source.Stop();
             source.clip = def.NextClip();
-            source.outputAudioMixerGroup = def.mixerGroup;
-            source.volume = def.volume * Mathf.Pow(10f, gainDb / 20f) * Progression.GameVolumes.For(def.name);
+            source.outputAudioMixerGroup = mix.OutputFor(def);
+            ApplyGain(source, def, gainDb);
             source.pitch = Random.Range(def.pitchMin, def.pitchMax);
             source.maxDistance = def.maxDistance;
             source.loop = loop;
@@ -143,6 +157,12 @@ namespace GasSafari.Audio
             voice.StartTime = Time.unscaledTime;
             voice.Handle = nextHandle++;
             return voice.Handle;
+        }
+
+        private static void ApplyGain(AudioSource source, SoundDef def, float gainDb)
+        {
+            float category = source.outputAudioMixerGroup != null ? 1f : Progression.GameVolumes.For(def.name);
+            source.volume = def.volume * Mathf.Pow(10f, gainDb / 20f) * category;
         }
 
         private void LateUpdate()
@@ -177,10 +197,21 @@ namespace GasSafari.Audio
             {
                 if (pool[i].Def == null || !pool[i].Def.isFart || !pool[i].Source.isPlaying)
                     continue;
-                if (best < 0 || pool[i].StartTime < pool[best].StartTime)
+                if (best < 0 || pool[i].Handle < pool[best].Handle)
                     best = i;
             }
             return best;
+        }
+
+        private int MakeRoomForFart(Voice[] pool)
+        {
+            var other = pool == voices3D ? voices2D : voices3D;
+            int local = OldestFart(pool);
+            int remote = OldestFart(other);
+            if (remote < 0 || (local >= 0 && pool[local].Handle < other[remote].Handle))
+                return local;
+            Release(ref other[remote]);
+            return -1;
         }
 
         private static int Find(Voice[] pool, int handle)

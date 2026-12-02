@@ -24,6 +24,7 @@ namespace GasSafari.VFX
         private PooledVfx blastFx;
         private int blastLoop;
         private int chargeLoop;
+        private float replicaBlastGain;
         internal bool IsReplica { private get; set; }
 
         // Lo fija el cosmético del jugador.
@@ -67,11 +68,11 @@ namespace GasSafari.VFX
                 Services.Audio.Play(fallback, position, gainDb);
         }
 
-        private int PlayFartLoop(SoundDef own, SoundId fallback)
+        private int PlayFartLoop(SoundDef own, SoundId fallback, float gainDb = 0f)
         {
             return own != null
-                ? Services.Audio.Play(own, emitPoint.position, 0f, emitPoint, true)
-                : Services.Audio.PlayLoop(fallback, emitPoint);
+                ? Services.Audio.Play(own, emitPoint.position, gainDb, emitPoint, true)
+                : Services.Audio.PlayLoop(fallback, emitPoint, gainDb);
         }
 
         private Quaternion Exhaust => Quaternion.LookRotation(
@@ -102,7 +103,15 @@ namespace GasSafari.VFX
                     if (!IsReplica)
                     {
                         StopBlast();
-                        StartBlast();
+                        StartBlast(gain);
+                    }
+                    else if (blastLoop != 0)
+                    {
+                        Services.Audio.SetGainDb(blastLoop, gain);
+                    }
+                    else
+                    {
+                        replicaBlastGain = gain;
                     }
                     break;
             }
@@ -124,7 +133,10 @@ namespace GasSafari.VFX
         private void Update()
         {
             if (IsReplica && thruster.IsBlasting)
-                StartBlast();
+            {
+                StartBlast(replicaBlastGain);
+                replicaBlastGain = 0f;
+            }
             else if (!thruster.IsBlasting && (blastLoop != 0 || blastFx != null))
                 StopBlast();
 
@@ -136,12 +148,12 @@ namespace GasSafari.VFX
                 Services.Audio.SetPitch(chargeLoop, 1f + charger.Charge01 * CHARGE_PITCH_RISE);
         }
 
-        private void StartBlast()
+        private void StartBlast(float gainDb)
         {
             if (blastLoop != 0 || blastFx != null)
                 return;
             blastFx = Services.Vfx.Play(VfxId.FartBlast, emitPoint.position, Exhaust, CurrentGasColor, emitPoint);
-            blastLoop = PlayFartLoop(sfx != null ? sfx.blast : null, SoundId.FartBlast);
+            blastLoop = PlayFartLoop(sfx != null ? sfx.blast : null, SoundId.FartBlast, gainDb);
         }
 
         private void StopBlast()
@@ -152,6 +164,7 @@ namespace GasSafari.VFX
             if (blastLoop != 0 && Services.IsReady)
                 Services.Audio.Stop(blastLoop);
             blastLoop = 0;
+            replicaBlastGain = 0f;
         }
 
         private void StopCharge()

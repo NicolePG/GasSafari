@@ -7,6 +7,23 @@ namespace GasSafari.Tests
     public class SoundDefTests
     {
         [Test]
+        public void EveryPlayableSoundIdHasAudioClips()
+        {
+            var library = UnityEditor.AssetDatabase.LoadAssetAtPath<SoundLibrary>("Assets/_Project/Data/Sounds/SoundLibrary.asset");
+            Assert.IsNotNull(library);
+            foreach (SoundId id in System.Enum.GetValues(typeof(SoundId)))
+            {
+                if (id == SoundId.None)
+                    continue;
+                var sound = library.Get(id);
+                Assert.IsNotNull(sound, id.ToString());
+                Assert.IsNotEmpty(sound.clips, id.ToString());
+                foreach (var clip in sound.clips)
+                    Assert.IsTrue(clip != null && clip.samples > 0, id.ToString());
+            }
+        }
+
+        [Test]
         public void NextClip_NeverRepeatsTwiceInARow()
         {
             var def = ScriptableObject.CreateInstance<SoundDef>();

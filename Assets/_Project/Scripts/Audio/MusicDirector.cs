@@ -53,6 +53,7 @@ namespace GasSafari.Audio
             source.loop = true;
             source.spatialBlend = 0f;
             source.ignoreListenerPause = true;
+            source.outputAudioMixerGroup = AudioMix.MusicOutput;
             source.volume = 0f;
             return source;
         }
@@ -136,7 +137,8 @@ namespace GasSafari.Audio
                 intensityWanted = false;
             IntensityLevel = Mathf.MoveTowards(IntensityLevel, HasIntensityLayer && intensityWanted ? 1f : 0f, dt / FADE_SECONDS);
 
-            float master = volume * fadeIn * fadeOut * Progression.GameVolumes.Music;
+            float category = baseSource.outputAudioMixerGroup != null ? 1f : Progression.GameVolumes.Music;
+            float master = volume * fadeIn * fadeOut * category;
             baseSource.volume = master;
             intensitySource.volume = master * IntensityLevel;
         }

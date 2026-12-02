@@ -146,7 +146,7 @@ namespace GasSafari.Progression
             set
             {
                 master = Mathf.Clamp01(value);
-                AudioListener.volume = master;
+                AudioListener.volume = Audio.AudioMix.Mixer != null ? 1f : master;
             }
         }
 

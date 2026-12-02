@@ -14,6 +14,25 @@ Master
 ```
 Parámetros expuestos: `vol_master`, `vol_music`, `vol_sfx`, `vol_voices`, `vol_ui` (en dB, de -80 a 0). Snapshots: `Normal`, `Pausa` (música filtrada pasa-bajos), `SlowMo` (pitch 0.6 y reverb).
 
+### Ajuste de mezcla de M9-02
+
+Valores de mezcla como decisión provisional, pendiente de playtest. La tabla indica el ajuste de cada bus con su control de Opciones al máximo. Los ajustes se suman en los buses descendientes.
+
+| Bus | Ajuste |
+|---|---:|
+| Master | −10 dB |
+| MusicPlayback, bajo Music | −10 dB |
+| SFX, con World y Hazards | −3 dB |
+| Farts, bajo SFX | −4 dB adicionales |
+| Voices | −6 dB |
+| UI | −6 dB |
+
+- El ducking baja MusicPlayback otros 6 dB. El ataque dura 50 ms y la recuperación, 280 ms. Lo activan la sincronía x4 (0,65 s), el Súper Pedo (1,3 s), la meta (1,5 s), el hundimiento (0,9 s) y los golpes de barril, grúa, géiser o roca (0,85 s).
+- La transición de snapshot dura 120 ms. Pausa filtra la música a 1.200 Hz. SlowMo lleva el pitch de SFX a 0,6 y deja su reverberación en −9 dB de mezcla húmeda. La música conserva el tempo para las pistas rítmicas.
+- Los cinco controles aplican `20 × log10(valor)` sobre su ajuste. En cero, el bus pasa a −80 dB. El límite de cuatro pedos se comparte entre ambos pools y el +3 dB de sincronía también se aplica al inicio de una ráfaga.
+
+La prueba de salida estéreo con 20 fuentes de efectos y dos capas de música, todos los controles al máximo y un pedo a +3 dB, registró un pico de −4,76 dBFS durante 3 s. Se verificaron los 36 `SoundId` reproducibles. `None` queda reservado como ausencia de sonido.
+
 ## 2. Reglas de reproducción
 - Todo pasa por `AudioDirector.Play(SoundId id, Vector3 pos)`: pool de 16 `AudioSource` 3D + 4 2D para UI.
 - Variación: pitch aleatorio 0.9-1.15 y nunca el mismo clip dos veces seguidas del mismo `SoundId`.
