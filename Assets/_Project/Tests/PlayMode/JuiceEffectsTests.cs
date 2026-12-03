@@ -37,6 +37,8 @@ namespace GasSafari.Tests
             yield return SceneManager.LoadSceneAsync(data.sceneName, LoadSceneMode.Additive);
             loaded = SceneManager.GetSceneByName(data.sceneName);
             SceneManager.SetActiveScene(loaded);
+            // M9-06: con el menú desactivado, W1-1 aditivo debe quedar con un solo EventSystem activo.
+            Assert.AreEqual(1, EventSystemLeakTests.ActiveEventSystems(), "un solo EventSystem activo con W1-1 aditivo");
             var level = LevelManager.Current;
             level.SkipIntro();
             yield return Await(() => level.State == LevelState.Running, "el nivel no empezó");
