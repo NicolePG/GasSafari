@@ -22,10 +22,6 @@ namespace GasSafari.QA
         private const double WarmupSeconds = 3;
         private const double SampleSeconds = 30;
         private const double ReadyTimeout = 90;
-        private static readonly string[] Levels =
-        {
-            "W1-1", "W1-3", "W2-2", "W2-4", "W3-1", "W3-3", "W4-2", "W4-5", "W5-1", "W5-5", "W6-2", "W6-5"
-        };
         private static readonly string[] Crew = { "Alex", "Marty", "Melman", "Gloria" };
 
         private string output;
@@ -49,28 +45,34 @@ namespace GasSafari.QA
             if (!UnityEditor.SessionState.GetBool(EditorFlag, false))
                 return;
             UnityEditor.SessionState.EraseBool(EditorFlag);
+            var protocol = PerformanceProtocol.Parse(Array.Empty<string>());
             root = Path.Combine(root, "Screenshots", "M9-03");
+            string[] scenes = Array.Empty<string>();
 #else
+            string[] args = Environment.GetCommandLineArgs();
             string flag = Path.Combine(root, PlayerFlag);
-            if (!File.Exists(flag))
+            bool hasFlag = File.Exists(flag);
+            if (!hasFlag && !PerformanceProtocol.Requested(args))
                 return;
+            var protocol = PerformanceProtocol.Parse(args);
+            if (!string.IsNullOrEmpty(protocol.OutputDir))
+                root = protocol.OutputDir;
+            string[] scenes = hasFlag
+                ? File.ReadAllText(flag).Split(new[] { ',', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                : protocol.Scenes;
 #endif
             var go = new GameObject(nameof(PerformanceSweep));
             DontDestroyOnLoad(go);
             var sweep = go.AddComponent<PerformanceSweep>();
-#if UNITY_EDITOR
-            sweep.StartCoroutine(sweep.Run(root, Array.Empty<string>()));
-#else
-            sweep.StartCoroutine(sweep.Run(root, File.ReadAllText(flag).Split(new[] { ',', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)));
-#endif
+            sweep.StartCoroutine(sweep.Run(root, protocol, scenes));
         }
 
-        private IEnumerator Run(string root, string[] scenes)
+        private IEnumerator Run(string root, PerformanceProtocol protocol, string[] scenes)
         {
             Directory.CreateDirectory(root);
             output = Path.Combine(root, "performance.csv");
             File.Delete(Path.Combine(root, "performance.done"));
-            File.WriteAllText(output, "scene,width,height,seconds," + PerformanceSample.CsvHeader + "\n");
+            File.WriteAllText(output, "scene,width,height,seconds,focused_pct," + PerformanceSample.CsvHeader + "\n");
             string hardware = $"{Application.unityVersion} | {SystemInfo.processorType} | {SystemInfo.graphicsDeviceName} | " +
                               $"{SystemInfo.graphicsDeviceType} | VRAM {SystemInfo.graphicsMemorySize} MiB | RAM {SystemInfo.systemMemorySize} MiB";
             File.WriteAllText(Path.Combine(root, "hardware.txt"), hardware + "\n");
@@ -85,17 +87,12 @@ namespace GasSafari.QA
 
             var isolatedSave = Path.Combine(root, "save-" + Guid.NewGuid().ToString("N"), "save.json");
             Services.Progression.Initialize(new SaveSystem(isolatedSave));
-#if !UNITY_EDITOR
-            Screen.SetResolution(1920, 1080, FullScreenMode.Windowed);
-#endif
-            int medium = Array.IndexOf(QualitySettings.names, "Medium");
-            if (medium >= 0)
-                QualitySettings.SetQualityLevel(medium, true);
-            QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
-            File.AppendAllText(Path.Combine(root, "hardware.txt"), "Quality " + QualitySettings.names[QualitySettings.GetQualityLevel()] + "\n");
+            protocol.Apply();
+            for (int i = 0; i < 10; i++)
+                yield return null;
+            File.AppendAllText(Path.Combine(root, "hardware.txt"), protocol.Describe() + "\n");
 
-            foreach (string id in scenes.Length == 0 ? Levels : scenes)
+            foreach (string id in scenes.Length == 0 ? AllLevels() : scenes)
             {
                 var level = GameCatalog.Instance.FindLevel(id);
                 if (level == null)
@@ -133,6 +130,18 @@ namespace GasSafari.QA
             yield return Measure(game.sceneName, () => PartyGameBase.Current != null && PartyGameBase.Current.State == PartyState.Playing);
         }
 
+        private static string[] AllLevels()
+        {
+            var catalog = GameCatalog.Instance;
+            var ids = new System.Collections.Generic.List<string>();
+            if (catalog.tutorial != null)
+                ids.Add(catalog.tutorial.id);
+            foreach (var world in catalog.worlds)
+                foreach (var level in world.levels)
+                    ids.Add(level.id);
+            return ids.ToArray();
+        }
+
         private static void PrepareCrew()
         {
             Random.InitState(903);
@@ -168,6 +177,7 @@ namespace GasSafari.QA
 
             using var sample = new PerformanceSample();
             double seconds = 0;
+            double focusedSeconds = 0;
             double start = Time.realtimeSinceStartupAsDouble;
             while (seconds < SampleSeconds && Time.realtimeSinceStartupAsDouble - start < SampleSeconds * 2)
             {
@@ -177,6 +187,8 @@ namespace GasSafari.QA
                 var frame = Time.unscaledDeltaTime;
                 sample.AddFrame(frame);
                 seconds += frame;
+                if (Application.isFocused)
+                    focusedSeconds += frame;
             }
 
             if (seconds < SampleSeconds)
@@ -184,8 +196,8 @@ namespace GasSafari.QA
                 failed = true;
                 Debug.LogError("M9-03: muestra incompleta en " + scene);
             }
-            File.AppendAllText(output, string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3:F2},{4}\n",
-                scene, Screen.width, Screen.height, seconds, sample.ToCsv()));
+            File.AppendAllText(output, string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3:F2},{4:F1},{5}\n",
+                scene, Screen.width, Screen.height, seconds, seconds > 0 ? 100 * focusedSeconds / seconds : 0, sample.ToCsv()));
         }
 
         private static IEnumerator WaitFor(Func<bool> predicate)
