@@ -14,6 +14,7 @@ namespace GasSafari.Core
         // La balsa que se hundió o volcó (null = la del nivel, cuando lo pide código sin balsa). Va antes que OnRaftSunk y
         // OnRaftCapsized; CheckpointSystem la usa para que reaparezca solo esa (Carrera por Equipos tiene dos).
         public static event Action<Raft.RaftController> OnRaftLost;
+        public static event Action<Raft.RaftController, float> OnRaftImpact;
         public static event Action<PlayerAvatar> OnGasEmpty;
         public static event Action<PlayerAvatar, FartType, float> OnFart;
         // Un pedo que no sale: el animal tose sin gas.
@@ -58,6 +59,7 @@ namespace GasSafari.Core
         public static void RaiseAchievementUnlocked(string id) => OnAchievementUnlocked?.Invoke(id);
         public static void RaiseChamberPopped(int chamber) => OnChamberPopped?.Invoke(chamber);
         public static void RaiseChamberRepaired(int chamber) => OnChamberRepaired?.Invoke(chamber);
+        internal static void RaiseRaftImpact(Raft.RaftController raft, float speed) => OnRaftImpact?.Invoke(raft, speed);
         public static void RaiseRaftSunk() => RaiseRaftSunk(null);
         public static void RaiseRaftCapsized() => RaiseRaftCapsized(null);
 
@@ -84,6 +86,7 @@ namespace GasSafari.Core
             OnRaftSunk = null;
             OnRaftCapsized = null;
             OnRaftLost = null;
+            OnRaftImpact = null;
             OnGasEmpty = null;
             OnFart = null;
             OnFartFailed = null;

@@ -28,6 +28,10 @@ namespace GasSafari.VFX
         private CinemachineFramingTransposer body;
         private float distanceVelocity;
         private Online.NetworkRaft networkRaft;
+        private VfxLibrary feedback;
+        private float nextImpact;
+        private bool pendingImpact;
+        private bool pendingChamberPop;
 
         public float Distance { get; private set; }
         public int TrackedSwimmers => swimmers.Count;
@@ -39,6 +43,7 @@ namespace GasSafari.VFX
         {
             group = GetComponent<CinemachineTargetGroup>();
             impulse = GetComponent<CinemachineImpulseSource>();
+            feedback = Services.Vfx?.Library;
 
             vcam.DestroyCinemachineComponent<CinemachineComposer>();
             body = vcam.GetCinemachineComponent<CinemachineFramingTransposer>();
@@ -91,6 +96,7 @@ namespace GasSafari.VFX
             GameEvents.OnPlayerFell += Track;
             GameEvents.OnChamberPopped += OnChamberPopped;
             GameEvents.OnSuperFart += OnSuperFart;
+            GameEvents.OnRaftImpact += OnImpact;
         }
 
         private void OnDisable()
@@ -98,6 +104,8 @@ namespace GasSafari.VFX
             GameEvents.OnPlayerFell -= Track;
             GameEvents.OnChamberPopped -= OnChamberPopped;
             GameEvents.OnSuperFart -= OnSuperFart;
+            GameEvents.OnRaftImpact -= OnImpact;
+            pendingImpact = pendingChamberPop = false;
         }
 
         public void Bind(RaftController levelRaft)
@@ -130,6 +138,12 @@ namespace GasSafari.VFX
 
         private void LateUpdate()
         {
+            if (pendingImpact || pendingChamberPop)
+            {
+                // El contacto y la cámara reventada pueden venir del mismo choque.
+                Shake(Mathf.Max(pendingImpact ? feedback.ImpactShake : 0f, pendingChamberPop ? balance.shakeMedium : 0f));
+                pendingImpact = pendingChamberPop = false;
+            }
             if (raft == null)
                 return;
             for (int i = swimmers.Count - 1; i >= 0; i--)
@@ -159,7 +173,16 @@ namespace GasSafari.VFX
             body.m_CameraDistance = Distance;
         }
 
-        private void OnChamberPopped(int chamber) => Shake(balance.shakeMedium);
+        private void OnImpact(RaftController source, float speed)
+        {
+            if (source != raft || feedback == null || feedback.ImpactShake <= 0f ||
+                speed < feedback.ImpactSpeed || Progression.GameSettings.ReduceMotion || Time.unscaledTime < nextImpact)
+                return;
+            nextImpact = Time.unscaledTime + feedback.ImpactInterval;
+            pendingImpact = true;
+        }
+
+        private void OnChamberPopped(int chamber) => pendingChamberPop = true;
         private void OnSuperFart(float power) => Shake(balance.shakeStrong);
     }
 }

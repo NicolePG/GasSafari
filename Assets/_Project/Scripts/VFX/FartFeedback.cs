@@ -138,7 +138,7 @@ namespace GasSafari.VFX
                 replicaBlastGain = 0f;
             }
             else if (!thruster.IsBlasting && (blastLoop != 0 || blastFx != null))
-                StopBlast();
+                StopBlast(withBurst: true);
 
             if (chargeLoop == 0)
                 return;
@@ -152,14 +152,22 @@ namespace GasSafari.VFX
         {
             if (blastLoop != 0 || blastFx != null)
                 return;
-            blastFx = Services.Vfx.Play(VfxId.FartBlast, emitPoint.position, Exhaust, CurrentGasColor, emitPoint);
+            var position = emitPoint.position;
+            var rotation = Exhaust;
+            var pool = Services.Vfx;
+            blastFx = pool.Play(VfxId.FartBlast, position, rotation, CurrentGasColor, emitPoint);
+            blastFx.EmitBurst(pool.Library.BlastStartParticles, position, rotation);
             blastLoop = PlayFartLoop(sfx != null ? sfx.blast : null, SoundId.FartBlast, gainDb);
         }
 
-        private void StopBlast()
+        private void StopBlast(bool withBurst = false)
         {
             if (blastFx != null)
+            {
+                if (withBurst)
+                    blastFx.EmitBurst(Services.Vfx.Library.BlastEndParticles, emitPoint.position, Exhaust);
                 blastFx.Stop();
+            }
             blastFx = null;
             if (blastLoop != 0 && Services.IsReady)
                 Services.Audio.Stop(blastLoop);

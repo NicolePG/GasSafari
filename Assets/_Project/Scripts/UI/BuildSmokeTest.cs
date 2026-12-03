@@ -13,6 +13,7 @@ namespace GasSafari.UI
     public static class BuildSmokeTest
     {
         private const string ARG = "-gassafari-smoke";
+        private const string MODE_ARG = "-gassafari-mode";
         private const float REAL_TIMEOUT = 420f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -21,15 +22,26 @@ namespace GasSafari.UI
             if (Application.isEditor)
                 return;
             var args = System.Environment.GetCommandLineArgs();
-            for (int i = 0; i < args.Length - 1; i++)
+            for (int i = 0; i < args.Length; i++)
             {
-                if (args[i] != ARG)
-                    continue;
-                var go = new GameObject("BuildSmokeTest");
-                Object.DontDestroyOnLoad(go);
-                go.AddComponent<Runner>().StartCoroutine(Run(args[i + 1]));
-                return;
+                if (args[i] == MODE_ARG)
+                {
+                    Start(BuildModeSmokeTest.Run(i + 1 < args.Length ? args[i + 1] : string.Empty));
+                    return;
+                }
+                if (args[i] == ARG && i + 1 < args.Length)
+                {
+                    Start(Run(args[i + 1]));
+                    return;
+                }
             }
+        }
+
+        private static void Start(IEnumerator test)
+        {
+            var go = new GameObject("BuildSmokeTest");
+            Object.DontDestroyOnLoad(go);
+            go.AddComponent<Runner>().StartCoroutine(test);
         }
 
         private class Runner : MonoBehaviour { }

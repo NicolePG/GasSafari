@@ -1,5 +1,8 @@
 using System;
+using GasSafari.Core;
 using GasSafari.Level;
+using GasSafari.Progression;
+using GasSafari.VFX;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -38,7 +41,10 @@ namespace GasSafari.UI
         private int starsToShow;
         private int starsShown;
         private float starTimer;
-        private float popTimer = float.MaxValue;
+        private float popTimer;
+        private int animatedStar = -1;
+        private VfxLibrary feedback;
+        private Image[] starGlows;
 
         public bool IsVisible => panel.activeSelf;
         public int StarsRevealed => starsShown;
@@ -51,12 +57,37 @@ namespace GasSafari.UI
         private void Awake()
         {
             panel.SetActive(false);
+            feedback = Services.Vfx?.Library;
+            BuildStarGlows();
             LocalizedText.Bind(next.GetComponentInChildren<TMP_Text>(true), "results.next");
             LocalizedText.Bind(retry.GetComponentInChildren<TMP_Text>(true), "results.retry");
             LocalizedText.Bind(map.GetComponentInChildren<TMP_Text>(true), "results.map");
             next.onClick.AddListener(() => NextRequested?.Invoke());
             retry.onClick.AddListener(() => RetryRequested?.Invoke());
             map.onClick.AddListener(() => MapRequested?.Invoke());
+        }
+
+        private void BuildStarGlows()
+        {
+            if (feedback == null)
+                return;
+            starGlows = new Image[stars.Length];
+            for (int i = 0; i < stars.Length; i++)
+            {
+                var star = stars[i];
+                var source = star.rectTransform;
+                var glow = UiFactory.Picture(star.transform.parent, "StarGlow" + (i + 1), star.sprite, feedback.StarGlow);
+                var rect = glow.rectTransform;
+                rect.SetSiblingIndex(source.GetSiblingIndex());
+                rect.anchorMin = source.anchorMin;
+                rect.anchorMax = source.anchorMax;
+                rect.pivot = source.pivot;
+                rect.sizeDelta = source.sizeDelta;
+                rect.anchoredPosition = source.anchoredPosition;
+                rect.localScale = Vector3.one * feedback.StarGlowScale;
+                glow.enabled = false;
+                starGlows[i] = glow;
+            }
         }
 
         private void OnEnable()
@@ -98,11 +129,14 @@ namespace GasSafari.UI
             starsToShow = results.Stars;
             starsShown = 0;
             starTimer = 0f;
+            animatedStar = -1;
             for (int i = 0; i < stars.Length; i++)
             {
                 stars[i].color = starOff;
                 stars[i].transform.localScale = Vector3.one;
                 stars[i].gameObject.SetActive(results.ShowStars);
+                if (starGlows != null)
+                    starGlows[i].enabled = false;
             }
             ShowNote(results);
             ShowAwards(results);
@@ -209,25 +243,55 @@ namespace GasSafari.UI
 
         private void Update()
         {
-            if (!panel.activeSelf || starsShown > starsToShow)
+            if (!panel.activeSelf || (starsShown >= starsToShow && animatedStar < 0))
                 return;
 
             starTimer += Time.unscaledDeltaTime;
             if (starsShown < starsToShow && starTimer >= STAR_INTERVAL)
             {
+                if (animatedStar >= 0)
+                    SettleStar();
                 starTimer = 0f;
                 stars[starsShown].color = starOn;
                 popTimer = 0f;
-                starsShown++;
+                animatedStar = starsShown++;
+            }
+            else
+            {
+                popTimer += Time.unscaledDeltaTime;
+            }
+            if (animatedStar < 0)
+                return;
+
+            bool popping = !GameSettings.ReduceMotion && popTimer < STAR_POP_TIME;
+            bool glowing = starGlows != null && !GameSettings.ReduceFlashes && popTimer < feedback.StarGlowSeconds;
+            if (!popping && !glowing)
+            {
+                SettleStar();
+                return;
             }
 
-            // La última estrella revelada entra con escala 0 → 1.2 → 1.
-            popTimer += Time.unscaledDeltaTime;
-            if (starsShown > 0 && popTimer <= STAR_POP_TIME)
+            float t = Mathf.Clamp01(popTimer / STAR_POP_TIME);
+            float scale = !popping ? 1f : t < 0.6f ? Mathf.Lerp(0f, 1.2f, t / 0.6f) : Mathf.Lerp(1.2f, 1f, (t - 0.6f) / 0.4f);
+            stars[animatedStar].transform.localScale = Vector3.one * scale;
+            if (starGlows == null)
+                return;
+            var glow = starGlows[animatedStar];
+            glow.enabled = glowing;
+            if (glowing)
             {
-                float t = popTimer / STAR_POP_TIME;
-                stars[starsShown - 1].transform.localScale = Vector3.one * (t < 0.6f ? Mathf.Lerp(0f, 1.2f, t / 0.6f) : Mathf.Lerp(1.2f, 1f, (t - 0.6f) / 0.4f));
+                var tint = feedback.StarGlow;
+                tint.a *= 1f - popTimer / feedback.StarGlowSeconds;
+                glow.color = tint;
             }
+        }
+
+        private void SettleStar()
+        {
+            stars[animatedStar].transform.localScale = Vector3.one;
+            if (starGlows != null)
+                starGlows[animatedStar].enabled = false;
+            animatedStar = -1;
         }
     }
 }

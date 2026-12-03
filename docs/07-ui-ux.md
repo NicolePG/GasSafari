@@ -60,10 +60,12 @@ Continuar · Reiniciar desde checkpoint (votación en multijugador) · Reiniciar
 | Audio | Volumen general, música, efectos, voces, interfaz |
 | Video | Resolución, pantalla completa/ventana, VSync, calidad (Baja/Media/Alta), límite de FPS (30/60/120/sin límite) |
 | Controles | Remapeo por dispositivo (Input System rebinding), vibración on/off, sensibilidad de puntería, invertir puntería |
-| Accesibilidad | Sacudida de cámara on/off, cámara lenta on/off, paleta para daltonismo (colores de jugador alternativos), tamaño de textos (100/125/150 %), alto contraste en pings, mantener vs pulsar para "Aguantar" y "Agarrarse" |
+| Accesibilidad | Sacudida de cámara on/off, cámara lenta on/off, reducir destellos, paleta para daltonismo (colores de jugador alternativos), tamaño de textos (100/125/150 %), alto contraste en pings, mantener vs pulsar para "Aguantar" y "Agarrarse" |
 | Juego | Dificultad por defecto, mostrar consejos, idioma (español o inglés; guarda en el save y cambia al instante) |
 
 Paleta de jugadores para daltonismo: J1 `#E69F00`, J2 `#56B4E9`, J3 `#F0E442`, J4 `#CC79A7` y además una forma distinta por jugador (círculo, triángulo, cuadrado, rombo).
+
+Apagar la sacudida de cámara desactiva el rebote de selección y la animación de escala de las estrellas. Reducir destellos apaga el destello del Súper Pedo y el halo de las estrellas. El resaltado de selección y las estrellas conseguidas siguen visibles.
 
 ## 6. Iconos de botones
 Se muestran según el último dispositivo usado por cada jugador: Xbox, PlayStation o teclado. Sprites en `Art/UI/InputIcons/{Xbox,PlayStation,Keyboard}` (pack CC0 "Input Prompts" de Kenney, registrado en `CREDITS.md`); `Resources/InputIconSet.asset` los reúne (menú `Gas Safari/Setup/Importar iconos de botones (Kenney)`) y `InputGlyphs.Icons` elige los de cada acción. El cartel del tutorial los muestra en lugar del texto.

@@ -336,6 +336,31 @@ namespace GasSafari.Tests
         }
 
         [Test]
+        public void Credits_ComposeTeamAndLegalNotice_InBothLanguages()
+        {
+            const string markdown = "## Equipo\n| Nombre | Rol |\n|---|---|\n| Miembro de prueba | Desarrollo |";
+            string previous = Localization.Language;
+            try
+            {
+                Localization.Set(Localization.SPANISH);
+                string spanish = CreditsScreen.Compose(markdown);
+                StringAssert.Contains("<b>Equipo</b>", spanish);
+                StringAssert.Contains("Miembro de prueba · Desarrollo", spanish);
+                StringAssert.Contains("Proyecto académico sin fines de lucro.", spanish);
+
+                Localization.Set(Localization.ENGLISH);
+                string english = CreditsScreen.Compose(markdown);
+                StringAssert.Contains("<b>Team</b>", english);
+                StringAssert.Contains("Miembro de prueba · Desarrollo", english);
+                StringAssert.Contains("This is a nonprofit academic project.", english);
+            }
+            finally
+            {
+                Localization.Set(previous);
+            }
+        }
+
+        [Test]
         public void MenuScenes_AreInBuildSettings_BootFirst()
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();

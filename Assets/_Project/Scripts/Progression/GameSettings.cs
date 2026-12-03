@@ -20,6 +20,8 @@ namespace GasSafari.Progression
         public static float AimSensitivity { get; private set; } = 1f;
         public static bool InvertAim { get; private set; }
         public static bool SlowMotion { get; private set; } = true;
+        public static bool ReduceMotion => Services.Session != null && !Services.Session.ScreenShake;
+        public static bool ReduceFlashes { get; private set; }
         public static bool HighContrastPings { get; private set; }
         // Aguantar y Agarrarse: verdadero = pulsar una vez para empezar y otra para soltar.
         public static bool ToggleHold { get; private set; }
@@ -68,6 +70,7 @@ namespace GasSafari.Progression
             AimSensitivity = Mathf.Clamp(settings.aimSensitivity, AIM_MIN, AIM_MAX);
             InvertAim = settings.invertAim;
             SlowMotion = settings.slowmo;
+            ReduceFlashes = settings.reduceFlashes;
             HighContrastPings = settings.highContrastPings;
             ToggleHold = settings.toggleHold;
             ShowTips = settings.tips;

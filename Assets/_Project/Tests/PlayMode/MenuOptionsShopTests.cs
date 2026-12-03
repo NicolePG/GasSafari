@@ -35,7 +35,7 @@ namespace GasSafari.Tests
             Assert.AreEqual(5, options.Page(OptionsScreen.TAB_AUDIO).Count);
             Assert.AreEqual(5, options.Page(OptionsScreen.TAB_VIDEO).Count);
             Assert.AreEqual(15, options.Page(OptionsScreen.TAB_CONTROLS).Count, "3 ajustes + dispositivo + 10 acciones + restablecer");
-            Assert.AreEqual(6, options.Page(OptionsScreen.TAB_ACCESS).Count);
+            Assert.AreEqual(7, options.Page(OptionsScreen.TAB_ACCESS).Count);
             Assert.AreEqual(3, options.Page(OptionsScreen.TAB_GAME).Count);
             options.SetTab(OptionsScreen.TAB_ACCESS, false);
             Assert.IsTrue(options.Page(OptionsScreen.TAB_ACCESS).All(r => r.gameObject.activeInHierarchy));
@@ -97,6 +97,11 @@ namespace GasSafari.Tests
             Assert.IsFalse(Services.Session.ScreenShake);
             Step(options.SlowmoRow, MoveDirection.Right);
             Assert.IsFalse(GameSettings.SlowMotion);
+            var flashes = options.Page(OptionsScreen.TAB_ACCESS).Single(row =>
+                row.GetComponentsInChildren<LocalizedText>(true).Any(text => text.Key == "options.access.reduce_flashes"));
+            Step(flashes, MoveDirection.Right);
+            Assert.IsTrue(Data.settings.reduceFlashes);
+            Assert.IsTrue(GameSettings.ReduceFlashes);
             Step(options.ColorblindRow, MoveDirection.Right);
             Assert.IsTrue(PlayerPalette.UseColorblind);
             Services.Session.AddPlayer(new PlayerSlot(1, Color.white, null, null));

@@ -30,6 +30,14 @@ namespace GasSafari.VFX
             system.Play(true);
         }
 
+        internal void EmitBurst(int count, Vector3 position, Quaternion rotation)
+        {
+            if (count <= 0)
+                return;
+            transform.SetPositionAndRotation(position, rotation);
+            system.Emit(new ParticleSystem.EmitParams { applyShapeToPosition = true }, count);
+        }
+
         // Para efectos continuos: deja de emitir y vuelve al pool al apagarse.
         public void Stop()
         {

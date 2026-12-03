@@ -32,7 +32,7 @@ namespace GasSafari.UI
         }
     }
 
-    // Créditos (docs/07 §2): se arman con el texto de CREDITS.md (modelos, sonidos propios y packs externos con su licencia).
+    // Créditos (docs/07 §2): el equipo y los recursos vienen de CREDITS.md.
     public class CreditsScreen : MenuScreen
     {
         private ScrollPad pad;
@@ -124,6 +124,7 @@ namespace GasSafari.UI
         // Convierte CREDITS.md en texto de pantalla: las secciones propias (herramientas) y los packs externos (assets y licencias).
         public static string Compose(string markdown)
         {
+            var team = new StringBuilder();
             var tools = new StringBuilder();
             var assets = new StringBuilder();
             StringBuilder current = tools;
@@ -136,8 +137,14 @@ namespace GasSafari.UI
                 if (line.StartsWith("## "))
                 {
                     heading = Clean(line.Substring(3));
-                    current = heading.IndexOf("externos", System.StringComparison.OrdinalIgnoreCase) >= 0 ? assets : tools;
-                    current.Append("\n<b>").Append(heading).Append("</b>\n");
+                    if (heading == "Equipo")
+                        current = team;
+                    else if (heading.IndexOf("externos", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        current = assets;
+                    else
+                        current = tools;
+                    if (current != team)
+                        current.Append("\n<b>").Append(heading).Append("</b>\n");
                     headerRowSeen = false;
                     continue;
                 }
@@ -159,9 +166,19 @@ namespace GasSafari.UI
             var table = Core.Localization.Language == Core.Localization.ENGLISH ? "en" : "es";
             var strings = LocalizedText.Table;
             var builder = new StringBuilder();
-            builder.Append("<size=120%><b>").Append(strings != null ? strings.Get("credits.tools", table) : "credits.tools").Append("</b></size>\n").Append(tools);
-            builder.Append("\n<size=120%><b>").Append(strings != null ? strings.Get("credits.assets", table) : "credits.assets").Append("</b></size>\n").Append(assets);
+            if (team.Length > 0)
+                AppendSection("credits.team", team);
+            if (strings != null)
+                builder.Append(strings.Get("credits.legal", table)).Append("\n\n");
+            AppendSection("credits.tools", tools);
+            AppendSection("credits.assets", assets);
             return builder.ToString();
+
+            void AppendSection(string key, StringBuilder content)
+            {
+                builder.Append("<size=120%><b>").Append(strings != null ? strings.Get(key, table) : key)
+                    .Append("</b></size>\n").Append(content).Append('\n');
+            }
         }
 
         private static string Clean(string text) => text.Replace("`", string.Empty).Replace("**", string.Empty).Trim();

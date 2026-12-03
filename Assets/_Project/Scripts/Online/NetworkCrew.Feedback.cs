@@ -125,6 +125,8 @@ namespace GasSafari.Online
             for (int i = 0; i < Capacity; i++)
                 if ((boardMask & (1 << i)) != 0)
                     avatars[i]?.PlaySuperFart();
+            if (!IsServer)
+                GasSafari.UI.SuperFartFlash.ShowReplica();
             SuperFartPlayed?.Invoke(power);
         }
     }

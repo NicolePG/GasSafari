@@ -36,6 +36,7 @@ namespace GasSafari.UI
         {
             for (int i = 0; i < countdownTexts.Length; i++)
                 countdownTexts[i] = i.ToString();
+            gameObject.AddComponent<SuperFartFlash>();
         }
 
         private void Start()

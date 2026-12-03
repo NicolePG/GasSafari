@@ -51,16 +51,21 @@ namespace GasSafari.QA
             UnityEditor.SessionState.EraseBool(EditorFlag);
             root = Path.Combine(root, "Screenshots", "M9-03");
 #else
-            if (!File.Exists(Path.Combine(root, PlayerFlag)))
+            string flag = Path.Combine(root, PlayerFlag);
+            if (!File.Exists(flag))
                 return;
 #endif
             var go = new GameObject(nameof(PerformanceSweep));
             DontDestroyOnLoad(go);
             var sweep = go.AddComponent<PerformanceSweep>();
-            sweep.StartCoroutine(sweep.Run(root));
+#if UNITY_EDITOR
+            sweep.StartCoroutine(sweep.Run(root, Array.Empty<string>()));
+#else
+            sweep.StartCoroutine(sweep.Run(root, File.ReadAllText(flag).Split(new[] { ',', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)));
+#endif
         }
 
-        private IEnumerator Run(string root)
+        private IEnumerator Run(string root, string[] scenes)
         {
             Directory.CreateDirectory(root);
             output = Path.Combine(root, "performance.csv");
@@ -90,9 +95,23 @@ namespace GasSafari.QA
             Application.targetFrameRate = -1;
             File.AppendAllText(Path.Combine(root, "hardware.txt"), "Quality " + QualitySettings.names[QualitySettings.GetQualityLevel()] + "\n");
 
-            foreach (string id in Levels)
+            foreach (string id in scenes.Length == 0 ? Levels : scenes)
             {
                 var level = GameCatalog.Instance.FindLevel(id);
+                if (level == null)
+                {
+                    PartyGameData game = Array.Find(ModesConfig.Instance.partyGames, entry => entry?.sceneName == id);
+                    if (game == null)
+                    {
+                        failed = true;
+                        Debug.LogError("Escena de rendimiento desconocida: " + id);
+                    }
+                    else
+                    {
+                        yield return MeasureParty(game);
+                    }
+                    continue;
+                }
                 PrepareCrew();
                 Services.Session.RunMode = ProgressionRules.MODE_STORY;
                 SceneLoader.LoadLevel(level);
@@ -100,15 +119,18 @@ namespace GasSafari.QA
                     LevelManager.Current.State == LevelState.Running && !LevelManager.Current.IsPaused);
             }
 
-            foreach (var game in ModesConfig.Instance.partyGames)
-            {
-                PrepareCrew();
-                PartyCup.Reset();
-                PartyLauncher.Play(game);
-                yield return Measure(game.sceneName, () => PartyGameBase.Current != null &&
-                    PartyGameBase.Current.State == PartyState.Playing);
-            }
+            if (scenes.Length == 0)
+                foreach (var game in ModesConfig.Instance.partyGames)
+                    yield return MeasureParty(game);
             End(!failed);
+        }
+
+        private IEnumerator MeasureParty(PartyGameData game)
+        {
+            PrepareCrew();
+            PartyCup.Reset();
+            PartyLauncher.Play(game);
+            yield return Measure(game.sceneName, () => PartyGameBase.Current != null && PartyGameBase.Current.State == PartyState.Playing);
         }
 
         private static void PrepareCrew()

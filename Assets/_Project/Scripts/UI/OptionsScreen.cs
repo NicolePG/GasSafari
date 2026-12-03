@@ -268,6 +268,7 @@ namespace GasSafari.UI
             var s = Settings;
             ShakeRow = Toggle(TAB_ACCESS, content, "options.access.shake", s.shake, v => Settings.shake = v);
             SlowmoRow = Toggle(TAB_ACCESS, content, "options.access.slowmo", s.slowmo, v => Settings.slowmo = v);
+            Toggle(TAB_ACCESS, content, "options.access.reduce_flashes", s.reduceFlashes, v => Settings.reduceFlashes = v);
             ColorblindRow = Toggle(TAB_ACCESS, content, "options.access.colorblind", s.colorblind, v => Settings.colorblind = v);
             TextSizeRow = AddRow(TAB_ACCESS, content, "options.access.text_size", OptionRow.Kind.Choice);
             TextSizeRow.SetLiteralChoices(new[] { "100%", "125%", "150%" }, GameSettings.TextScaleIndex(s.textScale));

@@ -99,6 +99,7 @@ namespace GasSafari.Save
             public string bindingOverrides = string.Empty;
             public bool shake = true;
             public bool slowmo = true;
+            public bool reduceFlashes;
             public float textScale = 1f;
             public bool colorblind;
             public bool highContrastPings;

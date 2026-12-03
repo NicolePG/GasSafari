@@ -106,3 +106,18 @@ Estado (2026-11-05, M5-38): el escenario salió de Blender por script, no de pac
 | vfx_results_confetti | Pantalla de resultados |
 
 Todos con pool; máximo 300 partículas activas en total en pantalla.
+
+### Pulido de impactos, ráfaga e interfaz (M9-01)
+
+**Decisión provisional, pendiente de playtest.** `VfxLibrary.asset` ajusta el impulso de cámara en impactos de 6 m/s de velocidad normal (fuerza 0,6 y separación mínima de 0,35 s), las 8 y 6 partículas adicionales al empezar y terminar la ráfaga, y el destello ámbar del Súper Pedo (0,24 s, opacidad inicial 0,18). Las ráfagas conservan el límite de 30 partículas por emisor y reutilizan el mismo emisor del pool.
+
+**Decisión provisional, pendiente de playtest.** La selección llega a 1,12× en un rebote de 0,18 s. Las estrellas ganadas tienen un halo ámbar de 1,45× durante hasta 0,35 s. Las opciones de movimiento y destellos se aplican según [Accesibilidad](07-ui-ux.md#5-opciones).
+
+Se midieron 30 s por escena tras 3 s de calentamiento en dos ejecutables de desarrollo de Windows. Se usaron 4 bots, 1920 × 1080, calidad Media, Direct3D 11, ventana oculta y FPS sin límite en una GTX 1650. El jugador registró 0 errores en las dos pasadas.
+
+| Escena | FPS antes | FPS después | Diferencia |
+|---|---:|---:|---:|
+| W1-1 | 258,02 | 294,69 | +36,67 |
+| Balsa-Gol | 297,21 | 324,28 | +27,07 |
+
+Para repetir esta muestra, escribe `W1-1,BalsaGol` en `performance.enabled` junto a cada ejecutable de desarrollo. El jugador guarda `performance.csv`, `runtime-errors.txt` y `performance.done`. Las capturas de la prueba PlayMode `JuiceEffectsTests` se guardan en `Screenshots/M9-01/` si existe `capture.enabled` en esa carpeta.

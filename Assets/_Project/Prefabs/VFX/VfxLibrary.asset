@@ -28,3 +28,15 @@ MonoBehaviour:
   - id: 4
     prefab: {fileID: 1405885782845102224, guid: 48ee8c871b1a0414caa6ea22ad1d14e6, type: 3}
     prewarm: 6
+  impactSpeed: 6
+  impactShake: 0.6
+  impactInterval: 0.35
+  blastStartParticles: 8
+  blastEndParticles: 6
+  superFlash: {r: 1, g: 0.76, b: 0.32, a: 0.18}
+  superFlashSeconds: 0.24
+  focusPeak: 1.12
+  focusBounceSeconds: 0.18
+  starGlow: {r: 1, g: 0.75, b: 0.2, a: 0.5}
+  starGlowScale: 1.45
+  starGlowSeconds: 0.35

@@ -13,10 +13,12 @@ namespace GasSafari.Raft
     {
         private readonly List<PlayerSeat> buffer = new List<PlayerSeat>();
         private RaftSeats seats;
+        private RaftController raft;
 
         private void Awake()
         {
             seats = GetComponent<RaftSeats>();
+            raft = GetComponent<RaftController>();
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -29,6 +31,7 @@ namespace GasSafari.Raft
             if (impact <= 0f)
                 return;
 
+            GameEvents.RaiseRaftImpact(raft, impact);
             buffer.Clear();
             buffer.AddRange(seats.Seats);
             for (int i = 0; i < buffer.Count; i++)

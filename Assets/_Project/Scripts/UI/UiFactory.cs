@@ -1,3 +1,6 @@
+using System.Collections;
+using GasSafari.Core;
+using GasSafari.Progression;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -326,8 +329,9 @@ namespace GasSafari.UI
 
         private bool selected;
         private bool hovered;
+        private Coroutine bounce;
 
-        public void OnSelect(BaseEventData eventData) { selected = true; Apply(); }
+        public void OnSelect(BaseEventData eventData) { selected = true; Apply(animate: true); }
         public void OnDeselect(BaseEventData eventData) { selected = false; Apply(); }
         public void OnPointerEnter(PointerEventData eventData) { hovered = true; Apply(); }
         public void OnPointerExit(PointerEventData eventData) { hovered = false; Apply(); }
@@ -339,9 +343,41 @@ namespace GasSafari.UI
             Apply();
         }
 
-        private void Apply()
+        private void OnDisable() => CancelBounce();
+
+        private void Apply(bool animate = false)
         {
-            transform.localScale = Vector3.one * (selected || hovered ? SCALE : 1f);
+            CancelBounce();
+            float settled = selected || hovered ? SCALE : 1f;
+            var settings = animate ? Services.Vfx?.Library : null;
+            if (settings != null && !GameSettings.ReduceMotion && settings.FocusBounceSeconds > 0f)
+                bounce = StartCoroutine(Bounce(settled, Mathf.Max(settled, settings.FocusPeak), settings.FocusBounceSeconds));
+            else
+                transform.localScale = Vector3.one * settled;
+        }
+
+        private IEnumerator Bounce(float settled, float peak, float duration)
+        {
+            float initial = transform.localScale.x;
+            for (float elapsed = 0f; elapsed < duration && !GameSettings.ReduceMotion; elapsed += Time.unscaledDeltaTime)
+            {
+                float t = elapsed / duration;
+                float scale = t <= 0.5f
+                    ? Mathf.SmoothStep(initial, peak, t * 2f)
+                    : Mathf.SmoothStep(peak, settled, t * 2f - 1f);
+                transform.localScale = Vector3.one * scale;
+                yield return null;
+            }
+            transform.localScale = Vector3.one * settled;
+            bounce = null;
+        }
+
+        private void CancelBounce()
+        {
+            if (bounce == null)
+                return;
+            StopCoroutine(bounce);
+            bounce = null;
         }
     }
 }
