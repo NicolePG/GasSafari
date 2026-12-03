@@ -35,4 +35,51 @@ Diez pruebas PlayMode pasaron y la consola quedó sin errores. Se forzó una ca�
 | W5-5 | 313,3 → 285,1 s | 5 → 5 en todo el nivel, 5 → 3 en el checkpoint final |
 | W6-5 | 308,4 → 291,9 s | 5 → 4, con menos de tres en cualquier checkpoint en la repetición |
 
-Queda por reproducir la caída adicional de W5-5 con el puente activo y por revisar el clipping de avatares, sombreros, fauna, cámara y tienda cubierto por la entrada completa del backlog. La cobertura dinámica de la balsa se limita a los recorridos y maniobras de las pruebas.
+## W5-5 · Caída con el puente de ayuda activo (PV-66)
+
+### Reproducción
+
+En `bots_W5-5.csv`, la tercera reaparición desde el checkpoint 5 (t = 486,25 s) ocurrió con el puente ya activo. La balsa despegó de la rampa en x ≈ 613 con hasta 52° de cabeceo, aterrizó en x ≈ 625,4 a 14 m/s, cerca del extremo bajo del puente, y resbaló más allá. Su centro bajó a y = −45,72, 1,7 m por debajo del agua del tramo de llegada (−44,00), y volvió a subir de lado con 32° de cabeceo y 17° de alabeo. Al subir, una esquina entró en el trigger del abismo, cuyo techo estaba en −46,25.
+
+`CollisionSceneChecks.W5_5_RecordedLandingOnTheHelpBridgeDoesNotRespawn` reproduce ese aterrizaje con la posición y la velocidad registradas, en las cuatro combinaciones de signo de cabeceo y alabeo. Antes del cambio, las cuatro reaparecieron: el fondo de la balsa llegó a −46,27…−46,32 en x ≈ 628,5–629. Los recorridos con bots desde el último checkpoint y el puente activo (`W5_5_BotsFinishOverTheHelpBridge`, semillas 1–3 a ×1 y ×6) no repitieron la reaparición por el abismo. En la semilla 3 a ×1, la balsa quedó en la misma hondonada (fondo −48,03) y volvió al checkpoint por otra vía. La prueba ahora exige llegar a la meta.
+
+### Causa
+
+El puente sigue la pendiente del cauce, 21,3° en W5-5, y su franja de agua sobresalía 3 m del hueco por cada lado. En el extremo bajo, esos 3 m quedaban hasta 1,1 m por debajo del agua del tramo de llegada y formaban una hondonada bajo su superficie. Además, `Abyss` medía su margen de 4 m desde el centro del puente. Con la pendiente, el techo del trigger quedaba a 1,15 m del extremo bajo.
+
+### Corrección
+
+- `BuoyBridgeLevelling` (**Gas Safari / QA / Puentes de boyas: ajustar solapes (M9-09)**) acorta el solape de cada franja inclinada hasta que no se separe más de 0,2 m de la orilla, con un mínimo de 0,5 m. `GreyboxLevel.BuoyBridge` aplica la misma regla al reconstruir. W5-5 pasó de 3,00 a 0,51 m, los seis puentes de W5-2 a 0,50–1,80 m y los dos de W6-5 a 1,50 y 1,80 m. W4-3 es plano y conserva 3 m. Decisión provisional, pendiente de playtest.
+- `Abyss` mide el margen de 4 m desde la pieza más baja del puente. El techo del trigger de W5-5 pasa de −46,25 a −48,12.
+- La hipótesis de una deriva lateral fuera del puente se descartó. Con 8,3 m/s de lado, la balsa se desvió como mucho 4,9 m de los 7 m del medio ancho, y no se añadieron barandas.
+
+### Verificación
+
+Con las dos correcciones pasaron 21 pruebas PlayMode, sin errores en consola:
+
+- `CollisionSceneChecks` completo (18 casos). Los diez triggers de abismo de W4-3, W5-2, W5-5 y W6-5 devuelven la balsa al checkpoint al caer de verdad (0 fallos).
+- Aterrizaje registrado (`W5_5_RecordedLandingOnTheHelpBridgeDoesNotRespawn`). Ninguna de las cuatro combinaciones reaparece. El fondo mínimo de la balsa queda entre −46,54 y −47,25, al menos 0,87 m por encima del techo del trigger (−48,12).
+- Cruce del puente a 8,7 m/s con 8,3 m/s laterales por la izquierda, el centro y la derecha. No hay reapariciones.
+- Bots desde el último checkpoint con el puente activo (`W5_5_BotsFinishOverTheHelpBridge`). Las tres semillas a ×1 y ×6 llegan a la meta sin caídas, con un fondo mínimo de −44,43 a −45,91. La semilla 3 a ×1, que antes quedaba en la hondonada a −48,03, ahora termina a −44,43.
+- Los recorridos completos de `W1LevelBotTests` en W5-2, W5-5 y W6-5 siguen llegando a la meta bajo 1,3 veces el tiempo de plata con los solapes acortados.
+
+## Clipping fuera de los recorridos ensayados (PV-66)
+
+El menú **Gas Safari / QA / Contar peligros por nivel (M9-09)** cuenta los componentes de peligro de cada escena. Los cinco niveles con más peligros son W2-5 (42), W2-1 (41), W6-5 (24), W4-4 (23) y W6-1 (18).
+
+`OffRouteClippingChecks` apaga los bots y lanza la balsa cada 30 m del cauce por los dos carriles exteriores, al 75 % del medio ancho, a 8 y 18 m/s y con el reloj a ×3. Cada lanzamiento dura 50 pasos de física. Donde las paredes quedan más cerca que el ancho del cauce, el carril se acerca al centro de 0,5 en 0,5 m hasta que la balsa sale sin tocar nada. La prueba falla con un cruce del detector de PV-61 o si el cuerpo de la balsa queda más de 0,25 m dentro de un sólido durante tres pasos seguidos. Umbrales: decisión provisional, pendiente de playtest.
+
+| Nivel | Lanzamientos | Carril acercado al centro | Cruces | Penetración máxima del cuerpo |
+|---|---:|---:|---:|---|
+| W2-5 | 89 | 14 | 0 | 0,19 m contra `Pinchos` |
+| W2-1 | 84 | 0 | 0 | 0,06 m contra `Caja_12` |
+| W6-5 | 120 | 102 | 0 | 0,13 m contra `CocodriloDormido_0` |
+| W4-4 | 62 | 58 | 0 | 0,10 m contra `PinchosBajos` |
+| W6-1 | 77 | 66 | 0 | 0,25 m contra `Wall`, en un solo paso |
+
+Las cinco pruebas pasaron. La primera versión medía también colliders hijos que no pertenecen al cuerpo de la balsa. Así quedaron registradas penetraciones de 0,31 a 0,61 m contra la compuerta `Gate` de W6-1 (z ≈ 97–100) y de 0,43 m contra una `Wall` de W6-5 a 18 m/s (z ≈ 97). El cuerpo de la balsa no entró en esos sólidos. Esos colliders son hijos de la balsa con otro Rigidbody. Probablemente son de los avatares sentados, pero no se identificó la pieza. Se revisan con el clipping de avatares.
+
+## Pendiente
+
+- Revisar el clipping de avatares, sombreros, fauna, cámara y tienda cubierto por la entrada completa del backlog. El primer indicio está en la compuerta de W6-1 y la pared de W6-5 de la sección anterior.
+- La cobertura dinámica de la balsa se limita a los recorridos de los bots, las maniobras de las pruebas dirigidas y los lanzamientos por los carriles exteriores en cinco niveles.

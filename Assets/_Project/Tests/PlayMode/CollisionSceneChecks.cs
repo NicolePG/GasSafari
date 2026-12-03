@@ -126,6 +126,199 @@ namespace GasSafari.Tests
             }
         }
 
+        // M9-09: en los recorridos con bots, la tercera caída de W5-5 llegó con el puente ya activo, justo pasado su extremo
+        // de bajada (x 632,7) y con la balsa a 8,7 m/s hacia delante y 8,3 m/s de lado. Se cruza el puente centrado y por
+        // ambos lados, y se sigue la balsa por el tobogán hasta pasar el final del trigger del abismo.
+        [UnityTest]
+        public IEnumerator W5_5_HelpBridgeCarriesTheRaftPastTheAbyss()
+        {
+            yield return Load(W5_5);
+            var checkpoints = Object.FindFirstObjectByType<CheckpointSystem>();
+            var abyss = Object.FindFirstObjectByType<Abyss>();
+            yield return Drop(abyss, checkpoints);
+            yield return new WaitForSecondsRealtime(2.1f);
+            yield return Drop(abyss, checkpoints);
+            Assert.IsTrue(abyss.HelpActive, "El segundo descenso habilita el puente");
+            yield return new WaitForSecondsRealtime(2.1f);
+
+            var bridge = System.Array.Find(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None), t => t.name == "PuenteBoyas" &&
+                Mathf.Abs(t.position.x - abyss.transform.position.x) < 0.1f && Mathf.Abs(t.position.z - abyss.transform.position.z) < 0.1f);
+            Assert.IsNotNull(bridge);
+            var water = bridge.Find("Agua");
+            float halfLength = water.localScale.z * 0.5f - 3f;
+            float halfWidth = water.localScale.x * 0.5f;
+            var body = level.Raft.Body;
+            int respawns = 0;
+            void CountRespawn(RaftController raft) => respawns++;
+            checkpoints.RaftRespawned += CountRespawn;
+            var failures = new List<string>();
+            var trigger = abyss.GetComponent<BoxCollider>();
+            var course = Vector3.ProjectOnPlane(bridge.forward, Vector3.up).normalized;
+            float triggerEnd = trigger.size.z * 0.5f;
+            float triggerTop = trigger.bounds.max.y;
+            for (float along = 0f; along <= triggerEnd + 4f; along += 2f)
+            {
+                var probe = abyss.transform.position + course * along;
+                string height = WaterSurface.TryGetHeight(probe, out float y) ? y.ToString("F2") : "sin agua";
+                Debug.Log($"M9-09 W5-5 agua a {along:F0} m del centro: {height} (techo del trigger {triggerTop:F2})");
+            }
+            try
+            {
+                for (int side = -1; side <= 1; side++)
+                {
+                    int before = respawns;
+                    var start = bridge.position - bridge.forward * (halfLength - 4f) + Vector3.up * 0.6f;
+                    body.position = start;
+                    body.rotation = bridge.rotation;
+                    body.angularVelocity = Vector3.zero;
+                    body.velocity = bridge.forward * 8.7f + bridge.right * (side * 8.3f);
+                    level.Raft.transform.SetPositionAndRotation(start, bridge.rotation);
+                    Physics.SyncTransforms();
+                    float maxOffset = 0f;
+                    Vector3 last = start;
+                    for (int step = 0; step < 300 && respawns == before; step++)
+                    {
+                        last = body.position;
+                        yield return new WaitForFixedUpdate();
+                        var local = bridge.InverseTransformPoint(body.position);
+                        if (local.z < halfLength)
+                            maxOffset = Mathf.Max(maxOffset, Mathf.Abs(local.x));
+                        if (Vector3.Dot(body.position - abyss.transform.position, course) > triggerEnd + 4f)
+                            break;
+                    }
+                    float past = Vector3.Dot(last - abyss.transform.position, course);
+                    Debug.Log($"M9-09 W5-5 puente lado={side} reapariciones={respawns - before} desvío máximo={maxOffset:F2} de {halfWidth:F2} m, " +
+                              $"última posición {last} a {past:F1} m del centro");
+                    if (respawns > before)
+                    {
+                        body.position = last;
+                        level.Raft.transform.position = last;
+                        yield return Capture("W5-5-puente-caida-lado" + side);
+                        failures.Add($"lado {side}: reaparición con el puente activo a {past:F1} m del centro, y={last.y:F2}");
+                    }
+                    if (level.State != LevelState.Running)
+                        break;
+                    yield return new WaitForSecondsRealtime(2.1f);
+                }
+            }
+            finally
+            {
+                checkpoints.RaftRespawned -= CountRespawn;
+            }
+            Assert.IsEmpty(failures, string.Join(", ", failures));
+        }
+
+        // M9-09: recorrido real del último tramo de W5-5 con el puente de ayuda activo. Los bots salen del último checkpoint
+        // con el reloj a x1; cualquier reaparición desde el abismo antes de la meta es la caída a corregir.
+        [UnityTest, Timeout(120000)]
+        public IEnumerator W5_5_BotsFinishOverTheHelpBridge([Values(1, 2, 3)] int seed, [Values(1, 6)] int speed)
+        {
+            yield return Load(W5_5);
+            Random.InitState(seed);
+            var checkpoints = Object.FindFirstObjectByType<CheckpointSystem>();
+            var abyss = Object.FindFirstObjectByType<Abyss>();
+            yield return Drop(abyss, checkpoints);
+            yield return new WaitForSecondsRealtime(2.1f);
+            yield return Drop(abyss, checkpoints);
+            Assert.IsTrue(abyss.HelpActive);
+            yield return new WaitForSecondsRealtime(2.1f);
+
+            var last = checkpoints.Active[checkpoints.Active.Count - 1].transform;
+            var body = level.Raft.Body;
+            var start = last.position + Vector3.up * 0.5f;
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.position = start;
+            body.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(last.forward, Vector3.up), Vector3.up);
+            level.Raft.transform.SetPositionAndRotation(start, body.rotation);
+            Physics.SyncTransforms();
+            foreach (var avatar in level.Avatars)
+                avatar.GetComponent<BotBrain>().enabled = true;
+            Services.TimeController.SetBaseScale(speed);
+
+            var colliders = level.Raft.GetComponentsInChildren<Collider>();
+            int falls = abyss.Falls;
+            float lowest = float.PositiveInfinity;
+            Vector3 lastPosition = body.position;
+            var notes = new List<string>();
+            float deadline = Time.realtimeSinceStartup + 90f;
+            while (level.State == LevelState.Running && Time.realtimeSinceStartup < deadline)
+            {
+                float bottom = float.PositiveInfinity;
+                foreach (var collider in colliders)
+                    if (collider.enabled && !collider.isTrigger)
+                        bottom = Mathf.Min(bottom, collider.bounds.min.y);
+                var position = body.position;
+                yield return new WaitForFixedUpdate();
+                if (abyss.Falls > falls)
+                {
+                    falls = abyss.Falls;
+                    notes.Add($"caída en {position} con fondo y={bottom:F2}, v={body.velocity}");
+                    body.position = position;
+                    level.Raft.transform.position = position;
+                    yield return Capture($"W5-5-ayuda-caida-{seed}-x{speed}-{notes.Count}");
+                }
+                lowest = Mathf.Min(lowest, bottom);
+                lastPosition = position;
+            }
+            Services.TimeController.SetBaseScale(1f);
+            Debug.Log($"M9-09 W5-5 bots semilla={seed} x{speed} estado={level.State} caídas={notes.Count} fondo mínimo={lowest:F2} " +
+                      $"techo del trigger={abyss.GetComponent<BoxCollider>().bounds.max.y:F2} última={lastPosition}");
+            foreach (var note in notes)
+                Debug.Log("M9-09 W5-5 " + note);
+            Assert.IsEmpty(notes, string.Join(", ", notes));
+            Assert.AreEqual(LevelState.Finished, level.State, "Los bots llegan a la meta sin reaparecer");
+        }
+
+        // M9-09: aterrizaje registrado de la tercera caída de bots_W5-5.csv (t 485,372, puente activo): la balsa toca el
+        // extremo bajo del puente a 14 m/s con 17° de cabeceo y 16° de alabeo, resbala bajo el borde del tramo siguiente y su
+        // esquina entraba en el trigger del abismo. Se repite con ambos signos de cabeceo y de alabeo.
+        [UnityTest]
+        public IEnumerator W5_5_RecordedLandingOnTheHelpBridgeDoesNotRespawn([Values(-1, 1)] int pitchSign, [Values(-1, 1)] int rollSign)
+        {
+            yield return Load(W5_5);
+            var checkpoints = Object.FindFirstObjectByType<CheckpointSystem>();
+            var abyss = Object.FindFirstObjectByType<Abyss>();
+            yield return Drop(abyss, checkpoints);
+            yield return new WaitForSecondsRealtime(2.1f);
+            yield return Drop(abyss, checkpoints);
+            Assert.IsTrue(abyss.HelpActive);
+            yield return new WaitForSecondsRealtime(2.1f);
+
+            var body = level.Raft.Body;
+            var colliders = level.Raft.GetComponentsInChildren<Collider>();
+            var start = new Vector3(625.39f, -43.216f, 205.69f);
+            var rotation = Quaternion.Euler(17f * pitchSign, 90f, 16.3f * rollSign);
+            body.position = start;
+            body.rotation = rotation;
+            body.angularVelocity = Vector3.zero;
+            body.velocity = new Vector3(11.28f, -9.91f, -3.17f);
+            level.Raft.transform.SetPositionAndRotation(start, rotation);
+            Physics.SyncTransforms();
+            int falls = abyss.Falls;
+            float lowest = float.PositiveInfinity;
+            Vector3 before = start;
+            for (int step = 0; step < 150 && abyss.Falls == falls && level.State == LevelState.Running; step++)
+            {
+                before = body.position;
+                foreach (var collider in colliders)
+                    if (collider.enabled && !collider.isTrigger)
+                        lowest = Mathf.Min(lowest, collider.bounds.min.y);
+                yield return new WaitForFixedUpdate();
+            }
+            float top = abyss.GetComponent<BoxCollider>().bounds.max.y;
+            bool fell = abyss.Falls > falls;
+            Debug.Log($"M9-09 W5-5 aterrizaje cabeceo={pitchSign} alabeo={rollSign} caída={fell} fondo mínimo={lowest:F2} " +
+                      $"techo del trigger={top:F2} última={before}");
+            if (fell)
+            {
+                body.position = before;
+                level.Raft.transform.position = before;
+                yield return Capture($"W5-5-aterrizaje-caida-{pitchSign}-{rollSign}");
+            }
+            Assert.IsFalse(fell, $"La balsa reapareció desde el abismo con el puente activo (fondo {lowest:F2}, techo {top:F2})");
+        }
+
         private bool returned;
 
         private IEnumerator Drop(Abyss abyss, CheckpointSystem checkpoints)

@@ -34,7 +34,12 @@ namespace GasSafari.Hazards
                 return;
             var box = GetComponent<BoxCollider>();
             float top = transform.TransformPoint(box.center).y + box.size.y * 0.5f * transform.lossyScale.y;
-            float maxTop = helpBridge.transform.position.y - BRIDGE_CLEARANCE;
+            // El puente sigue la pendiente del cauce (21° en W5-5): el margen se mide desde su extremo más bajo. Medido desde
+            // el centro, el trigger quedaba 1,15 m bajo ese extremo y la esquina de una balsa que resbalaba de él lo tocaba (M9-09).
+            float lowest = helpBridge.transform.position.y;
+            foreach (var part in helpBridge.GetComponentsInChildren<Transform>(true))
+                lowest = Mathf.Min(lowest, part.position.y);
+            float maxTop = lowest - BRIDGE_CLEARANCE;
             if (top > maxTop)
                 transform.position += Vector3.down * (top - maxTop);
         }

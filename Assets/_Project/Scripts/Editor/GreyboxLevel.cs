@@ -647,7 +647,7 @@ namespace GasSafari.Editor
             strip.layer = GameLayers.Water;
             strip.transform.SetParent(root.transform, false);
             strip.transform.localPosition = new Vector3(0f, -0.1f, 0f);
-            strip.transform.localScale = new Vector3(width, 0.2f, length + 6f);
+            strip.transform.localScale = new Vector3(width, 0.2f, length + 2f * BuoyBridgeLevelling.OverlapFor(root.transform.forward));
             strip.GetComponent<MeshRenderer>().sharedMaterial = Find("Water").GetComponent<Renderer>().sharedMaterial;
 
             var buoyMaterial = new Material(Shader.Find("GasSafari/SG_Toon"));
