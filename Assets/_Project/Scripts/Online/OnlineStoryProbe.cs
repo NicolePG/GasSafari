@@ -94,6 +94,14 @@ namespace GasSafari.Online
                 Finish(outcome, "selection unavailable: seat " + session.Match.LocalSeat);
                 yield break;
             }
+            int abilityRound = OnlineAbilityProbe.RoundFromArgs();
+            if (abilityRound > 0)
+            {
+                session.Match.SelectCharacter(OnlineAbilityProbe.CharacterIndex(OnlineAbilityProbe.GuestCharacter(abilityRound)));
+                File.WriteAllText(stage, "character requested: " + OnlineAbilityProbe.GuestCharacter(abilityRound));
+                yield return OnlineAbilityProbe.WatchGuest(session, folder, deadline, abilityRound);
+                yield break;
+            }
             Click("ChooseCharacter");
             File.WriteAllText(stage, "character confirmed: seat " + session.Match.LocalSeat);
             if (Array.IndexOf(Environment.GetCommandLineArgs(), VisualArgument) >= 0)

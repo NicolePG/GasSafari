@@ -355,3 +355,25 @@ Ambas instancias registraron animación y sonido de habilidad de los cinco anima
 4. Para aislar la red de la balsa y avatares, usa `TEST_Online_Raft` y el ejecutable de `Builds/PV-52-Raft` con los pasos de las secciones anteriores.
 
 Se usó `execute_code` solo para cancelar un Test Runner huérfano que bloqueaba la compilación. Las primeras llamadas buscaron `CancelRun` en la API interna. La cancelación marcó `TestJobData.isRunning` como falso, retiró la entrada activa de `TestJobDataHolder.TestRuns` e invocó `TestRunnerService.OnError` para liberar el estado de MCP.
+
+## M8-03 · Habilidades durante una carrera online (PV-68)
+
+`OnlineAbilityWindowsTests` crea una sala real con Lobby y Relay. El editor es el anfitrión y `Builds/PV-66` (Development Build de Windows) se une como invitado con `-gasSafariAbilityTrial <ronda>`. Las dos instancias cargan el nivel por el flujo normal de Historia. Los demás asientos son bots y el anfitrión los apaga para que no muevan la balsa.
+
+En cada paso, `OnlineAbilityProbe` coloca la balsa y escribe `<paso>.go`. El jugador del paso pulsa F con un teclado virtual: el anfitrión con Alex y Gloria, el invitado con Melman y Julien. Las dos instancias miden durante 5 s y escriben `<paso>-host.result` y `<paso>-guest.result`. Cada paso exige oír su sonido de habilidad en la instancia, ver su efecto y cero errores de consola. Ronda 1 en W3-4: Alex (anfitrión) y Melman (invitado). Ronda 2 en W2-4: Gloria y Julien. Ronda 3 en W2-1: Alex y Melman. Ningún nivel tiene a la vez fauna y obstáculos frágiles. Los informes están en `Screenshots/M8-03/ronda<N>-<fecha>/`.
+
+| Paso | Efecto en el anfitrión | Efecto en el invitado | Sonido |
+|---|---|---|---|
+| Rugido sobre fauna (W3-4) | La balsa se aleja del cocodrilo de 4,93 a 9,00 m y el cocodrilo pasa a `Retreating` | De 7,51 a 9,29 m | Ambos |
+| Rugido sobre obstáculo (W2-1) | `Caja_0` se rompe y queda inactiva | `Caja_0` inactiva, replicada | Ambos |
+| Cuello Gancho (W3-4) | Marty sale al agua y vuelve a su asiento | Marty fuera y luego sentado | Ambos |
+| Panzazo en el Gran Remolino (W2-4, radio 15 m) | De 11,38 a 22,05 m del centro e inmune al remolino | De 10,45 a 21,81 m | Ambos |
+| Fiesta Real (W2-4) | Medidor de 0,00 a 1,00, multiplicador de ganancia 2,0 | Medidor de 0,00 a 1,00 | Ambos |
+
+Correcciones de la prueba, sin cambios de juego:
+
+- En línea, la tripulación son los avatares de `NetworkCrew`. La sonda tiraba al agua un avatar del `LevelManager` que no estaba en la balsa.
+- Un golpe de 3 m/s hacia la derecha de la balsa dejaba a Marty sobre la cubierta cuando se sentaba a la izquierda, y `AvatarSwim` lo devolvía a su asiento, como corresponde. Ahora sale hacia afuera desde su asiento a 7 m/s, como `AvatarFall.Knockoff`.
+- El primer intento de la ronda 1, justo después de compilar, no vio la selección de Melman en 55 s. Se repitió sin cambios y pasó.
+
+Para repetirla, compila el Development Build en `Builds/PV-66` y ejecuta las tres pruebas `OnlineAbilityWindowsTests` por su nombre (son `Explicit`).
