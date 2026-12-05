@@ -87,6 +87,11 @@ namespace GasSafari.Online
                 yield break;
             }
             File.WriteAllText(stage, "connected");
+            if (reconnect && Array.IndexOf(Environment.GetCommandLineArgs(), OnlineReconnectProbe.RelaunchArgument) >= 0)
+            {
+                yield return OnlineReconnectProbe.WatchGuest(session, code, folder, deadline, relaunched: true);
+                yield break;
+            }
             float selectionDeadline = Mathf.Min(deadline, Time.realtimeSinceStartup + 20f);
             yield return WaitUntil(() => FindButton("ChooseCharacter")?.interactable == true, selectionDeadline);
             if (FindButton("ChooseCharacter")?.interactable != true)

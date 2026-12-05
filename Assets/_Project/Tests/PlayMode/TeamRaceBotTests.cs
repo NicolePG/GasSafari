@@ -87,7 +87,6 @@ namespace GasSafari.Tests
                 problems.Add("la reaparición de la Naranja reinició los peligros del nivel (OnRespawn global)");
             if (mode.Checkpoints.IndexOf(orange) != 0)
                 problems.Add("la Naranja tiene checkpoint " + mode.Checkpoints.IndexOf(orange));
-            yield return Unload();
             Assert.IsEmpty(problems, string.Join("; ", problems));
         }
 
@@ -143,8 +142,6 @@ namespace GasSafari.Tests
             }
             if (levelFinishedEvents != 0)
                 problems.Add($"{id}: la carrera contó como nivel terminado");
-            EndlessTestRig.SetSpeed(1f);
-            yield return Unload();
             Assert.IsEmpty(problems, string.Join("; ", problems));
         }
 
@@ -178,7 +175,7 @@ namespace GasSafari.Tests
         private void CheckCameras(string id, List<string> problems)
         {
             var split = mode.Split;
-            if (split == null || !split.IsSplit)
+            if (split == null || !split.IsSplit || split.LeftCamera == null)
             {
                 problems.Add($"{id}: no hay pantalla dividida");
                 return;
@@ -187,9 +184,11 @@ namespace GasSafari.Tests
                 problems.Add($"{id}: las cámaras no dividen la pantalla en dos mitades");
             var leftBrain = split.LeftCamera.GetComponent<CinemachineBrain>();
             var rightBrain = split.RightCamera.GetComponent<CinemachineBrain>();
-            if (leftBrain.ActiveVirtualCamera?.VirtualCameraGameObject != split.LeftRig.Vcam.gameObject)
+            if (leftBrain == null || split.LeftRig == null || split.LeftRig.Vcam == null ||
+                leftBrain.ActiveVirtualCamera?.VirtualCameraGameObject != split.LeftRig.Vcam.gameObject)
                 problems.Add($"{id}: la mitad izquierda no usa la cámara de la Azul");
-            if (rightBrain.ActiveVirtualCamera?.VirtualCameraGameObject != split.RightRig.Vcam.gameObject)
+            if (rightBrain == null || split.RightRig == null || split.RightRig.Vcam == null ||
+                rightBrain.ActiveVirtualCamera?.VirtualCameraGameObject != split.RightRig.Vcam.gameObject)
                 problems.Add($"{id}: la mitad derecha no usa la cámara de la Naranja");
             for (int team = 0; team < 2; team++)
             {
@@ -230,9 +229,15 @@ namespace GasSafari.Tests
                     mode = ModeDirector.Attach(LevelManager.Current, ProgressionRules.MODE_TEAM_RACE) as TeamRaceMode;
             };
             SceneManager.sceneLoaded += hook;
-            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
-                $"Assets/_Project/Scenes/Juego/Niveles/{scene}.unity", new LoadSceneParameters(LoadSceneMode.Additive));
-            SceneManager.sceneLoaded -= hook;
+            try
+            {
+                yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                    $"Assets/_Project/Scenes/Juego/Niveles/{scene}.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= hook;
+            }
             yield return null;
             Assert.IsNotNull(mode, "ModeDirector pone TeamRaceMode en una pista compatible");
             Assert.IsTrue(mode.IsReady, "el modo creó las dos balsas");
@@ -256,31 +261,39 @@ namespace GasSafari.Tests
             Assert.AreEqual(LevelState.Running, level.State, "la carrera empieza");
         }
 
-        private IEnumerator Unload()
+        [UnityTearDown]
+        public IEnumerator Unload()
         {
+            if (sceneName == null)
+                yield break;
             EndlessTestRig.SetSpeed(1f);
             GameEvents.OnLevelFinished -= CountFinish;
             GameEvents.OnRespawn -= CountRespawn;
-            var rafts = new List<GameObject>();
+            var raceObjects = new List<GameObject>();
             if (mode != null)
             {
                 foreach (var raft in mode.Rafts)
                 {
-                    if (raft != null)
-                        rafts.Add(raft.gameObject);
+                    if (raft == null)
+                        continue;
+                    raceObjects.Add(raft.gameObject);
+                    foreach (var seat in raft.GetComponent<RaftSeats>().Crew)
+                        raceObjects.Add(seat.gameObject);
                 }
             }
             // Primero la escena (cámaras y HUD), después balsas y animales, que quedaron en la escena de la prueba.
             var scene = SceneManager.GetSceneByName(sceneName);
-            if (scene.IsValid())
+            if (scene.IsValid() && scene.isLoaded)
                 yield return SceneManager.UnloadSceneAsync(scene);
-            foreach (var avatar in Object.FindObjectsByType<PlayerAvatar>(FindObjectsSortMode.None))
-                Object.Destroy(avatar.gameObject);
-            foreach (var raft in rafts)
-                Object.Destroy(raft);
+            foreach (var raceObject in raceObjects)
+                if (raceObject != null)
+                    Object.Destroy(raceObject);
             yield return null;
-            Services.Session.ClearPlayers();
-            Services.Session.RunMode = ProgressionRules.MODE_STORY;
+            if (Services.IsReady)
+            {
+                Services.Session.ClearPlayers();
+                Services.Session.RunMode = ProgressionRules.MODE_STORY;
+            }
             TeamRaceSeries.Reset();
             string dir = System.IO.Path.GetDirectoryName(savePath);
             if (System.IO.Directory.Exists(dir))

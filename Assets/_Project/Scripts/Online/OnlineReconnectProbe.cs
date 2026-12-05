@@ -15,6 +15,8 @@ namespace GasSafari.Online
 {
     public static class OnlineReconnectProbe
     {
+        public const string RelaunchArgument = "-gasSafariReconnectRelaunch";
+
         public static void DriveHost(PlayerAvatar avatar) => RaftSpawner.AttachBot(avatar,
             new PlayerSlot(0, avatar.PlayerColor, null, null) { IsBot = true, Character = avatar.Character });
 
@@ -29,9 +31,10 @@ namespace GasSafari.Online
             return null;
         }
 
-        internal static IEnumerator WatchGuest(NetSession session, string code, string folder, float deadline)
+        internal static IEnumerator WatchGuest(NetSession session, string code, string folder, float deadline, bool relaunched = false)
         {
-            bool resumed = false;
+            bool resumed = relaunched;
+            bool teamViewRecorded = false;
             float nextMemorySample = 0f;
             string memoryPath = Path.Combine(folder, "guest-unity-memory.csv");
             LevelManager previous = null;
@@ -68,6 +71,11 @@ namespace GasSafari.Online
                         File.AppendAllText(memoryPath, FormattableString.Invariant($"{level.Data.id},{reservedMiB:F1}\n"));
                     }
                     var crew = level != null && level.Raft != null ? LocalCrew() : null;
+                    if (relaunched && !teamViewRecorded && crew != null && OnlineTeamRaceProbe.RaceRunning(0))
+                    {
+                        File.WriteAllText(Path.Combine(folder, "reconnect.team"), OnlineTeamRaceProbe.Describe());
+                        teamViewRecorded = true;
+                    }
                     if (level != null && level != previous && level.State == LevelState.Running && crew != null)
                     {
                         previous = level;

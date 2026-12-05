@@ -385,7 +385,7 @@ Para repetirla, compila el Development Build en `Builds/PV-66` y ejecuta las tre
 1. En Unity 2022.3.62f2, abre `Assets/_Project/Scenes/Juego/00_Boot.unity` y pulsa **Play**. Desde la raíz del repo, abre el Development Build de la misma revisión:
 
    ```powershell
-   & './Builds/PV-72-Team/GasSafari.exe' -gasSafariProfile team-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
+   & './Builds/PV-73-Team/GasSafari.exe' -gasSafariProfile team-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
    ```
 
 2. En el editor, entra en **Jugar → Historia → Crear sala online** y vuelve a pulsar **Crear sala online**. Con las flechas de la fila **Modo**, cambia a **Modo: Carrera por Equipos**. La fila de nivel pasa a **Pistas: …** con 3 pistas. Pulsa **Sortear pistas** si quieres otras.
@@ -394,13 +394,13 @@ Para repetirla, compila el Development Build en `Builds/PV-66` y ejecuta las tre
 5. Comprueba la cámara. El editor sigue a la balsa Azul y el ejecutable a la Naranja, sin pantalla dividida. Arriba se ven los dos recuadros de equipo con su puesto y sus victorias, y abajo los paneles de los 4 animales. Pulsa **Espacio** en el ejecutable: su animal se tira un pedo en la balsa Naranja, en las dos ventanas.
 6. Corre la pista hasta la meta. Si una balsa se hunde o cae, reaparece sola en su último checkpoint en las dos ventanas. La primera balsa que cruza la meta gana. Las dos instancias muestran **¡Gana el Equipo …!** y, después, el mismo panel de la serie: ganador, marcador y tiempo de la pista.
 7. En el ejecutable, el botón muestra **Esperando al anfitrión…**. En el editor, pulsa **Siguiente pista (2/3)**. Las dos instancias cargan la pista siguiente sin pasar por la sala. Al terminar la serie (2 victorias), **Volver a la sala** en el editor lleva a los dos a la sala con el mismo código.
-8. Relevo por bot. Durante una pista, en el ejecutable pulsa **Esc → Salir de la sala → Sí**. En el editor, el animal del invitado sigue en la balsa Naranja con un bot. Vuelve a unirte con el mismo código y perfil: el invitado recupera su animal en la balsa Naranja.
+8. Durante una pista, cierra la ventana del ejecutable. En el editor, un bot toma el animal del invitado en la balsa Naranja y el reloj sigue avanzando. Abre de nuevo el ejecutable con el mismo perfil y vuelve a unirte con el mismo código. Comprueba que el invitado recupera su animal y que su cámara sigue la balsa Naranja.
 
 Si falla un paso, anota la instancia, la pista, el paso y la primera línea de error de la consola del editor o de `guest.log`.
 
 ### Prueba automática
 
-`OnlineTeamRaceWindowsTests.EditorAndBuildRaceW1_3InTeams` (PlayMode, `Explicit`) usa Lobby y Relay. El editor crea la sala, elige Equipos y fija W1-3 en las 3 carreras. Después abre `Builds/PV-72-Team/GasSafari.exe` como invitado con `-gasSafariTeamTrial`. El anfitrión queda en Azul y el invitado en Naranja. La prueba comprueba lo siguiente:
+`OnlineTeamRaceWindowsTests.EditorAndBuildRaceW1_3InTeams` (PlayMode, `Explicit`) usa Lobby y Relay. El editor crea la sala, elige Equipos y fija W1-3 en las 3 carreras. Después abre `Builds/PV-73-Team/GasSafari.exe` como invitado con `-gasSafariTeamTrial`. El anfitrión queda en Azul y el invitado en Naranja. La prueba comprueba lo siguiente:
 
 - Las dos instancias ven 2 balsas y 4 animales, y cada cámara sigue la balsa de su equipo.
 - Llega al anfitrión el pedo del invitado en la balsa Naranja.
@@ -409,8 +409,8 @@ Si falla un paso, anota la instancia, la pista, el paso y la primera línea de e
 - La carrera 2 carga en las dos instancias.
 - El invitado termina con 0 errores de consola. El editor falla la prueba con cualquier error.
 
-Los archivos quedan en `Builds/PV-72-Team/team-<fecha>/`: `team.stage`, `team.outcome`, `host-race0.txt`, `host-results.txt` y `guest.log`.
+Los archivos de la carrera quedan en `Builds/PV-73-Team/team-<fecha>/`. `team.outcome` y `host-results.txt` registraron la victoria de Naranja en 174,20 s el 2026-12-05. El invitado cargó la segunda carrera sin errores.
 
-`OnlineTeamRaceWindowsTests.GuestReclaimsItsOrangeAvatarMidRace` repite M8-05 en la balsa Naranja. El invitado sale a mitad de W1-3 y un bot toma su animal sin detener el reloj. Al volver con el mismo código, recupera el mismo animal y cupo, la balsa sigue cinemática y su cámara vuelve a la Naranja. Al cerrar el anfitrión, el invitado ve el aviso localizado. Si el invitado vuelve antes de recibir la sala, el estado de la carrera le indica que es por equipos y ata las dos balsas en ese momento. Los archivos quedan en `Builds/PV-72-Team/team-rejoin-<fecha>/`.
+`OnlineTeamRaceWindowsTests.GuestReclaimsItsOrangeAvatarMidRace` cierra la segunda ventana durante W1-3 y vuelve a lanzar el ejecutable con el mismo perfil y código. Un bot toma a Marty en el cupo 1 de la balsa Naranja mientras avanza el reloj. El invitado vuelve al mismo animal y cupo, recupera el control y la cámara de Naranja, y ve el aviso localizado cuando el anfitrión cierra la sala. `W1-3.initial`, `W1-3.resumed`, `reconnect.team` y los dos registros del invitado quedan en `Builds/PV-73-Team/team-rejoin-<fecha>/`.
 
 Desde PV-72, `OnlineStoryWindowsTests`, `OnlineReconnectWindowsTests` y `OnlineHazardWindowsTests` usan `Builds/PV-72-Team`. El mensaje de sala cambió, así que los builds anteriores ya no se conectan con el editor actual.

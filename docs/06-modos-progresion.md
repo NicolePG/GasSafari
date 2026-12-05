@@ -128,6 +128,7 @@ Decisiones provisionales, pendientes de playtest (M7-04, 2026-11-23):
   - El anfitrión simula las dos balsas, los checkpoints, las reapariciones, la meta y la serie. El invitado recibe el ganador y el marcador 10 veces por segundo, con el resto del estado de la carrera.
   - En el panel de la serie, solo el anfitrión pulsa "Siguiente pista" (el invitado ve "Esperando al anfitrión…") y la pista siguiente se carga para los dos sin volver a la sala. Al terminar la serie, "Volver a la sala" lleva a todos a la sala. El invitado puede salir con "Salir de la sala".
   - Si un jugador se desconecta, un bot toma su animal en su balsa (M8-05) y puede recuperarlo con el mismo código mientras dure la pista. Al pasar a la pista siguiente su animal sigue con el bot hasta que vuelva a unirse.
+- **M8-06 HECHA (2026-12-05).** En W1-3, el editor y el Development Build de Windows compartieron el resultado y cargaron la segunda carrera. Cerrar y volver a abrir la ventana del invitado confirmó el relevo por bot y la recuperación del mismo animal y cámara en Naranja sin reiniciar el reloj. [Pruebas y build](13-prueba-online.md#m8-06--carrera-por-equipos-online).
 
 ## 2. Progresión
 
