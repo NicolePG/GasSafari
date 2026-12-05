@@ -185,7 +185,7 @@ namespace GasSafari.Modes
         {
             hud = new GameObject("TeamRaceHud").AddComponent<TeamRaceHud>();
             hud.transform.SetParent(transform, false);
-            hud.Bind(this);
+            hud.Bind(this, Level);
             RefreshDistances();
         }
 

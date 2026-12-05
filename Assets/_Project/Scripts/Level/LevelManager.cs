@@ -47,6 +47,8 @@ namespace GasSafari.Level
         public static LevelManager Current { get; private set; }
 
         public LevelData Data => data;
+        internal FinishGate FinishGate => finishGate;
+        internal CheckpointSystem Checkpoints => checkpoints;
         public RaftSpawner Spawner => spawner;
         // Begin ya creó la balsa (un modo puede llamarlo antes de Start con otros jugadores, como Carrera por Equipos).
         public bool HasBegun => hasBegun;

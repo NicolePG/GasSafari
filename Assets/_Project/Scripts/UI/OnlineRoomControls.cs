@@ -66,7 +66,7 @@ namespace GasSafari.UI
                 candidate = selected > 0 ? characters[selected - 1] :
                     LobbyScreen.NextCharacter(characters, null, 1, IsTaken);
 
-            lobby.ShowOnlinePreview(preview, candidate, Mathf.Max(0, seat));
+            lobby.ShowOnlinePreview(preview, candidate, seat);
             bool canChoose = canEdit && seat >= 0;
             previous.interactable = next.interactable = canChoose;
             bool confirmed = selected > 0 && candidate == characters[selected - 1];

@@ -278,6 +278,8 @@ hud.no_gas,Sin gas,No gas,Ping automático con gas menor a 10 % | Unity: Strings
 hud.abyss,¡Abismo adelante!,Abyss ahead!,Texto de evento 30 m antes de cada abismo (H22) | Unity: Strings_es
 hud.mangos,Mangos {0}/{1},Mangos {0}/{1},HUD arriba a la derecha | Unity: Strings_es
 hud.checkpoint_progress,Checkpoint {0}/{1},Checkpoint {0}/{1},HUD arriba a la derecha | Unity: Strings_es
+hud.course_percent,{0}%,{0}%,Porcentaje de avance de la balsa en Carrera por Equipos
+hud.level_cleared,¡Nivel superado!,Level cleared!,Aviso al cruzar la meta
 hud.player_tag,J{0},P{0},Etiqueta de jugador en la esquina (J1..J4 / P1..P4)
 hud.medkit,Botiquín,Medkit,Uso del Botiquín de Melman
 hud.medkit_used,Botiquín usado,Medkit used,Ya se usó en este checkpoint

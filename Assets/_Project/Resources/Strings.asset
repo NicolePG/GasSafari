@@ -850,6 +850,12 @@ MonoBehaviour:
   - key: hud.checkpoint_progress
     text: Checkpoint {0}/{1}
     en: Checkpoint {0}/{1}
+  - key: hud.course_percent
+    text: '{0}%'
+    en: '{0}%'
+  - key: hud.level_cleared
+    text: "\xA1Nivel superado!"
+    en: Level cleared!
   - key: hud.player_tag
     text: J{0}
     en: P{0}

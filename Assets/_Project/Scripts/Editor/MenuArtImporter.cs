@@ -16,7 +16,7 @@ namespace GasSafari.Editor
         private const string TARGET = "Assets/_Project/Art/UI/";
         private const string FONT_PATH = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
-        private static readonly string[] Folders = { "Kit", "Icons", "Portraits", "CharacterSelect", "Logo", "WorldMap", "Loading" };
+        private static readonly string[] Folders = { "Kit", "Icons", "CharacterSelect", "Logo", "WorldMap", "Loading" };
 
         // Bordes 9-slice del README (px, orden L / T / R / B).
         private static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4>
@@ -41,6 +41,7 @@ namespace GasSafari.Editor
 
             foreach (string path in imported)
                 Configure(path);
+            imported.AddRange(CharacterPortraitBuilder.Generate());
             AssetDatabase.SaveAssets();
 
             var sprites = new List<Sprite>();
@@ -84,7 +85,7 @@ namespace GasSafari.Editor
             }
         }
 
-        private static void Configure(string path)
+        internal static void Configure(string path)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null)

@@ -25,6 +25,13 @@ namespace GasSafari.UI
 
         private void Awake()
         {
+            if (label != null)
+                label.gameObject.SetActive(false);
+        }
+
+        internal void Configure(TMP_Text text)
+        {
+            label = text;
             label.gameObject.SetActive(false);
         }
 

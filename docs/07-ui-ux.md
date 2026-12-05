@@ -45,6 +45,7 @@ Boot ─▶ Splash (logo, 2 s, saltable) ─▶ Pantalla de título ("Pulsa cual
 | Arriba al centro | Cronómetro + medidor de equipo (barra que brilla al llegar a 100 con "¡SÚPER PEDO LISTO!") |
 | Arriba a la izquierda | 4 iconos de cámaras de aire (verde sana, gris reventada, escudo azul si hay coco) |
 | Arriba a la derecha | Mangos dorados del nivel 0/3 y checkpoint actual |
+| Debajo del checkpoint actual | Barra de distancia sobre el cauce, con una balsa, marcas de los checkpoints activos y bandera de meta. En Carrera por Equipos va debajo del panel de cada equipo local o del equipo propio online, con porcentaje. La ubicación y el tamaño son una decisión provisional, pendiente de playtest. |
 | Esquinas inferiores (una por jugador) | Retrato del personaje con el color del jugador, barra de gas, icono de habilidad con recarga radial, uso de Botiquín (Melman) |
 | Sobre cada animal | Anillo de gas del color del jugador, pings |
 | Centro (eventos) | "¡SYNC x2!", "¡SYNC x4!", cuenta 3-2-1 "¡YA!", nombre de sinergia, "CHECKPOINT" |
@@ -89,6 +90,7 @@ Se muestran según el último dispositivo usado por cada jugador: Xbox, PlayStat
 | hud.superfart_ready | ¡SÚPER PEDO LISTO! |
 | hud.go | ¡YA! |
 | hud.checkpoint | CHECKPOINT |
+| hud.level_cleared | ¡Nivel superado! |
 | hud.no_gas | Sin gas |
 | hud.abyss | ¡Abismo adelante! (30 m antes de cada abismo, con borde rojo de pantalla) |
 | ping.now / wait / left / right | ¡Ahora! / Espera / Gira a la izquierda / Gira a la derecha |

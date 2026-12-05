@@ -26,6 +26,7 @@ namespace GasSafari.UI
         private readonly string[] countdownTexts = new string[MAX_COUNTDOWN_TEXTS];
         private readonly System.Collections.Generic.List<GameObject> playerWidgets = new System.Collections.Generic.List<GameObject>();
         private LevelManager level;
+        private HudCourseProgress course;
 
         public HudEventText EventText => eventText;
         public HudProgress Progress => progress;
@@ -53,7 +54,10 @@ namespace GasSafari.UI
             GameEvents.OnCheckpoint -= OnCheckpoint;
             GameEvents.OnHazardWarning -= OnHazardWarning;
             if (level != null)
+            {
                 level.CountdownTick -= OnCountdownTick;
+                level.StateChanged -= OnStateChanged;
+            }
         }
 
         public void Bind(LevelManager manager)
@@ -65,6 +69,12 @@ namespace GasSafari.UI
             timer.Bind(level, strings);
             chambers.Bind(level);
             progress.Bind(level, checkpoints, strings);
+            if (level.CountsAsLevelFinish && !EndlessLauncher.IsEndlessLevel(level.Data))
+            {
+                course = HudCourseProgress.Create(transform, Vector2.one, new Vector2(-24f, -138f),
+                    UiFactory.Gold, level, level.Raft.transform);
+                level.StateChanged += OnStateChanged;
+            }
             BuildPlayers(level);
 
             level.CountdownTick += OnCountdownTick;
@@ -118,6 +128,14 @@ namespace GasSafari.UI
             var overlay = Instantiate(overlayPrefab, avatar.transform);
             overlay.Bind(avatar, strings);
             playerWidgets.Add(overlay.gameObject);
+        }
+
+        private void OnStateChanged(LevelState state)
+        {
+            if (state != LevelState.Finished || !level.CountsAsLevelFinish)
+                return;
+            course?.Complete();
+            eventText.Show(strings.Get("hud.level_cleared"), true);
         }
 
         // Jugadores 1 y 3 a la izquierda, 2 y 4 a la derecha; los pares suben una fila.

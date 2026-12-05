@@ -32,11 +32,10 @@ namespace GasSafari.UI
 
             var character = target.Character;
             frame.color = target.PlayerColor;
-            portrait.color = character.uiColor;
-            if (character.icon != null)
-                portrait.sprite = character.icon;
-            numberText.SetText("J{0}", playerNumber);
-            if (character.ability != null && character.ability.icon != null)
+            CharacterPortrait.Apply(portrait, character);
+            UiFactory.Place(numberText.rectTransform, new Vector2(0f, 1f), new Vector2(48f, 35f), new Vector2(-6f, 13f));
+            LocalizedText.Bind(numberText, "hud.player_tag", playerNumber);
+            if (character != null && character.ability != null && character.ability.icon != null)
                 abilityIcon.sprite = character.ability.icon;
             medkitIcon.SetActive(medkit != null);
         }

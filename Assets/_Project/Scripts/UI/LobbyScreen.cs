@@ -486,11 +486,15 @@ namespace GasSafari.UI
 
         internal void ShowOnlinePreview(Column column, CharacterData character, int seat)
         {
-            column.Tag.SetLiteral("J" + (seat + 1));
-            column.Tag.Label.color = PlayerColor(seat);
-            column.Ring.sprite = UiFactory.Sprite("Frame_J" + (seat + 1));
+            int displaySeat = Mathf.Max(0, seat);
+            column.Tag.SetKey("hud.player_tag", displaySeat + 1);
+            column.Tag.Label.color = PlayerColor(displaySeat);
+            column.Ring.sprite = UiFactory.Sprite("Frame_J" + (displaySeat + 1));
+            column.Ring.enabled = seat >= 0;
             if (character != null)
                 RenderCharacter(column, character);
+            if (seat < 0 || character == null)
+                CharacterPortrait.Apply(column.Badge, null);
         }
 
         public void SetCharacter(Column column, CharacterData character)
@@ -955,11 +959,13 @@ namespace GasSafari.UI
                 column.Empty.SetActive(!occupied);
                 column.Filled.SetActive(occupied);
                 column.Ring.gameObject.SetActive(occupied);
+                if (!occupied || column.Character == null)
+                    CharacterPortrait.Apply(column.Badge, null);
                 if (!occupied)
                     continue;
 
                 var character = column.Character;
-                column.Tag.SetLiteral("J" + (column.Index + 1));
+                column.Tag.SetKey("hud.player_tag", column.Index + 1);
                 bool partner = IsPartner(column);
                 column.ReadyButton.gameObject.SetActive(!column.IsBot && !partner);
                 column.ReadyBadge.SetActive(column.IsBot || partner);
@@ -990,8 +996,7 @@ namespace GasSafari.UI
 
         private void RenderCharacter(Column column, CharacterData character)
         {
-            column.Badge.sprite = UiFactory.Sprite("Portrait_" + character.id);
-            column.Badge.enabled = column.Badge.sprite != null;
+            CharacterPortrait.Apply(column.Badge, character);
             column.Pose.sprite = UiFactory.Sprite("Select_" + character.id);
             column.Pose.enabled = column.Pose.sprite != null;
             column.Name.SetKey(character.NameKey);

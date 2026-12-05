@@ -105,7 +105,10 @@ namespace GasSafari.Tests
                     foundGas = true;
             }
             Assert.IsTrue(foundGas, "la barra de gas sigue al tanque");
-            Assert.AreEqual(avatar.Character.uiColor, panel.transform.Find("Portrait").GetComponent<UnityEngine.UI.Image>().color);
+            var portrait = panel.transform.Find("Portrait").GetComponent<UnityEngine.UI.Image>();
+            Assert.IsTrue(portrait.enabled);
+            Assert.AreEqual("Portrait_" + avatar.Character.id, portrait.sprite.name);
+            Assert.AreEqual(avatar.PlayerColor, panel.transform.Find("Frame").GetComponent<UnityEngine.UI.Image>().color);
         }
 
         [UnityTest]

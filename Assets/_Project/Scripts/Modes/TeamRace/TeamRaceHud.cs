@@ -1,4 +1,5 @@
 using GasSafari.UI;
+using GasSafari.Level;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,11 +18,13 @@ namespace GasSafari.Modes
 
         private readonly LocalizedText[] teamLines = new LocalizedText[TeamRaceSeries.TEAMS];
         private readonly LocalizedText[] winLines = new LocalizedText[TeamRaceSeries.TEAMS];
+        private readonly HudCourseProgress[] progressBars = new HudCourseProgress[TeamRaceSeries.TEAMS];
         private readonly int[] shownPlace = { -1, -1 };
         private readonly int[] shownWins = { -1, -1 };
         private TeamRaceMode mode;
         private LocalizedText raceLabel;
         private LocalizedText announce;
+        private HudEventText cleared;
         private GameObject results;
         private LocalizedText resultsHeadline;
         private LocalizedText resultsScore;
@@ -37,10 +40,10 @@ namespace GasSafari.Modes
         public string AnnounceText => announce != null ? announce.Label.text : string.Empty;
         public string Headline => resultsHeadline != null ? resultsHeadline.Label.text : string.Empty;
 
-        public void Bind(TeamRaceMode raceMode)
+        internal void Bind(TeamRaceMode raceMode, LevelManager level)
         {
             mode = raceMode;
-            Build();
+            Build(level);
             mode.RaceWon += OnRaceWon;
             Refresh();
         }
@@ -59,7 +62,7 @@ namespace GasSafari.Modes
             return args.Length > 0 ? table.Format(key, args) : table.Get(key);
         }
 
-        private void Build()
+        private void Build(LevelManager level)
         {
             var canvas = UiFactory.CreateCanvas("TeamRaceHudCanvas", 15, transform);
             var root = (RectTransform)canvas.transform;
@@ -81,6 +84,9 @@ namespace GasSafari.Modes
                 UiFactory.Region(teamLines[team].Label.rectTransform, new Vector2(0f, 0.45f), new Vector2(1f, 1f), new Vector4(54f, 0f, 14f, 6f));
                 winLines[team] = UiFactory.Label(box.transform, "Wins", null, 32f, TextAlignmentOptions.Left, UiFactory.Gold, FontStyles.Bold);
                 UiFactory.Region(winLines[team].Label.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.45f), new Vector4(54f, 8f, 14f, 0f));
+                if (mode.Rafts[team] != null)
+                    progressBars[team] = HudCourseProgress.Create(box.transform, new Vector2(team == TeamRaceMode.BLUE ? 0f : 1f, 0f),
+                        new Vector2(0f, -49f), TeamRaceMode.TeamColors[team], level, mode.Rafts[team].transform, true);
             }
 
             var raceBox = UiFactory.Panel(root, "Race", "Panel_Dark");
@@ -92,6 +98,14 @@ namespace GasSafari.Modes
             announce = UiFactory.Label(root, "Announce", null, 120f, TextAlignmentOptions.Center, UiFactory.Gold, FontStyles.Bold).Outlined(0.3f);
             UiFactory.Place(announce.Label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1800f, 220f), new Vector2(0f, 120f));
             announce.gameObject.SetActive(false);
+
+            var clearedRoot = UiFactory.Rect("LevelCleared", root);
+            UiFactory.Place(clearedRoot, new Vector2(0.5f, 0.5f), new Vector2(800f, 75f), new Vector2(0f, 234f));
+            var label = UiFactory.Label(clearedRoot, "Text", "hud.level_cleared", 56f, TextAlignmentOptions.Center,
+                UiFactory.Cream, FontStyles.Bold).Outlined();
+            UiFactory.Stretch(label.Label.rectTransform);
+            cleared = clearedRoot.gameObject.AddComponent<HudEventText>();
+            cleared.Configure(label.Label);
 
             BuildResults(root);
             EnsureEventSystem();
@@ -155,6 +169,8 @@ namespace GasSafari.Modes
             int leader = mode.Winner >= 0 ? mode.Winner : mode.Leader;
             for (int team = 0; team < TeamRaceSeries.TEAMS; team++)
             {
+                if (progressBars[team] != null)
+                    progressBars[team].gameObject.SetActive(!mode.IsOnline || mode.ViewTeam == team);
                 int place = team == leader ? 1 : 2;
                 if (place != shownPlace[team])
                 {
@@ -172,6 +188,9 @@ namespace GasSafari.Modes
 
         private void OnRaceWon(int team)
         {
+            progressBars[team]?.Complete();
+            if (!mode.IsOnline || mode.ViewTeam == team)
+                cleared.Show(Text("hud.level_cleared"), true);
             Refresh();
             announce.gameObject.SetActive(true);
             announce.SetKey("party.winner", Text(TeamRaceMode.TeamKeys[team]));
