@@ -33,7 +33,7 @@ namespace GasSafari.Online
         public IReadOnlyList<LevelData> Levels => levels;
         public int LocalSeat => Roster.SeatOf(manager.LocalClientId);
         public bool CanStart => IsHost && IsInRoom && levelIndex < levels.Count &&
-            Roster.CanStart(catalog.characters.Length);
+            Roster.CanStart(catalog.characters.Length) && CanStartTeams;
 
         public OnlineMatch(NetworkManager manager, GameCatalog catalog, Action leave)
         {
@@ -55,6 +55,7 @@ namespace GasSafari.Online
             messaging.RegisterNamedMessageHandler(RoomMessage, ReceiveRoom);
             messaging.RegisterNamedMessageHandler(ChoiceMessage, ReceiveChoice);
             messaging.RegisterNamedMessageHandler(RefreshMessage, ReceiveRefresh);
+            AttachTeamMessages();
             AttachScenes();
             if (!IsHost)
                 return;
@@ -76,6 +77,7 @@ namespace GasSafari.Online
             messaging?.UnregisterNamedMessageHandler(RoomMessage);
             messaging?.UnregisterNamedMessageHandler(ChoiceMessage);
             messaging?.UnregisterNamedMessageHandler(RefreshMessage);
+            DetachTeamMessages();
             Roster.Clear();
             IsInRoom = true;
             levelIndex = 0;
@@ -147,6 +149,7 @@ namespace GasSafari.Online
             }
             if (IsInRoom)
             {
+                PlaceNewSeat(seat);
                 PublishRoom();
                 return;
             }
@@ -178,7 +181,7 @@ namespace GasSafari.Online
 
         private void PublishRoom()
         {
-            using var writer = new FastBufferWriter(64, Allocator.Temp);
+            using var writer = new FastBufferWriter(128, Allocator.Temp);
             writer.WriteValueSafe(levelIndex);
             writer.WriteValueSafe(IsInRoom);
             for (int i = 0; i < GameSession.MAX_PLAYERS; i++)
@@ -186,6 +189,7 @@ namespace GasSafari.Online
                 writer.WriteValueSafe(Roster.OwnerAt(i));
                 writer.WriteValueSafe(Roster.CharacterAt(i));
             }
+            WriteTeamRoom(writer);
             foreach (ulong id in manager.ConnectedClientsIds)
                 if (id != NetworkManager.ServerClientId)
                     manager.CustomMessagingManager.SendNamedMessage(RoomMessage, id, writer);
@@ -212,6 +216,7 @@ namespace GasSafari.Online
                 reader.ReadValueSafe(out byte character);
                 Roster.Set(i, owner, character);
             }
+            ReadTeamRoom(reader);
             Changed?.Invoke();
         }
     }

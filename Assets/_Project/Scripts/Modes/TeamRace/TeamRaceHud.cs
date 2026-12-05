@@ -64,8 +64,12 @@ namespace GasSafari.Modes
             var canvas = UiFactory.CreateCanvas("TeamRaceHudCanvas", 15, transform);
             var root = (RectTransform)canvas.transform;
 
-            var divider = UiFactory.Picture(root, "Divider", (Sprite)null, new Color(0.08f, 0.06f, 0.04f, 1f), false);
-            UiFactory.Region(divider.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector4(-5f, 0f, -5f, 0f));
+            // Online cada instancia ve solo su balsa: sin línea divisoria.
+            if (!mode.IsOnline)
+            {
+                var divider = UiFactory.Picture(root, "Divider", (Sprite)null, new Color(0.08f, 0.06f, 0.04f, 1f), false);
+                UiFactory.Region(divider.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector4(-5f, 0f, -5f, 0f));
+            }
 
             for (int team = 0; team < TeamRaceSeries.TEAMS; team++)
             {
@@ -112,8 +116,8 @@ namespace GasSafari.Modes
 
             var buttons = UiFactory.HorizontalList(panel.transform, "Buttons", 30f);
             UiFactory.Place((RectTransform)buttons.transform, new Vector2(0.5f, 0f), new Vector2(1100f, 110f), new Vector2(0f, 46f));
-            next = UiFactory.MakeButton(buttons.transform, "Next", "teamrace.next", ButtonStyle.Green, new Vector2(560f, 104f), TeamRaceLauncher.Next, 42f);
-            menu = UiFactory.MakeButton(buttons.transform, "Menu", "teamrace.to_menu", ButtonStyle.Blue, new Vector2(440f, 104f), TeamRaceLauncher.Exit, 42f);
+            next = UiFactory.MakeButton(buttons.transform, "Next", "teamrace.next", ButtonStyle.Green, new Vector2(560f, 104f), () => mode.RequestNext(), 42f);
+            menu = UiFactory.MakeButton(buttons.transform, "Menu", "teamrace.to_menu", ButtonStyle.Blue, new Vector2(440f, 104f), () => mode.RequestExit(), 42f);
             UiFactory.LinkHorizontal(next, menu);
             results.SetActive(false);
         }
@@ -188,11 +192,21 @@ namespace GasSafari.Modes
 
             bool over = TeamRaceSeries.IsOver;
             next.gameObject.SetActive(!over);
+            next.interactable = mode.CanAdvance;
             if (!over)
-                next.GetComponentInChildren<LocalizedText>(true).SetKey("teamrace.next", TeamRaceSeries.RaceIndex + 2, TeamRaceSeries.RACES);
+            {
+                // Online solo el anfitrión pasa de pista; el invitado espera.
+                var label = next.GetComponentInChildren<LocalizedText>(true);
+                if (mode.CanAdvance)
+                    label.SetKey("teamrace.next", TeamRaceSeries.RaceIndex + 2, TeamRaceSeries.RACES);
+                else
+                    label.SetKey("teamrace.wait_host");
+            }
+            if (mode.IsOnline)
+                menu.GetComponentInChildren<LocalizedText>(true).SetKey(mode.CanAdvance ? "online.return_room" : "online.leave");
             results.SetActive(true);
             if (EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(over ? menu.gameObject : next.gameObject);
+                EventSystem.current.SetSelectedGameObject(over || !mode.CanAdvance ? menu.gameObject : next.gameObject);
         }
 
         private void FillRows()

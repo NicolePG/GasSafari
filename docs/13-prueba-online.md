@@ -377,3 +377,36 @@ Correcciones de la prueba, sin cambios de juego:
 - El primer intento de la ronda 1, justo después de compilar, no vio la selección de Melman en 55 s. Se repitió sin cambios y pasó.
 
 Para repetirla, compila el Development Build en `Builds/PV-66` y ejecuta las tres pruebas `OnlineAbilityWindowsTests` por su nombre (son `Explicit`).
+
+## M8-06 · Carrera por Equipos online
+
+### Prueba manual con dos instancias
+
+1. En Unity 2022.3.62f2, abre `Assets/_Project/Scenes/Juego/00_Boot.unity` y pulsa **Play**. Desde la raíz del repo, abre el Development Build de la misma revisión:
+
+   ```powershell
+   & './Builds/PV-72-Team/GasSafari.exe' -gasSafariProfile team-manual -screen-fullscreen 0 -screen-width 960 -screen-height 540
+   ```
+
+2. En el editor, entra en **Jugar → Historia → Crear sala online** y vuelve a pulsar **Crear sala online**. Con las flechas de la fila **Modo**, cambia a **Modo: Carrera por Equipos**. La fila de nivel pasa a **Pistas: …** con 3 pistas. Pulsa **Sortear pistas** si quieres otras.
+3. Copia el código. En el ejecutable, entra en **Jugar → Historia → Unirse con código**, pega el código y pulsa **Unirse con código**. En ambas listas, el anfitrión aparece en **Equipo Azul** y el invitado en **Equipo Naranja**. Pulsa **Cambiar de equipo** en el ejecutable: debe pasar a Azul en las dos listas. Vuelve a pulsarlo para regresar a Naranja.
+4. Elige un personaje distinto en cada instancia y pulsa **Iniciar partida** en el editor. Los dos cargan la misma pista con dos balsas en sus salidas, cada una con dos animales. Los cupos libres son bots.
+5. Comprueba la cámara. El editor sigue a la balsa Azul y el ejecutable a la Naranja, sin pantalla dividida. Arriba se ven los dos recuadros de equipo con su puesto y sus victorias, y abajo los paneles de los 4 animales. Pulsa **Espacio** en el ejecutable: su animal se tira un pedo en la balsa Naranja, en las dos ventanas.
+6. Corre la pista hasta la meta. Si una balsa se hunde o cae, reaparece sola en su último checkpoint en las dos ventanas. La primera balsa que cruza la meta gana. Las dos instancias muestran **¡Gana el Equipo …!** y, después, el mismo panel de la serie: ganador, marcador y tiempo de la pista.
+7. En el ejecutable, el botón muestra **Esperando al anfitrión…**. En el editor, pulsa **Siguiente pista (2/3)**. Las dos instancias cargan la pista siguiente sin pasar por la sala. Al terminar la serie (2 victorias), **Volver a la sala** en el editor lleva a los dos a la sala con el mismo código.
+8. Relevo por bot. Durante una pista, en el ejecutable pulsa **Esc → Salir de la sala → Sí**. En el editor, el animal del invitado sigue en la balsa Naranja con un bot. Vuelve a unirte con el mismo código y perfil: el invitado recupera su animal en la balsa Naranja.
+
+Si falla un paso, anota la instancia, la pista, el paso y la primera línea de error de la consola del editor o de `guest.log`.
+
+### Prueba automática
+
+`OnlineTeamRaceWindowsTests.EditorAndBuildRaceW1_3InTeams` (PlayMode, `Explicit`) usa Lobby y Relay. El editor crea la sala, elige Equipos y fija W1-3 en las 3 carreras. Después abre `Builds/PV-72-Team/GasSafari.exe` como invitado con `-gasSafariTeamTrial`. El anfitrión queda en Azul y el invitado en Naranja. La prueba comprueba lo siguiente:
+
+- Las dos instancias ven 2 balsas y 4 animales, y cada cámara sigue la balsa de su equipo.
+- Llega al anfitrión el pedo del invitado en la balsa Naranja.
+- Con bots en los 4 animales, W1-3 se completa de principio a fin.
+- Las dos instancias muestran el mismo ganador, tiempo y marcador. El invitado espera al anfitrión.
+- La carrera 2 carga en las dos instancias.
+- El invitado termina con 0 errores de consola. El editor falla la prueba con cualquier error.
+
+Los archivos quedan en `Builds/PV-72-Team/team-<fecha>/`: `team.stage`, `team.outcome`, `host-race0.txt`, `host-results.txt` y `guest.log`.

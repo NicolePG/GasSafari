@@ -16,7 +16,7 @@ namespace GasSafari.Tests
 {
     public sealed class OnlineStoryWindowsTests
     {
-        internal const string DevelopmentBuildDirectory = "Builds/PV-58-Online";
+        internal const string DevelopmentBuildDirectory = "Builds/PV-72-Team";
 
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(520000)]
         public IEnumerator EditorAndBuildFinishW1_1ThroughRelay() => Run(relayOnly: false);

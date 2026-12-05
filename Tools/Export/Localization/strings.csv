@@ -765,3 +765,37 @@ select.none,Ninguno,None,Fila de sombrero o celebración sin nada puesto
 select.difficulty_format,Dificultad: {0},Difficulty: {0},Botón de dificultad de la selección de personajes ({0} = nombre)
 options.controls.keyboard,Teclado,Keyboard,Opción de dispositivo al cambiar botones
 options.controls.gamepad,Mando,Gamepad,Opción de dispositivo al cambiar botones
+online.title,Sala online,Online room,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.code_hint,Escribe el código de 6 caracteres,Enter the 6-character code,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.room_code,Código de sala {0},Room code {0},Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.copy,Copiar código,Copy code,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.players,Jugadores,Players,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.host,Anfitrión,Host,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.host_you,Anfitrión (tú),Host (you),Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.player,Jugador {0},Player {0},Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.player_you,Jugador {0} (tú),Player {0} (you),Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.leave,Salir de la sala,Leave room,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.connecting,Conectándote...,Connecting...,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.connected,Estás en la sala,You are in the room,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.leaving,Saliendo de la sala...,Leaving room...,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.code,Escribe un código de 6 letras o números.,Enter a 6-character code using letters or numbers.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.services,No pudimos iniciar los servicios en línea. Inténtalo de nuevo.,Could not start online services. Try again.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.auth,No pudimos iniciar tu sesión. Inténtalo de nuevo.,Could not sign you in. Try again.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.relay,Relay no pudo preparar la conexión. Inténtalo de nuevo.,Relay could not prepare the connection. Try again.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.connection,No se pudo establecer la conexión con la sala. Inténtalo de nuevo.,Could not connect to the room. Try again.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.lobby,No pudimos abrir la sala. Inténtalo de nuevo.,Could not open the room. Try again.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.lobby_dns_retry,No pudimos encontrar el servicio de salas. Reintentando...,Could not find the lobby service. Retrying...,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.lobby_dns,No pudimos encontrar el servicio de salas. Revisa tu conexión e inténtalo de nuevo.,Could not find the lobby service. Check your connection and try again.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.not_found,No encontramos la sala. Revisa el código o pide uno nuevo.,Room not found. Check the code or ask for a new one.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.full,La sala está llena. Pide otro código.,The room is full. Ask for another code.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.rate,Espera unos segundos e inténtalo de nuevo.,Wait a few seconds and try again.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.refresh,No pudimos actualizar la lista. Reintentando...,Could not refresh the player list. Retrying...,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.disconnected,Se perdió la conexión con la sala. Vuelve a unirte o crea otra.,Lost the room connection. Rejoin or create another room.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.cleanup,"Saliste de la sala, pero el servicio no pudo confirmar la salida.","You left the room, but the service could not confirm it.",Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.host_connection_lost,"Se perdió la conexión con el anfitrión. Si la sala sigue activa, vuelve a unirte con el mismo código.","Lost the connection to the host. If the room is still open, rejoin with the same code.",Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.error.round_in_progress,La carrera ya empezó. Entra cuando el equipo vuelva a la sala.,The race has already started. Join when the team returns to the room.,Sala online M8-01/M8-04 (restaurado en M8-06: PV-71 lo había quitado de la tabla)
+online.mode,Modo: {0},Mode: {0},Sala online M8-06: modo elegido por el anfitrión
+online.tracks,Pistas: {0},Tracks: {0},Sala online M8-06: las 3 pistas sorteadas de la Carrera por Equipos
+online.switch_team,Cambiar de equipo,Switch team,Sala online M8-06: botón para pasar al otro equipo
+online.team_seat,{0} · {1},{0} · {1},"Sala online M8-06: cupo y equipo ({0} = jugador y personaje, {1} = equipo)"
+teamrace.wait_host,Esperando al anfitrión…,Waiting for the host…,Carrera por Equipos online: el invitado espera que el anfitrión pase de pista

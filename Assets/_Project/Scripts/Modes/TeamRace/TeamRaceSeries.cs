@@ -163,6 +163,93 @@ namespace GasSafari.Modes
             return false;
         }
 
+        // ---------------------------------------------------------------- cupos online (M8-06)
+        // En la sala online cada cupo (0-3) es un jugador o un bot; el reparto usa el mismo teamOf que el lobby local.
+        public static void SetSeatTeam(int seat, int team)
+        {
+            if (seat >= 0 && seat < teamOf.Length && team >= 0 && team < TEAMS)
+                teamOf[seat] = team;
+        }
+
+        // Reparto inicial de la sala: los humanos en orden de cupo, uno a cada lado.
+        public static void AutoAssignSeats(IReadOnlyList<bool> humans)
+        {
+            int next = 0;
+            for (int seat = 0; seat < teamOf.Length && seat < humans.Count; seat++)
+            {
+                if (humans[seat])
+                    teamOf[seat] = next++ % TEAMS;
+            }
+        }
+
+        // Pasa ese cupo humano al otro equipo si allí caben (CREW humanos por balsa).
+        public static bool TrySwitchSeat(int seat, IReadOnlyList<bool> humans)
+        {
+            if (seat < 0 || seat >= teamOf.Length || seat >= humans.Count || !humans[seat])
+                return false;
+            int target = 1 - teamOf[seat];
+            int count = 0;
+            for (int i = 0; i < teamOf.Length && i < humans.Count; i++)
+            {
+                if (i != seat && humans[i] && teamOf[i] == target)
+                    count++;
+            }
+            if (count + 1 > CREW)
+                return false;
+            teamOf[seat] = target;
+            return true;
+        }
+
+        // Tripulación de cada balsa por cupo: los humanos en su equipo y los cupos de bots donde haya lugar. Deja el
+        // equipo de cada cupo escrito en teamOf, para que el invitado sepa qué balsa le toca.
+        public static void SplitSeats(IReadOnlyList<bool> humans, List<int> blue, List<int> orange)
+        {
+            blue.Clear();
+            orange.Clear();
+            for (int seat = 0; seat < teamOf.Length && seat < humans.Count; seat++)
+            {
+                if (!humans[seat])
+                    continue;
+                var list = teamOf[seat] == 0 ? blue : orange;
+                if (list.Count >= CREW)
+                {
+                    list = list == blue ? orange : blue;
+                    teamOf[seat] = 1 - teamOf[seat];
+                }
+                list.Add(seat);
+            }
+            for (int seat = 0; seat < teamOf.Length; seat++)
+            {
+                if (seat < humans.Count && humans[seat])
+                    continue;
+                var list = blue.Count <= orange.Count ? blue : orange;
+                if (list.Count >= CREW)
+                    continue;
+                list.Add(seat);
+                teamOf[seat] = list == blue ? 0 : 1;
+            }
+        }
+
+        // El invitado copia la serie del anfitrión (pistas, carrera en curso, ganadores y tiempos).
+        public static void ApplySnapshot(IReadOnlyList<LevelData> seriesTracks, int raceIndex,
+            IReadOnlyList<int> raceWinners, IReadOnlyList<float> raceTimes)
+        {
+            ResetScore();
+            tracks.Clear();
+            if (seriesTracks != null)
+                tracks.AddRange(seriesTracks);
+            RaceIndex = Mathf.Max(0, raceIndex);
+            for (int i = 0; i < raceWinners.Count && i < raceTimes.Count; i++)
+            {
+                int team = raceWinners[i];
+                if (team < 0 || team >= TEAMS)
+                    continue;
+                winners.Add(team);
+                times.Add(raceTimes[i]);
+                wins[team]++;
+            }
+        }
+
         // ---------------------------------------------------------------- pistas
         // Pistas compatibles cuyo mundo está abierto (docs/06 §1 y §2). Sin progreso se cuentan todas.
         public static List<LevelData> AvailableTracks(GameCatalog catalog, Save.SaveData data)

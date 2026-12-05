@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace GasSafari.Online
 {
-    internal sealed class OnlineStoryRound
+    internal sealed partial class OnlineStoryRound
     {
         private readonly NetworkManager manager;
         private readonly LevelManager level;
@@ -22,6 +22,7 @@ namespace GasSafari.Online
         private NetworkRaft raft;
         private NetworkCrew crew;
         private bool sendWorldSnapshot;
+        private readonly OnlineMatch match;
 
         public int SceneIndex => level.gameObject.scene.buildIndex;
         public bool HasRaft => raft != null && raft.IsSpawned;
@@ -29,9 +30,10 @@ namespace GasSafari.Online
         public event Action<LevelResults> ResultsReady;
 
         public OnlineStoryRound(NetworkManager manager, LevelManager level, GameObject prefab,
-            Action returnToRoom, Action leave)
+            Action returnToRoom, Action leave, OnlineMatch match = null)
         {
             this.manager = manager;
+            this.match = match;
             this.level = level;
             this.prefab = prefab;
             var scene = level.gameObject.scene;
@@ -59,10 +61,17 @@ namespace GasSafari.Online
                 pause.OptionsRequested += () => OptionsOverlay.Open(OptionsScreen.TAB_AUDIO);
                 pause.ControlsRequested += () => OptionsOverlay.Open(OptionsScreen.TAB_CONTROLS);
             }
+            if (match != null && match.IsTeamRace)
+                CreateTeamMode(returnToRoom, leave);
         }
 
         public void Begin(byte[] lineup, OnlineRoster roster, PlayerSlot localPlayer)
         {
+            if (teamMode != null)
+            {
+                BeginTeams(lineup, roster, localPlayer);
+                return;
+            }
             raft = level.Spawner.PrepareOnlineRaft(prefab);
             level.Spawner.SetOnlineRaft(raft);
             if (checkpoints != null)
@@ -90,10 +99,17 @@ namespace GasSafari.Online
         {
             if (raft != null && target == raft.Raft)
                 raft.SnapToRespawn();
+            else if (orangeRaft != null && target == orangeRaft.Raft)
+                orangeRaft.SnapToRespawn();
         }
 
         public void AttachReplica(NetworkCrew networkCrew, PlayerSlot localPlayer)
         {
+            if (teamMode != null)
+            {
+                AttachTeamReplica(networkCrew, localPlayer);
+                return;
+            }
             crew = networkCrew;
             raft = crew.GetComponent<NetworkRaft>();
             crew.BindReplicaInput(localPlayer?.CommandSource);
@@ -114,13 +130,20 @@ namespace GasSafari.Online
 
         private void RefreshCrew()
         {
+            if (teamMode != null)
+            {
+                ShowTeamCrews();
+                return;
+            }
             level.Spawner.SetOnlineCrew(crew);
             hud?.RefreshOnlineCrew();
         }
 
         public bool TryChangeControl(int seat, ulong owner)
         {
-            if (!HasRaft || !crew.ChangeMatchControl(seat, owner))
+            // Carrera por Equipos: el cupo está en una de las dos tripulaciones.
+            if (!HasRaft || !(crew.ChangeMatchControl(seat, owner) ||
+                orangeCrew != null && orangeCrew.ChangeMatchControl(seat, owner)))
                 return false;
             sendWorldSnapshot |= owner != OnlineRoster.BotOwner;
             return true;
@@ -134,6 +157,8 @@ namespace GasSafari.Online
             writer.WriteValueSafe(checkpoints != null ? checkpoints.CurrentIndex : 0);
             writer.WriteValueSafe(checkpoints != null ? checkpoints.Active.Count - 1 : 0);
             writer.WriteValueSafe(hud != null ? hud.Progress.Mangos : 0);
+            if (teamMode != null)
+                WriteTeam(ref writer);
             world.WriteChanges(ref writer, sendWorldSnapshot);
             sendWorldSnapshot = false;
             feedback.Write(ref writer);
@@ -147,6 +172,8 @@ namespace GasSafari.Online
             reader.ReadValueSafe(out int checkpoint);
             reader.ReadValueSafe(out int checkpointCount);
             reader.ReadValueSafe(out int mangos);
+            if (teamMode != null)
+                ReadTeam(ref reader);
             level.ApplyReplicaState((LevelState)state, time, countdown);
             if (HasRaft)
                 hud?.Progress.ApplyReplicaProgress(checkpoint, checkpointCount, mangos);

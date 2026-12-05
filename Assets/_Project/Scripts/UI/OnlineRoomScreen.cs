@@ -159,7 +159,12 @@ namespace GasSafari.UI
                     string role = LocalizedText.Table.Format(key, index + 1);
                     string selection = character == 0 ? LocalizedText.Table.Get("online.choose_character")
                         : LocalizedText.Table.Get(characters[character - 1].NameKey);
-                    roster[index].SetKey("online.seat", role, selection);
+                    if (match.IsTeamRace)
+                        roster[index].SetKey("online.team_seat",
+                            LocalizedText.Table.Format("online.seat", role, selection),
+                            LocalizedText.Table.Get(Modes.TeamRaceMode.TeamKeys[Modes.TeamRaceSeries.TeamOf(index)]));
+                    else
+                        roster[index].SetKey("online.seat", role, selection);
                 }
                 controls.Refresh(session.IsBusy);
             }

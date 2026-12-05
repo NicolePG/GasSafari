@@ -107,6 +107,10 @@ namespace GasSafari.Level
             return Instantiate(prefab, position, rotation).GetComponent<Online.NetworkRaft>();
         }
 
+        // Segunda balsa online de Carrera por Equipos (M8-06), en su TeamRaceSpawn.
+        internal Online.NetworkRaft PrepareOnlineRaft(GameObject prefab, Vector3 position, Quaternion rotation) =>
+            Instantiate(prefab, position, rotation).GetComponent<Online.NetworkRaft>();
+
         internal void SetOnlineRaft(Online.NetworkRaft raft)
         {
             Raft = raft.Raft;

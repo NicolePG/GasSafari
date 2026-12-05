@@ -20,6 +20,11 @@ namespace GasSafari.UI
         private readonly Button nextLevel;
         private readonly Button start;
         private readonly LocalizedText level;
+        private readonly LocalizedText mode;
+        private readonly Button previousMode;
+        private readonly Button nextMode;
+        private readonly Button switchTeam;
+        private readonly Button shuffle;
         private CharacterData candidate;
         private readonly LocalizedText chooseLabel;
 
@@ -34,8 +39,13 @@ namespace GasSafari.UI
             next = Make(root, "NextCharacter", "online.next", 72f, 546f, -273f, () => Cycle(1));
             choose = Make(root, "ChooseCharacter", "online.confirm_character", 276f, 365f, -273f, Choose);
             chooseLabel = choose.GetComponentInChildren<LocalizedText>();
-            var story = UiFactory.Label(root, "Mode", "mode.story.name", 34f, color: UiFactory.Gold).Outlined();
-            Place(story.Label.rectTransform, 620f, 50f, -340f, -134f);
+            // El anfitrión elige Historia o Carrera por Equipos (M8-06).
+            mode = UiFactory.Label(root, "Mode", null, 34f, color: UiFactory.Gold).Outlined();
+            Place(mode.Label.rectTransform, 560f, 50f, -340f, -134f);
+            previousMode = Make(root, "PreviousMode", "online.previous", 68f, -675f, -134f, () => ToggleMode());
+            nextMode = Make(root, "NextMode", "online.next", 68f, -5f, -134f, () => ToggleMode());
+            switchTeam = Make(root, "SwitchTeam", "online.switch_team", 275f, -480f, -370f, () => getMatch().SwitchTeam());
+            shuffle = Make(root, "ShuffleTracks", "teamrace.lobby.shuffle", 275f, -200f, -370f, () => getMatch().ShuffleTracks());
             level = UiFactory.Label(root, "Level", null, 34f).Outlined();
             Place(level.Label.rectTransform, 560f, 56f, -340f, -185f);
             previousLevel = Make(root, "PreviousLevel", "online.previous", 68f, -675f, -185f, () => CycleLevel(-1));
@@ -62,16 +72,46 @@ namespace GasSafari.UI
             bool confirmed = selected > 0 && candidate == characters[selected - 1];
             chooseLabel.SetKey(confirmed ? "ui.ready" : "online.confirm_character");
             choose.interactable = canChoose && candidate != null && !confirmed;
-            previousLevel.gameObject.SetActive(host);
-            nextLevel.gameObject.SetActive(host);
+            bool teams = match.IsTeamRace;
+            mode.SetKey("online.mode", LocalizedText.Table.Get(teams ? "mode.teamrace.name" : "mode.story.name"));
+            previousMode.gameObject.SetActive(host);
+            nextMode.gameObject.SetActive(host);
+            previousMode.interactable = nextMode.interactable = canEdit;
+            switchTeam.gameObject.SetActive(teams);
+            switchTeam.interactable = canEdit && seat >= 0;
+            shuffle.gameObject.SetActive(teams && host);
+            shuffle.interactable = canEdit;
+            previousLevel.gameObject.SetActive(host && !teams);
+            nextLevel.gameObject.SetActive(host && !teams);
             start.gameObject.SetActive(host);
             previousLevel.interactable = nextLevel.interactable = canEdit && match.Levels.Count > 1;
             start.interactable = canEdit && match.CanStart;
-            if (match.LevelIndex >= 0 && match.LevelIndex < match.Levels.Count)
+            if (teams)
+                level.SetKey("online.tracks", TrackList(match));
+            else if (match.LevelIndex >= 0 && match.LevelIndex < match.Levels.Count)
             {
                 var selectedLevel = match.Levels[match.LevelIndex];
                 level.SetKey("online.level", selectedLevel.id, LocalizedText.Table.Get(selectedLevel.NameKey));
             }
+        }
+
+        private static string TrackList(OnlineMatch match)
+        {
+            var tracks = match.TeamTracks;
+            var text = new System.Text.StringBuilder();
+            for (int i = 0; i < tracks.Count; i++)
+            {
+                if (i > 0)
+                    text.Append(" · ");
+                text.Append(tracks[i].id);
+            }
+            return text.ToString();
+        }
+
+        private void ToggleMode()
+        {
+            var match = getMatch();
+            match.SelectMode(match.IsTeamRace ? OnlineMatch.ModeStory : OnlineMatch.ModeTeamRace);
         }
 
         private bool IsTaken(CharacterData character)

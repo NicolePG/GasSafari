@@ -2321,3 +2321,108 @@ MonoBehaviour:
   - key: options.controls.gamepad
     text: Mando
     en: Gamepad
+  - key: online.title
+    text: Sala online
+    en: Online room
+  - key: online.code_hint
+    text: "Escribe el c\xF3digo de 6 caracteres"
+    en: Enter the 6-character code
+  - key: online.room_code
+    text: "C\xF3digo de sala {0}"
+    en: Room code {0}
+  - key: online.copy
+    text: "Copiar c\xF3digo"
+    en: Copy code
+  - key: online.players
+    text: Jugadores
+    en: Players
+  - key: online.host
+    text: "Anfitri\xF3n"
+    en: Host
+  - key: online.host_you
+    text: "Anfitri\xF3n (t\xFA)"
+    en: Host (you)
+  - key: online.player
+    text: Jugador {0}
+    en: Player {0}
+  - key: online.player_you
+    text: "Jugador {0} (t\xFA)"
+    en: Player {0} (you)
+  - key: online.leave
+    text: Salir de la sala
+    en: Leave room
+  - key: online.connecting
+    text: "Conect\xE1ndote..."
+    en: Connecting...
+  - key: online.connected
+    text: "Est\xE1s en la sala"
+    en: You are in the room
+  - key: online.leaving
+    text: Saliendo de la sala...
+    en: Leaving room...
+  - key: online.error.code
+    text: "Escribe un c\xF3digo de 6 letras o n\xFAmeros."
+    en: Enter a 6-character code using letters or numbers.
+  - key: online.error.services
+    text: "No pudimos iniciar los servicios en l\xEDnea. Int\xE9ntalo de nuevo."
+    en: Could not start online services. Try again.
+  - key: online.error.auth
+    text: "No pudimos iniciar tu sesi\xF3n. Int\xE9ntalo de nuevo."
+    en: Could not sign you in. Try again.
+  - key: online.error.relay
+    text: "Relay no pudo preparar la conexi\xF3n. Int\xE9ntalo de nuevo."
+    en: Relay could not prepare the connection. Try again.
+  - key: online.error.connection
+    text: "No se pudo establecer la conexi\xF3n con la sala. Int\xE9ntalo de nuevo."
+    en: Could not connect to the room. Try again.
+  - key: online.error.lobby
+    text: "No pudimos abrir la sala. Int\xE9ntalo de nuevo."
+    en: Could not open the room. Try again.
+  - key: online.lobby_dns_retry
+    text: No pudimos encontrar el servicio de salas. Reintentando...
+    en: Could not find the lobby service. Retrying...
+  - key: online.error.lobby_dns
+    text: "No pudimos encontrar el servicio de salas. Revisa tu conexi\xF3n e int\xE9ntalo
+      de nuevo."
+    en: Could not find the lobby service. Check your connection and try again.
+  - key: online.error.not_found
+    text: "No encontramos la sala. Revisa el c\xF3digo o pide uno nuevo."
+    en: Room not found. Check the code or ask for a new one.
+  - key: online.error.full
+    text: "La sala est\xE1 llena. Pide otro c\xF3digo."
+    en: The room is full. Ask for another code.
+  - key: online.error.rate
+    text: "Espera unos segundos e int\xE9ntalo de nuevo."
+    en: Wait a few seconds and try again.
+  - key: online.error.refresh
+    text: No pudimos actualizar la lista. Reintentando...
+    en: Could not refresh the player list. Retrying...
+  - key: online.error.disconnected
+    text: "Se perdi\xF3 la conexi\xF3n con la sala. Vuelve a unirte o crea otra."
+    en: Lost the room connection. Rejoin or create another room.
+  - key: online.error.cleanup
+    text: Saliste de la sala, pero el servicio no pudo confirmar la salida.
+    en: You left the room, but the service could not confirm it.
+  - key: online.error.host_connection_lost
+    text: "Se perdi\xF3 la conexi\xF3n con el anfitri\xF3n. Si la sala sigue activa,
+      vuelve a unirte con el mismo c\xF3digo."
+    en: Lost the connection to the host. If the room is still open, rejoin with the
+      same code.
+  - key: online.error.round_in_progress
+    text: "La carrera ya empez\xF3. Entra cuando el equipo vuelva a la sala."
+    en: The race has already started. Join when the team returns to the room.
+  - key: online.mode
+    text: 'Modo: {0}'
+    en: 'Mode: {0}'
+  - key: online.tracks
+    text: 'Pistas: {0}'
+    en: 'Tracks: {0}'
+  - key: online.switch_team
+    text: Cambiar de equipo
+    en: Switch team
+  - key: online.team_seat
+    text: "{0} \xB7 {1}"
+    en: "{0} \xB7 {1}"
+  - key: teamrace.wait_host
+    text: "Esperando al anfitri\xF3n\u2026"
+    en: "Waiting for the host\u2026"

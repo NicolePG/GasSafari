@@ -49,7 +49,9 @@ namespace GasSafari.Online
         {
             if (!CanStart || catalog.NetworkRaftPrefab == null)
                 return;
-            var data = levels[levelIndex];
+            var data = IsTeamRace ? BeginTeamSeries() : levels[levelIndex];
+            if (data == null)
+                return;
             lineup = Roster.Lineup(catalog.characters.Length);
             IsInRoom = false;
             PublishRoom();
@@ -124,13 +126,16 @@ namespace GasSafari.Online
 
         private void PrepareLevel(LevelData data)
         {
+            // Carrera por Equipos pasa de una pista a la otra sin volver a la sala.
+            if (round != null)
+                ClearRound();
             loadingScene = data.sceneName;
             returning = false;
             IsInRoom = false;
             IsPlaying = true;
             var session = Services.Session;
             session.IsOnline = true;
-            session.ModeId = session.RunMode = ProgressionRulesStory;
+            session.ModeId = session.RunMode = IsTeamRace ? ProgressionRulesTeamRace : ProgressionRulesStory;
             session.CurrentLevel = data;
             session.Modifiers.Clear();
             Services.InputHub.DisableJoining();
@@ -159,7 +164,7 @@ namespace GasSafari.Online
                 PrepareLevel(data);
             if (!IsPlaying || returning || scene.name != loadingScene || level == null || level.gameObject.scene != scene)
                 return;
-            round = new OnlineStoryRound(manager, level, catalog.NetworkRaftPrefab, ReturnToRoom, leave);
+            round = new OnlineStoryRound(manager, level, catalog.NetworkRaftPrefab, ReturnToRoom, leave, this);
             round.ResultsReady += SendResults;
         }
 
@@ -189,5 +194,6 @@ namespace GasSafari.Online
         }
 
         private const string ProgressionRulesStory = GasSafari.Progression.ProgressionRules.MODE_STORY;
+        private const string ProgressionRulesTeamRace = GasSafari.Progression.ProgressionRules.MODE_TEAM_RACE;
     }
 }

@@ -114,6 +114,11 @@ namespace GasSafari.Online
                 yield return OnlineHazardProbe.WatchGuest(session, folder, deadline, gatesOnly);
                 yield break;
             }
+            if (OnlineTeamRaceProbe.Requested)
+            {
+                yield return OnlineTeamRaceProbe.WatchGuest(session, folder, deadline);
+                yield break;
+            }
             if (reconnect)
             {
                 yield return OnlineReconnectProbe.WatchGuest(session, code, folder, deadline);

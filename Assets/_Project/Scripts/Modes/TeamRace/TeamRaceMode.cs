@@ -60,6 +60,28 @@ namespace GasSafari.Modes
 
         public event Action<int> RaceWon;
 
+        // Online (M8-06): el anfitrión crea las dos NetworkRaft y las pasa con BindOnline; el invitado solo replica.
+        internal bool IsOnline { get; private set; }
+        internal bool IsReplica { get; private set; }
+        // Equipo cuya balsa sigue la cámara de esta instancia (online no hay pantalla dividida).
+        internal int ViewTeam { get; private set; } = BLUE;
+        // Online la sala decide qué hacen los botones del panel de la serie.
+        internal Action NextAction;
+        internal Action ExitAction;
+        internal bool CanAdvance = true;
+
+        internal static TeamRaceMode AttachOnline(LevelManager level, bool replica)
+        {
+            var mode = level.gameObject.AddComponent<TeamRaceMode>();
+            mode.IsOnline = true;
+            mode.IsReplica = replica;
+            mode.Bind(level);
+            return mode;
+        }
+
+        internal void RequestNext() => (NextAction ?? UI.TeamRaceLauncher.Next)();
+        internal void RequestExit() => (ExitAction ?? UI.TeamRaceLauncher.Exit)();
+
         // Metros recorridos por la balsa de ese equipo sobre el cauce, y quién va adelante.
         public float Distance(int team) => team >= 0 && team < distances.Length ? distances[team] : 0f;
         public int Leader => distances[ORANGE] > distances[BLUE] ? ORANGE : BLUE;
@@ -78,6 +100,17 @@ namespace GasSafari.Modes
         protected override void OnLevelLoaded()
         {
             var level = Level;
+            if (IsOnline)
+            {
+                level.CountsAsLevelFinish = false;
+                flow = FindFirstObjectByType<FlowSpline>();
+                if (IsReplica)
+                    return;
+                gate = FindFirstObjectByType<FinishGate>();
+                if (gate != null)
+                    gate.Crossed += OnCrossed;
+                return;
+            }
             if (level.HasBegun)
             {
                 Debug.LogError("TeamRaceMode: el nivel ya creó su balsa; el modo se engancha antes del Start del LevelManager");
@@ -116,7 +149,7 @@ namespace GasSafari.Modes
         }
 
         // Pose de salida de cada balsa (sus TeamRaceSpawn o, si faltan, a los lados de la puerta) y la separación lateral.
-        private static void Lanes(out Pose blue, out Pose orange, out float lateral)
+        internal static void Lanes(out Pose blue, out Pose orange, out float lateral)
         {
             var spawns = TeamRaceSpawn.FindAll();
             if (spawns[BLUE] != null && spawns[ORANGE] != null)
@@ -138,19 +171,80 @@ namespace GasSafari.Modes
 
         private void Start()
         {
-            if (!ready)
+            if (!ready || IsOnline)
                 return;
             split = gameObject.AddComponent<TeamSplitScreen>();
             split.Build(rafts[BLUE], rafts[ORANGE]);
-            SetupLevelHud();
+            SetupLevelHud(Level.Avatars, Numbers(blueCrew), orangeAvatars, Numbers(orangeCrew));
+            BuildHud();
+        }
+
+        private void BuildHud()
+        {
             hud = new GameObject("TeamRaceHud").AddComponent<TeamRaceHud>();
             hud.transform.SetParent(transform, false);
             hud.Bind(this);
             RefreshDistances();
         }
 
+        private static List<int> Numbers(List<PlayerSlot> slots)
+        {
+            var numbers = new List<int>();
+            for (int i = 0; i < slots.Count; i++)
+                numbers.Add(slots[i].Index + 1);
+            return numbers;
+        }
+
+        // Online: el anfitrión pasa las dos NetworkRaft recién creadas (con sus salidas) y la tripulación Naranja, que
+        // el modo congela hasta la salida; el invitado las pasa cuando sabe cuál es cuál. viewTeam elige la cámara.
+        internal void BindOnline(RaftController blue, RaftController orange, IReadOnlyList<PlayerAvatar> orangeCrewAvatars,
+            int viewTeam, Pose bluePose, Pose orangePose, float lateral)
+        {
+            rafts[BLUE] = blue;
+            rafts[ORANGE] = orange;
+            ViewTeam = viewTeam == ORANGE ? ORANGE : BLUE;
+            if (!IsReplica)
+            {
+                orangeAvatars.Clear();
+                if (orangeCrewAvatars != null)
+                    for (int i = 0; i < orangeCrewAvatars.Count; i++)
+                        if (orangeCrewAvatars[i] != null)
+                            orangeAvatars.Add(orangeCrewAvatars[i]);
+                orangeFlow = orange.GetComponent<RaftFlowReceiver>();
+                SetOrangeFrozen(true);
+                checkpoints = FindFirstObjectByType<CheckpointSystem>();
+                if (checkpoints != null)
+                {
+                    checkpoints.BindRaft(blue);
+                    checkpoints.AddRacer(orange);
+                    checkpoints.SetLane(blue, bluePose.position, bluePose.rotation, -lateral);
+                    checkpoints.SetLane(orange, orangePose.position, orangePose.rotation, lateral);
+                    checkpoints.ApplyPenalty = false;
+                }
+                Level.PausedChanged += OnPausedChanged;
+            }
+            ready = true;
+            BuildHud();
+        }
+
+        // Paneles de los animales de cada balsa (online se rehacen al cambiar una tripulación).
+        internal void ShowCrews(IReadOnlyList<PlayerAvatar> blue, IReadOnlyList<int> blueNumbers,
+            IReadOnlyList<PlayerAvatar> orange, IReadOnlyList<int> orangeNumbers) =>
+            SetupLevelHud(blue, blueNumbers, orange, orangeNumbers);
+
+        // Invitado: ganador replicado por el anfitrión.
+        internal void ApplyOnlineWinner(int team, float time)
+        {
+            if (Winner >= 0 || team < 0 || team >= TeamRaceSeries.TEAMS)
+                return;
+            Winner = team;
+            WinnerTime = time;
+            RaceWon?.Invoke(team);
+        }
+
         // El HUD del nivel muestra a los 4 animales (cada equipo en su mitad) y esconde lo que es de una sola balsa.
-        private void SetupLevelHud()
+        private void SetupLevelHud(IReadOnlyList<PlayerAvatar> blue, IReadOnlyList<int> blueNumbers,
+            IReadOnlyList<PlayerAvatar> orange, IReadOnlyList<int> orangeNumbers)
         {
             var levelHud = FindFirstObjectByType<UI.LevelHud>();
             if (levelHud != null)
@@ -158,8 +252,8 @@ namespace GasSafari.Modes
                 var avatars = new List<PlayerAvatar>();
                 var places = new List<int>();
                 var numbers = new List<int>();
-                AddPanels(Level.Avatars, blueCrew, 0, avatars, places, numbers);
-                AddPanels(orangeAvatars, orangeCrew, 1, avatars, places, numbers);
+                AddPanels(blue, blueNumbers, 0, avatars, places, numbers);
+                AddPanels(orange, orangeNumbers, 1, avatars, places, numbers);
                 levelHud.ShowPlayers(avatars, places, numbers);
                 if (levelHud.Chambers != null)
                     levelHud.Chambers.gameObject.SetActive(false);
@@ -171,14 +265,17 @@ namespace GasSafari.Modes
                 arrows.gameObject.SetActive(false);
         }
 
-        private static void AddPanels(IReadOnlyList<PlayerAvatar> crew, List<PlayerSlot> slots, int column,
+        private static void AddPanels(IReadOnlyList<PlayerAvatar> crew, IReadOnlyList<int> crewNumbers, int column,
             List<PlayerAvatar> avatars, List<int> places, List<int> numbers)
         {
-            for (int i = 0; i < crew.Count && i < slots.Count; i++)
+            int place = 0;
+            for (int i = 0; i < crew.Count && i < crewNumbers.Count; i++)
             {
+                if (crew[i] == null)
+                    continue;
                 avatars.Add(crew[i]);
-                places.Add(column + 2 * i);
-                numbers.Add(slots[i].Index + 1);
+                places.Add(column + 2 * place++);
+                numbers.Add(crewNumbers[i]);
             }
         }
 
