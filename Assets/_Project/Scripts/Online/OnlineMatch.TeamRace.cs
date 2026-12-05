@@ -26,6 +26,14 @@ namespace GasSafari.Online
         public bool IsTeamRace => roomMode == ModeTeamRace;
         public IReadOnlyList<LevelData> TeamTracks => teamTracks;
 
+        private void PromoteRoundToTeam()
+        {
+            roomMode = ModeTeamRace;
+            if (Services.IsReady)
+                Services.Session.ModeId = Services.Session.RunMode = ProgressionRulesTeamRace;
+            round.PromoteToTeam();
+        }
+
         private void AttachTeamMessages() =>
             manager.CustomMessagingManager.RegisterNamedMessageHandler(TeamMessage, ReceiveTeamSwitch);
 

@@ -25,6 +25,22 @@ namespace GasSafari.Online
         private int replicaRaceIndex = -1;
 
         internal TeamRaceMode TeamMode => teamMode;
+        internal bool IsTeamRace => teamMode != null;
+
+        // Invitado que entró por reconexión antes de recibir la sala: el anfitrión avisa en el estado que es por equipos.
+        internal void PromoteToTeam()
+        {
+            if (teamMode != null || manager.IsServer)
+                return;
+            if (crew != null)
+                crew.CrewChanged -= RefreshCrew;
+            crew = null;
+            raft = null;
+            CreateTeamMode(returnToRoom, leave);
+            foreach (var attached in replicaCrews)
+                if (attached != null)
+                    attached.BindReplicaInput(replicaPlayer?.CommandSource);
+        }
         internal NetworkRaft OrangeRaft => orangeRaft;
 
         private void CreateTeamMode(System.Action returnToRoom, System.Action leave)
@@ -80,13 +96,8 @@ namespace GasSafari.Online
         }
 
         // Invitado: las dos tripulaciones llegan por separado; se atan cuando el anfitrión dice cuál es cuál.
-        private void AttachTeamReplica(NetworkCrew networkCrew, PlayerSlot localPlayer)
-        {
-            replicaPlayer = localPlayer;
-            if (!replicaCrews.Contains(networkCrew))
-                replicaCrews.Add(networkCrew);
+        private void AttachTeamReplica(NetworkCrew networkCrew, PlayerSlot localPlayer) =>
             networkCrew.BindReplicaInput(localPlayer?.CommandSource);
-        }
 
         private void BindReplicaTeams(ulong blueId, ulong orangeId)
         {
@@ -107,8 +118,7 @@ namespace GasSafari.Online
             orangeCrew = orange;
             raft = blue.GetComponent<NetworkRaft>();
             orangeRaft = orange.GetComponent<NetworkRaft>();
-            int viewTeam = TeamRaceSeries.TeamOf(match != null ? match.LocalSeat : -1);
-            (viewTeam == TeamRaceMode.ORANGE ? orangeCrew : crew).BindRumble(level.Spawner.Rumble, replicaPlayer);
+            int viewTeam = LocalTeam();
             CollectCrews();
             teamMode.BindOnline(raft.Raft, orangeRaft.Raft, null, viewTeam, default, default, 0f);
             BindTeamPresentation(viewTeam);
@@ -116,15 +126,33 @@ namespace GasSafari.Online
                 Services.Music.PlayLevel(level.Data.musicId, level.Data.isBoss);
         }
 
+        // Equipo del invitado: la balsa donde está su cupo; si la tripulación todavía no lo muestra, el reparto de la sala.
+        private int LocalTeam()
+        {
+            if (orangeCrew != null && orangeCrew.LocalSeat >= 0)
+                return TeamRaceMode.ORANGE;
+            if (crew != null && crew.LocalSeat >= 0)
+                return TeamRaceMode.BLUE;
+            return TeamRaceSeries.TeamOf(match != null ? match.LocalSeat : -1);
+        }
+
         private void BindTeamPresentation(int viewTeam)
         {
             level.Spawner.SetOnlineRaft(raft);
             level.Spawner.SetOnlineCrew(crew);
-            cameraRig?.Bind(viewTeam == TeamRaceMode.ORANGE ? orangeRaft.Raft : raft.Raft);
+            BindView(viewTeam);
             hud?.Bind(level);
             crew.CrewChanged += RefreshCrew;
             orangeCrew.CrewChanged += RefreshCrew;
             ShowTeamCrews();
+        }
+
+        private void BindView(int viewTeam)
+        {
+            cameraRig?.Bind(viewTeam == TeamRaceMode.ORANGE ? orangeRaft.Raft : raft.Raft);
+            if (!manager.IsServer)
+                (viewTeam == TeamRaceMode.ORANGE ? orangeCrew : crew).BindRumble(level.Spawner.Rumble, replicaPlayer);
+            teamMode.SetViewTeam(viewTeam);
         }
 
         private void CollectCrews()
@@ -154,6 +182,9 @@ namespace GasSafari.Online
             level.Spawner.SetOnlineCrew(crew);
             CollectCrews();
             teamMode.ShowCrews(blueAvatars, blueNumbers, orangeAvatars, orangeNumbers);
+            // Al recuperar su cupo, el invitado puede descubrir recién ahí en qué balsa está.
+            if (!manager.IsServer && LocalTeam() != teamMode.ViewTeam)
+                BindView(LocalTeam());
         }
 
         private void WriteTeam(ref FastBufferWriter writer)
@@ -181,7 +212,9 @@ namespace GasSafari.Online
             reader.ReadValueSafe(out float winnerTime);
             reader.ReadValueSafe(out byte raceIndex);
             reader.ReadValueSafe(out byte count);
-            bool changed = raceIndex != replicaRaceIndex || count != replicaWinners.Count;
+            var tracks = match != null ? match.TeamTracks : null;
+            bool changed = raceIndex != replicaRaceIndex || count != replicaWinners.Count ||
+                (tracks != null && tracks.Count != TeamRaceSeries.Tracks.Count);
             if (changed)
             {
                 replicaWinners.Clear();
@@ -200,7 +233,7 @@ namespace GasSafari.Online
             if (changed)
             {
                 replicaRaceIndex = raceIndex;
-                TeamRaceSeries.ApplySnapshot(match != null ? match.TeamTracks : null, raceIndex, replicaWinners, replicaTimes);
+                TeamRaceSeries.ApplySnapshot(tracks, raceIndex, replicaWinners, replicaTimes);
             }
             if (orangeRaft == null && blueId != 0UL)
                 BindReplicaTeams(blueId, orangeId);

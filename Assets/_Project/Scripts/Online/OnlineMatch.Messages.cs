@@ -39,6 +39,7 @@ namespace GasSafari.Online
             try
             {
                 writer.WriteValueSafe(round.SceneIndex);
+                writer.WriteValueSafe(round.IsTeamRace);
                 round.WriteState(ref writer);
                 SendToGuests(StateMessage, writer);
             }
@@ -52,6 +53,9 @@ namespace GasSafari.Online
         {
             if (!ReadSceneIndex(sender, ref reader))
                 return;
+            reader.ReadValueSafe(out bool teamRace);
+            if (teamRace && !round.IsTeamRace)
+                PromoteRoundToTeam();
             round.ApplyState(ref reader);
             if (round.HasRaft && loadingScene != null)
             {

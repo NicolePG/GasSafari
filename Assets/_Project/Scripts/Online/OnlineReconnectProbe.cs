@@ -20,6 +20,15 @@ namespace GasSafari.Online
 
         public static void SetDelay(NetSession session, int delayMs) => session.SetTrialDelay(delayMs);
 
+        // La tripulación donde está el cupo de esta instancia (en Carrera por Equipos puede ser la balsa Naranja).
+        private static NetworkCrew LocalCrew()
+        {
+            foreach (var crew in UnityEngine.Object.FindObjectsByType<NetworkCrew>(FindObjectsSortMode.None))
+                if (crew.IsSpawned && crew.LocalSeat >= 0 && crew.GetAvatar(crew.LocalSeat) != null)
+                    return crew;
+            return null;
+        }
+
         internal static IEnumerator WatchGuest(NetSession session, string code, string folder, float deadline)
         {
             bool resumed = false;
@@ -58,14 +67,14 @@ namespace GasSafari.Online
                         double reservedMiB = Profiler.GetTotalReservedMemoryLong() / 1048576d;
                         File.AppendAllText(memoryPath, FormattableString.Invariant($"{level.Data.id},{reservedMiB:F1}\n"));
                     }
-                    if (level != null && level != previous && level.State == LevelState.Running && level.Raft != null &&
-                        level.Raft.TryGetComponent<NetworkCrew>(out var crew) && crew.LocalSeat >= 0)
+                    var crew = level != null && level.Raft != null ? LocalCrew() : null;
+                    if (level != null && level != previous && level.State == LevelState.Running && crew != null)
                     {
                         previous = level;
                         var avatar = crew.GetAvatar(crew.LocalSeat);
                         string phase = resumed ? "resumed" : "initial";
                         File.WriteAllText(Path.Combine(folder, $"{level.Data.id}.{phase}"),
-                            $"{crew.LocalSeat}|{avatar.Character.name}|{level.Raft.Body.isKinematic}");
+                            $"{crew.LocalSeat}|{avatar.Character.name}|{crew.GetComponent<Raft.RaftController>().Body.isKinematic}");
                         for (int press = 0; press < 3; press++)
                         {
                             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));

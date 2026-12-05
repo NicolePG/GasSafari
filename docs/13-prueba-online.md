@@ -410,3 +410,7 @@ Si falla un paso, anota la instancia, la pista, el paso y la primera línea de e
 - El invitado termina con 0 errores de consola. El editor falla la prueba con cualquier error.
 
 Los archivos quedan en `Builds/PV-72-Team/team-<fecha>/`: `team.stage`, `team.outcome`, `host-race0.txt`, `host-results.txt` y `guest.log`.
+
+`OnlineTeamRaceWindowsTests.GuestReclaimsItsOrangeAvatarMidRace` repite M8-05 en la balsa Naranja. El invitado sale a mitad de W1-3 y un bot toma su animal sin detener el reloj. Al volver con el mismo código, recupera el mismo animal y cupo, la balsa sigue cinemática y su cámara vuelve a la Naranja. Al cerrar el anfitrión, el invitado ve el aviso localizado. Si el invitado vuelve antes de recibir la sala, el estado de la carrera le indica que es por equipos y ata las dos balsas en ese momento. Los archivos quedan en `Builds/PV-72-Team/team-rejoin-<fecha>/`.
+
+Desde PV-72, `OnlineStoryWindowsTests`, `OnlineReconnectWindowsTests` y `OnlineHazardWindowsTests` usan `Builds/PV-72-Team`. El mensaje de sala cambió, así que los builds anteriores ya no se conectan con el editor actual.

@@ -79,6 +79,8 @@ namespace GasSafari.Modes
             return mode;
         }
 
+        internal void SetViewTeam(int team) => ViewTeam = team == ORANGE ? ORANGE : BLUE;
+
         internal void RequestNext() => (NextAction ?? UI.TeamRaceLauncher.Next)();
         internal void RequestExit() => (ExitAction ?? UI.TeamRaceLauncher.Exit)();
 

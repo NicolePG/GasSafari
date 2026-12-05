@@ -23,6 +23,8 @@ namespace GasSafari.Online
         private NetworkCrew crew;
         private bool sendWorldSnapshot;
         private readonly OnlineMatch match;
+        private readonly Action returnToRoom;
+        private readonly Action leave;
 
         public int SceneIndex => level.gameObject.scene.buildIndex;
         public bool HasRaft => raft != null && raft.IsSpawned;
@@ -61,6 +63,8 @@ namespace GasSafari.Online
                 pause.OptionsRequested += () => OptionsOverlay.Open(OptionsScreen.TAB_AUDIO);
                 pause.ControlsRequested += () => OptionsOverlay.Open(OptionsScreen.TAB_CONTROLS);
             }
+            this.returnToRoom = returnToRoom;
+            this.leave = leave;
             if (match != null && match.IsTeamRace)
                 CreateTeamMode(returnToRoom, leave);
         }
@@ -105,6 +109,10 @@ namespace GasSafari.Online
 
         public void AttachReplica(NetworkCrew networkCrew, PlayerSlot localPlayer)
         {
+            // Un invitado que vuelve a mitad de una Carrera por Equipos todavía no sabe el modo: guarda cada balsa.
+            replicaPlayer = localPlayer;
+            if (!replicaCrews.Contains(networkCrew))
+                replicaCrews.Add(networkCrew);
             if (teamMode != null)
             {
                 AttachTeamReplica(networkCrew, localPlayer);
