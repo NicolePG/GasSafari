@@ -110,44 +110,44 @@ MonoBehaviour:
     text: Tienda
     en: Shop
   - key: menu.gallery
-    text: "Galería de extras"
-    en: "Extras gallery"
+    text: "Galer\xEDa de extras"
+    en: Extras gallery
   - key: gallery.stories
-    text: "Viñetas"
-    en: "Story panels"
+    text: "Vi\xF1etas"
+    en: Story panels
   - key: gallery.music
-    text: "Música"
-    en: "Music"
+    text: "M\xFAsica"
+    en: Music
   - key: gallery.empty
-    text: "Todavía no hay extras desbloqueados."
-    en: "No extras unlocked yet."
+    text: "Todav\xEDa no hay extras desbloqueados."
+    en: No extras unlocked yet.
   - key: gallery.replay
-    text: "Selecciona la viñeta para verla."
-    en: "Select the story panel to watch it."
+    text: "Selecciona la vi\xF1eta para verla."
+    en: Select the story panel to watch it.
   - key: gallery.listen
-    text: "Selecciona la pista para escucharla."
-    en: "Select the track to listen."
+    text: Selecciona la pista para escucharla.
+    en: Select the track to listen.
   - key: gallery.story.intro
-    text: "La fuga"
-    en: "The escape"
+    text: La fuga
+    en: The escape
   - key: gallery.story.w1_end
-    text: "Rumbo al mar"
-    en: "Out to sea"
+    text: Rumbo al mar
+    en: Out to sea
   - key: gallery.story.w2_end
-    text: "La tormenta"
-    en: "The storm"
+    text: La tormenta
+    en: The storm
   - key: gallery.story.w3_end
-    text: "Fiesta de lémures"
-    en: "Lemur party"
+    text: "Fiesta de l\xE9mures"
+    en: Lemur party
   - key: gallery.story.w4_end
-    text: "El volcán"
-    en: "The volcano"
+    text: "El volc\xE1n"
+    en: The volcano
   - key: gallery.story.w5_end
-    text: "El regreso"
-    en: "The return"
+    text: El regreso
+    en: The return
   - key: gallery.story.w6_secret
-    text: "El reino secreto"
-    en: "The secret kingdom"
+    text: El reino secreto
+    en: The secret kingdom
   - key: menu.achievements
     text: Logros
     en: Trophies
@@ -175,132 +175,9 @@ MonoBehaviour:
   - key: mode.select.join_room
     text: "Unirse con c\xF3digo"
     en: Join with code
-  - key: online.title
-    text: Sala online
-    en: Online room
-  - key: online.code_hint
-    text: "Escribe el c\xF3digo de 6 caracteres"
-    en: Enter the 6-character code
-  - key: online.room_code
-    text: "C\xF3digo de sala {0}"
-    en: 'Room code {0}'
-  - key: online.copy
-    text: "Copiar c\xF3digo"
-    en: Copy code
-  - key: online.players
-    text: Jugadores
-    en: Players
-  - key: online.host
-    text: "Anfitri\xF3n"
-    en: Host
-  - key: online.host_you
-    text: "Anfitri\xF3n (t\xFA)"
-    en: Host (you)
-  - key: online.player
-    text: 'Jugador {0}'
-    en: 'Player {0}'
-  - key: online.player_you
-    text: "Jugador {0} (t\xFA)"
-    en: 'Player {0} (you)'
-  - key: online.leave
-    text: Salir de la sala
-    en: Leave room
-  - key: online.connecting
-    text: "Conect\xE1ndote..."
-    en: Connecting...
-  - key: online.connected
-    text: "Est\xE1s en la sala"
-    en: You are in the room
-  - key: online.leaving
-    text: Saliendo de la sala...
-    en: Leaving room...
-  - key: online.error.code
-    text: "Escribe un c\xF3digo de 6 letras o n\xFAmeros."
-    en: Enter a 6-character code using letters or numbers.
-  - key: online.error.services
-    text: "No pudimos iniciar los servicios en l\xEDnea. Int\xE9ntalo de nuevo."
-    en: Could not start online services. Try again.
-  - key: online.error.auth
-    text: "No pudimos iniciar tu sesi\xF3n. Int\xE9ntalo de nuevo."
-    en: Could not sign you in. Try again.
-  - key: online.error.relay
-    text: "Relay no pudo preparar la conexi\xF3n. Int\xE9ntalo de nuevo."
-    en: Relay could not prepare the connection. Try again.
-  - key: online.error.connection
-    text: "No se pudo establecer la conexi\xF3n con la sala. Int\xE9ntalo de nuevo."
-    en: Could not connect to the room. Try again.
-  - key: online.error.lobby
-    text: "No pudimos abrir la sala. Int\xE9ntalo de nuevo."
-    en: Could not open the room. Try again.
-  - key: online.lobby_dns_retry
-    text: "No pudimos encontrar el servicio de salas. Reintentando..."
-    en: Could not find the lobby service. Retrying...
-  - key: online.error.lobby_dns
-    text: "No pudimos encontrar el servicio de salas. Revisa tu conexi\xF3n e int\xE9ntalo de nuevo."
-    en: Could not find the lobby service. Check your connection and try again.
-  - key: online.error.not_found
-    text: "No encontramos la sala. Revisa el c\xF3digo o pide uno nuevo."
-    en: Room not found. Check the code or ask for a new one.
-  - key: online.error.full
-    text: "La sala est\xE1 llena. Pide otro c\xF3digo."
-    en: The room is full. Ask for another code.
-  - key: online.error.rate
-    text: "Espera unos segundos e int\xE9ntalo de nuevo."
-    en: Wait a few seconds and try again.
-  - key: online.error.refresh
-    text: "No pudimos actualizar la lista. Reintentando..."
-    en: Could not refresh the player list. Retrying...
-  - key: online.error.disconnected
-    text: "Se perdi\xF3 la conexi\xF3n con la sala. Vuelve a unirte o crea otra."
-    en: Lost the room connection. Rejoin or create another room.
-  - key: online.error.cleanup
-    text: "Saliste de la sala, pero el servicio no pudo confirmar la salida."
-    en: You left the room, but the service could not confirm it.
-  - key: online.error.host_connection_lost
-    text: "Se perdi\xF3 la conexi\xF3n con el anfitri\xF3n. Si la sala sigue activa, vuelve a unirte con el mismo c\xF3digo."
-    en: Lost the connection to the host. If the room is still open, rejoin with the same code.
-  - key: online.error.round_in_progress
-    text: "La carrera ya empez\xF3. Entra cuando el equipo vuelva a la sala."
-    en: The race has already started. Join when the team returns to the room.
   - key: mode.players
     text: '{0} jugadores'
     en: '{0} players'
-  - key: online.bot_slot
-    text: 'Bot al iniciar'
-    en: 'Bot when the run starts'
-  - key: online.choose_character
-    text: 'Eligiendo personaje'
-    en: 'Choosing a character'
-  - key: online.confirm_character
-    text: 'Elegir personaje'
-    en: 'Choose character'
-  - key: online.seat
-    text: '{0} · {1}'
-    en: '{0} · {1}'
-  - key: online.previous
-    text: '‹'
-    en: '‹'
-  - key: online.next
-    text: '›'
-    en: '›'
-  - key: online.level
-    text: '{0} · {1}'
-    en: '{0} · {1}'
-  - key: online.start
-    text: 'Iniciar partida'
-    en: 'Start game'
-  - key: online.return_room
-    text: 'Volver a la sala'
-    en: 'Return to room'
-  - key: online.loading
-    text: 'Esperando la carga del equipo…'
-    en: 'Waiting for the crew to load…'
-  - key: online.error.scene
-    text: 'No se pudo cargar la escena.'
-    en: 'Couldn''t load the scene.'
-  - key: online.ping
-    text: 'Estás en la sala · {0} ms'
-    en: 'In the room · {0} ms'
   - key: mode.story.name
     text: Historia
     en: Story
@@ -332,8 +209,8 @@ MonoBehaviour:
     text: Fiesta
     en: Party
   - key: mode.party.desc
-    text: 5 minijuegos para 2-4 jugadores. Los bots completan.
-    en: 5 minigames for 2-4 players. Bots fill in.
+    text: 8 minijuegos para 2-4 jugadores. Los bots completan.
+    en: 8 minigames for 2-4 players. Bots fill in.
   - key: mode.endless.name
     text: Infinito
     en: Endless
@@ -568,6 +445,30 @@ MonoBehaviour:
   - key: party.coconut.desc
     text: "P\xE1salo con un pedo antes de que explote."
     en: Fart it away before it blows up.
+  - key: party.bump.name
+    text: Balsa Chocona
+    en: Bumper Rafts
+  - key: party.bump.desc
+    text: Choca las otras balsas. 90 s.
+    en: Ram the other mini rafts. 90 s.
+  - key: party.relay.name
+    text: Relevo de Pedos
+    en: Fart Relay
+  - key: party.relay.desc
+    text: "Por equipos: ida y vuelta pas\xE1ndose el turno."
+    en: 'Teams: there and back taking turns.'
+  - key: party.shot.name
+    text: Tiro al Coco
+    en: Coconut Shy
+  - key: party.shot.desc
+    text: Derriba cocos disparando con tus pedos. 60 s.
+    en: Knock down coconuts with your farts. 60 s.
+  - key: party.relay_pass
+    text: "\xA1Relevo!"
+    en: Tag!
+  - key: party.leg
+    text: Tramo {0}/{1}
+    en: Leg {0}/{1}
   - key: party.round
     text: Ronda {0}
     en: Round {0}
@@ -656,8 +557,8 @@ MonoBehaviour:
     text: Fiesta completa
     en: Full Party
   - key: party.play_all.desc
-    text: Los 5 minijuegos seguidos. Los puntos empiezan en cero.
-    en: All 5 minigames in a row. Points start at zero.
+    text: Los 8 minijuegos seguidos. Los puntos empiezan en cero.
+    en: All 8 minigames in a row. Points start at zero.
   - key: party.next_game
     text: Siguiente ({0}/{1})
     en: Next ({0}/{1})
@@ -817,6 +718,42 @@ MonoBehaviour:
   - key: net.err.auth
     text: "No se pudo iniciar la sesi\xF3n online."
     en: Couldn't sign in online.
+  - key: online.bot_slot
+    text: Bot al iniciar
+    en: Bot when the run starts
+  - key: online.choose_character
+    text: Eligiendo personaje
+    en: Choosing a character
+  - key: online.confirm_character
+    text: Elegir personaje
+    en: Choose character
+  - key: online.seat
+    text: "{0} \xB7 {1}"
+    en: "{0} \xB7 {1}"
+  - key: online.previous
+    text: "\u2039"
+    en: "\u2039"
+  - key: online.next
+    text: "\u203A"
+    en: "\u203A"
+  - key: online.level
+    text: "{0} \xB7 {1}"
+    en: "{0} \xB7 {1}"
+  - key: online.start
+    text: Iniciar partida
+    en: Start game
+  - key: online.return_room
+    text: Volver a la sala
+    en: Return to room
+  - key: online.loading
+    text: "Esperando la carga del equipo\u2026"
+    en: "Waiting for the crew to load\u2026"
+  - key: online.error.scene
+    text: No se pudo cargar la escena.
+    en: Couldn't load the scene.
+  - key: online.ping
+    text: "Est\xE1s en la sala \xB7 {0} ms"
+    en: "In the room \xB7 {0} ms"
   - key: net.err.relay
     text: No se pudo crear la sala.
     en: Couldn't create the room.
@@ -2212,8 +2149,8 @@ MonoBehaviour:
     text: Fiestero
     en: Partygoer
   - key: ach.party_animal.desc
-    text: Juega los 5 minijuegos de Fiesta.
-    en: Play all 5 Party minigames.
+    text: Juega los 8 minijuegos de Fiesta.
+    en: Play all 8 Party minigames.
   - key: ach.kilometer.name
     text: "Kil\xF3metro"
     en: Kilometer
@@ -2281,8 +2218,12 @@ MonoBehaviour:
     text: Assets y licencias
     en: Assets & licenses
   - key: credits.legal
-    text: "Proyecto acad\xE9mico sin fines de lucro. Los personajes est\xE1n inspirados en la franquicia Madagascar y este proyecto no est\xE1 afiliado ni respaldado por sus titulares."
-    en: This is a nonprofit academic project. Its characters are inspired by the Madagascar franchise and the project is not affiliated with or endorsed by its rights holders.
+    text: "Proyecto acad\xE9mico sin fines de lucro. Los personajes est\xE1n inspirados
+      en la franquicia Madagascar y este proyecto no est\xE1 afiliado ni respaldado
+      por sus titulares."
+    en: This is a nonprofit academic project. Its characters are inspired by the
+      Madagascar franchise and the project is not affiliated with or endorsed by
+      its rights holders.
   - key: story.intro.1
     text: "Medianoche. Los cinco se escapan del zool\xF3gico en puntitas."
     en: Midnight. All five tiptoe out of the zoo.

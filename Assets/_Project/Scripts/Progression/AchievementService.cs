@@ -23,7 +23,8 @@ namespace GasSafari.Progression
         public const int ALL_MANGOS = 93;
         public const int ENDLESS_GOAL = 1000;
         public const int DAILY_GOAL = 7;
-        public const int PARTY_GAMES = 5;
+        // Fiestero (docs/06 §5): los 8 minijuegos desde M10-02 (provisional).
+        public const int PARTY_GAMES = 8;
         public const string DIFFICULTY_HARDEST = "AmistadesRotas";
 
         private ProgressionService subscribed;

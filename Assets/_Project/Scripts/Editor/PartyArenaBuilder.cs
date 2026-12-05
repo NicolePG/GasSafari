@@ -31,8 +31,8 @@ namespace GasSafari.Editor
         private const float DECK_BOTTOM = -2.2f;
         private const float POOL_FLOOR = -1.8f;
 
-        // Los 5 minijuegos de docs/06 §1.
-        public static readonly string[] Implemented = { "goal", "king", "fishing", "bubble", "coconut" };
+        // Los 8 minijuegos de docs/06 §1 (5 de M7 y 3 de M10-02).
+        public static readonly string[] Implemented = { "goal", "king", "fishing", "bubble", "coconut", "bump", "relay", "shot" };
 
         [MenuItem("Gas Safari/Setup/Crear minijuegos de Fiesta (M7)")]
         public static void BuildAll()
@@ -43,6 +43,9 @@ namespace GasSafari.Editor
             BuildFishing(games[2]);
             BuildBubble(games[3]);
             BuildCoconut(games[4]);
+            BuildBump(games[5]);
+            BuildRelay(games[6]);
+            BuildShot(games[7]);
             AddToBuildSettings(games);
             AssetDatabase.SaveAssets();
             Debug.Log("M7 Fiesta: datos y escenas listos");
@@ -79,6 +82,9 @@ namespace GasSafari.Editor
                 ("fishing", "PescaMangos", 90f, 0, 0, 0, 0f, false),
                 ("bubble", "CarreraBurbujas", 0f, 0, 0, 0, 0f, false),
                 ("coconut", "CocoCaliente", 0f, 0, 0, 0, 0f, false),
+                ("bump", "BalsaChocona", 90f, 0, 0, 0, 0f, false),
+                ("relay", "RelevoPedos", 180f, 0, 0, 0, 0f, true),
+                ("shot", "TiroCoco", 60f, 0, 0, 0, 0f, false),
             };
             if (!AssetDatabase.IsValidFolder(DATA.TrimEnd('/')))
                 AssetDatabase.CreateFolder("Assets/_Project/Data", "Party");

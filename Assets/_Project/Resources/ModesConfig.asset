@@ -35,4 +35,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1e2eb48ad37a3a84a8f52890ae0f3070, type: 2}
   - {fileID: 11400000, guid: c36666bc66312164282fd01fc8bb3ad0, type: 2}
   - {fileID: 11400000, guid: 414960eb03867054b8ee1b1b23dae27e, type: 2}
+  - {fileID: 11400000, guid: ed0f2ab1d5a1c1b448db0cc6d68da23d, type: 2}
+  - {fileID: 11400000, guid: 8a14d41e3b5ce374f918cc613cb60d22, type: 2}
+  - {fileID: 11400000, guid: 7a2b3f5b098446c4391cbc48a2b5f183, type: 2}
   partyPoints: 03000000020000000100000000000000

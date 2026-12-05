@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6efa059dff0766b45bf0c2d28cf6d093, type: 3}
+  m_Name: Party_bump
+  m_EditorClassIdentifier: 
+  id: bump
+  sceneName: BalsaChocona
+  order: 6
+  implemented: 1
+  icon: Icon_Mode_M5_Fiesta
+  minPlayers: 2
+  maxPlayers: 4
+  evenPlayers: 0
+  durationSeconds: 90
+  targetScore: 0
+  roundsToWin: 0
+  maxRounds: 0
+  roundSeconds: 0
+  ballRadius: 1.4
+  ballMass: 2
+  goalPauseSeconds: 2.5
+  ballStallSeconds: 5
+  ballStallDistance: 1.5
+  botAttackSeconds: 7
+  botFlankDistance: 6
+  botApproachSpeed: 4
+  botShotSpeed: 7
+  botGasReserve: 0.3
+  pushRadius: 2.5
+  pushSpeed: 3.5
+  spinDegreesPerSecond: 30
+  mangosAtOnce: 8
+  mangoRespawnSeconds: 1.5
+  miniRaftRadius: 1
+  laps: 3
+  bubbleHover: 1
+  finishGraceSeconds: 20
+  raceLimitSeconds: 240
+  overboardReturnSeconds: 2.5
+  stuckSeconds: 8
+  pickupRespawnSeconds: 4
+  fuseMinSeconds: 8
+  fuseMaxSeconds: 14
+  passCooldown: 0.8
+  blastSpeed: 6
+  bumpMinSpeed: 1.5
+  bumpKnockSpeed: 3
+  bumpPairCooldown: 1.5
+  bumpReturnSeconds: 2
+  bumpBeans: 4
+  relayLegs: 4
+  relayZone: 3
+  shotSpeed: 16
+  shotChargedSpeed: 22
+  shotElevation: 8
+  shotCooldown: 0.4
+  targetRespawnSeconds: 3
+  goldenPoints: 3

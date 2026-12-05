@@ -20,7 +20,7 @@ namespace GasSafari.Modes
         public static int GamesPlayed { get; private set; }
         // Minijuego que se va a jugar o se está jugando (lo fija la pantalla de minijuegos).
         public static PartyGameData Current { get; set; }
-        // Fiesta completa (provisional): los 5 minijuegos en orden, uno detrás de otro, y al final el ranking.
+        // Fiesta completa (provisional): los minijuegos en orden, uno detrás de otro, y al final el ranking.
         public static bool Tour { get; private set; }
         // Índice en Order del minijuego que se está jugando en la Fiesta completa.
         public static int TourIndex { get; private set; }
@@ -90,7 +90,7 @@ namespace GasSafari.Modes
         }
 
         // Provisional (docs/06 §2: Fiesta da 5 a 25 frijolitos según resultado): por el mejor puesto de un humano en el
-        // ranking final (1.º 25, 2.º 15, 3.º 10, 4.º 5), proporcional a los minijuegos jugados de 5 y nunca menos de 5.
+        // ranking final (1.º 25, 2.º 15, 3.º 10, 4.º 5), proporcional a los minijuegos jugados de 8 y nunca menos de 5.
         public static int BeansFor(int bestHumanRank, int gamesPlayed)
         {
             if (gamesPlayed <= 0)

@@ -8,7 +8,7 @@ Desde PV-67, todas las cifras de rendimiento de Windows se toman con este protoc
 - Pantalla completa sin bordes a 1920 × 1080, con la ventana visible y en primer plano. `performance.csv` registra en `focused_pct` el porcentaje de la muestra con la ventana enfocada.
 - VSync desactivado y `targetFrameRate = -1`. El VSync se fija después de `SetQualityLevel`, porque Medium y los niveles superiores lo vuelven a activar.
 - Portátil conectado a la corriente. `hardware.txt` registra el estado y la carga de la batería.
-- Todas las escenas jugables: T-0, los 30 niveles de Historia y los 5 minijuegos activos de Fiesta. Cada una tiene 3 s de calentamiento y 30 s de muestra, con Alex, Marty, Melman y Gloria como bots en dificultad Normal.
+- Todas las escenas jugables: T-0, los 30 niveles de Historia y los 8 minijuegos de Fiesta (5 de M7 y 3 de M10-02). Cada una tiene 3 s de calentamiento y 30 s de muestra, con Alex, Marty, Melman y Gloria como bots en dificultad Normal.
 
 Reproducción:
 
@@ -19,6 +19,21 @@ Builds\PV-66\GasSafari.exe -perf -perf-out "<carpeta>" -logFile "<carpeta>\playe
 El jugador escribe `performance.csv`, `hardware.txt` y `performance.done` en la carpeta y se cierra al terminar. `-perf-scenes W1-1,BalsaGol` limita las escenas. `-perf-quality`, `-perf-window windowed|fullscreen|exclusive` y `-perf-vsync` solo sirven para pasadas de diagnóstico y no cuentan como resultado. El archivo vacío `performance.enabled` junto al ejecutable sigue activando la medición con los valores del protocolo.
 
 Los demás contadores no cambian. El FPS medio es el número de cuadros dividido por la duración de la muestra. El percentil 95 del tiempo por cuadro y el porcentaje de cuadros por encima de 16,67 ms muestran las caídas que oculta la media. La CPU activa excluye las esperas de presentación. La GPU es el tiempo de GPU por cuadro. La espera de presentación es `Gfx.WaitForPresentOnGfxThread`. [Contadores de renderizado de Unity 2022.3](https://docs.unity3d.com/2022.3/Documentation/Manual/ProfilerRendering.html)
+
+## Minijuegos de M10-02 (PV-71)
+
+Pasada de `Builds/PV-71` (Mono, desarrollo, 585,41 MB, 0 errores y 2 advertencias de build) el 4 de diciembre de 2026 con `-perf -perf-scenes BalsaChocona,RelevoPedos,TiroCoco`, con el mismo protocolo: calidad Ultra, pantalla completa sin bordes a 1920 × 1080 en la pantalla de 120,21 Hz, VSync 0, portátil con corriente (`Battery Charging 84 %`), ventana en primer plano el 100 % del tiempo y cuatro bots en Normal.
+
+| Escena | Muestra (s) | FPS medio | Tiempo por cuadro (ms) | p95 (ms) | % > 16,67 ms | CPU activa (ms) | GPU (ms) | Espera de presentación (ms) | Memoria pico (MiB) | En foco |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Balsa Chocona | 30,00 | 293,84 | 3,40 | 4,85 | 0,03 | 3,39 | 1,01 | 0,00 | 258,3 | 100 % |
+| Relevo de Pedos | 21,51 | 330,34 | 3,03 | 3,66 | 0,01 | 3,02 | 0,79 | 0,00 | 259,6 | 100 % |
+| Tiro al Coco | 30,00 | 297,04 | 3,37 | 4,80 | 0,08 | 3,35 | 0,88 | 0,00 | 261,2 | 100 % |
+
+- Los tres superan con amplitud los 60 FPS medios. El peor es Balsa Chocona, con 293,84 FPS y un p95 de 4,85 ms. No hizo falta optimizar nada.
+- Relevo de Pedos entregó 21,5 s de muestra porque los bots terminaron los 4 tramos antes de los 30 s. `performance.done` quedó en `INCOMPLETE` solo por eso, igual que Rey de la Balsa en PV-67. El único error del `player.log` es ese aviso de muestra incompleta.
+
+Archivos: `Screenshots/M10-02/perf/` (no se suben a Git).
 
 ## Por qué PV-60 y M9-01 no coincidían
 

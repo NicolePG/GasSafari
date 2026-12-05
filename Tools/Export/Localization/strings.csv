@@ -64,7 +64,7 @@ mode.modifiers.name,Modificadores,Modifiers,Modo 4 (llamado Caos en docs/06)
 mode.modifiers.tag,Caos,Chaos,Subtítulo del modo Modificadores
 mode.modifiers.desc,Reglas locas combinables. No dan estrellas.,Wacky rules you can mix. No stars earned.,Tarjeta del modo
 mode.party.name,Fiesta,Party,Modo 5
-mode.party.desc,5 minijuegos para 2-4 jugadores. Los bots completan.,5 minigames for 2-4 players. Bots fill in.,Tarjeta del modo
+mode.party.desc,8 minijuegos para 2-4 jugadores. Los bots completan.,8 minigames for 2-4 players. Bots fill in.,Tarjeta del modo
 mode.endless.name,Infinito,Endless,Modo 6
 mode.endless.desc,Un río sin fin que se complica cada vez más.,A river with no end that keeps getting harder.,Tarjeta del modo
 mode.daily.name,Desafío Diario,Daily Challenge,Modo 7
@@ -143,6 +143,14 @@ party.bubble.name,Carrera de Burbujas,Bubble Race,Minijuego 4
 party.bubble.desc,Gaseosa infinita y 3 vueltas a la pista.,Infinite soda and 3 laps of the track.,
 party.coconut.name,Coco Caliente,Hot Coconut,Minijuego 5
 party.coconut.desc,Pásalo con un pedo antes de que explote.,Fart it away before it blows up.,
+party.bump.name,Balsa Chocona,Bumper Rafts,Minijuego 6 (M10-02)
+party.bump.desc,Choca las otras balsas. 90 s.,Ram the other mini rafts. 90 s.,Provisional
+party.relay.name,Relevo de Pedos,Fart Relay,Minijuego 7 (M10-02)
+party.relay.desc,Por equipos: ida y vuelta pasándose el turno.,Teams: there and back taking turns.,Provisional; 1v1 o 2v2
+party.shot.name,Tiro al Coco,Coconut Shy,Minijuego 8 (M10-02)
+party.shot.desc,Derriba cocos disparando con tus pedos. 60 s.,Knock down coconuts with your farts. 60 s.,Provisional
+party.relay_pass,¡Relevo!,Tag!,Relevo de Pedos: el turno pasa al compañero
+party.leg,Tramo {0}/{1},Leg {0}/{1},Relevo de Pedos ({0} = tramo actual; {1} = total)
 party.round,Ronda {0},Round {0},Minijuegos por rondas
 party.goal_shout,¡GOL!,GOAL!,Balsa-Gol
 party.time_up,¡Se acabó el tiempo!,Time's up!,Minijuegos con tiempo
@@ -171,8 +179,8 @@ party.first_finish,¡{0} llegó a la meta! Quedan {1} s,{0} finished! {1} s left
 party.coconut_tag,¡Coco!,Coconut!,Coco Caliente: marcador de quien lo tiene
 party.coconut_out,¡Bum! {0} sale volando,Boom! {0} goes flying,Coco Caliente: explotó el coco ({0} = nombre del jugador)
 party.rounds_survived,Rondas: {0},Rounds: {0},Coco Caliente: rondas que aguantó en la tabla de resultados
-party.play_all,Fiesta completa,Full Party,Pantalla de minijuegos: tarjeta para jugar los 5 seguidos
-party.play_all.desc,Los 5 minijuegos seguidos. Los puntos empiezan en cero.,All 5 minigames in a row. Points start at zero.,Pantalla de minijuegos (provisional)
+party.play_all,Fiesta completa,Full Party,Pantalla de minijuegos: tarjeta para jugar los 8 seguidos
+party.play_all.desc,Los 8 minijuegos seguidos. Los puntos empiezan en cero.,All 8 minigames in a row. Points start at zero.,Pantalla de minijuegos (provisional)
 party.next_game,Siguiente ({0}/{1}),Next ({0}/{1}),Fiesta completa: botón de resultados ({0} = número del que sigue; {1} = total)
 party.see_final,Ranking final,Final ranking,Fiesta completa: botón de resultados del último minijuego
 party.beans,+{0} frijolitos,+{0} beans,Ranking final de la Fiesta (docs/06 §2: 5 a 25)
@@ -701,7 +709,7 @@ ach.speedster.desc,Saca 3 estrellas en 10 niveles.,Earn 3 stars on 10 levels.,Lo
 ach.broken_friendships.name,Amistades Rotas,Broken Friendships,Logro 22 de 25 (docs/06 §5)
 ach.broken_friendships.desc,Termina la historia en Amistades Rotas.,Finish the story on Broken Friendships.,Logro 22 de 25: condición
 ach.party_animal.name,Fiestero,Partygoer,Logro 23 de 25 (docs/06 §5)
-ach.party_animal.desc,Juega los 5 minijuegos de Fiesta.,Play all 5 Party minigames.,Logro 23 de 25: condición
+ach.party_animal.desc,Juega los 8 minijuegos de Fiesta.,Play all 8 Party minigames.,Logro 23 de 25: condición (8 desde M10-02)
 ach.kilometer.name,Kilómetro,Kilometer,Logro 24 de 25 (docs/06 §5)
 ach.kilometer.desc,Recorre 1000 m en Infinito.,Travel 1000 m in Endless.,Logro 24 de 25: condición
 ach.consistent.name,Constante,Consistent,Logro 25 de 25 (docs/06 §5)

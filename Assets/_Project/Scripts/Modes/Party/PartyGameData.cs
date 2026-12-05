@@ -7,7 +7,7 @@ namespace GasSafari.Modes
     [CreateAssetMenu(menuName = "Gas Safari/Party Game", fileName = "Party_")]
     public class PartyGameData : ScriptableObject
     {
-        [Tooltip("goal, king, fishing, bubble, coconut: claves party.<id>.name/desc")] public string id;
+        [Tooltip("goal, king, fishing, bubble, coconut, bump, relay, shot: claves party.<id>.name/desc")] public string id;
         [Tooltip("Escena en Scenes/Juego/Fiesta (docs/10 §3)")] public string sceneName;
         public int order;
         [Tooltip("Ya tiene escena y reglas; si no, la ficha dice Próximamente")] public bool implemented;
@@ -61,6 +61,25 @@ namespace GasSafari.Modes
         public float fuseMaxSeconds = 14f;
         [Tooltip("Segundos que debe esperar quien recibe el coco antes de pasarlo")] public float passCooldown = 0.8f;
         [Tooltip("Velocidad horizontal con que sale volando quien tiene el coco al explotar (m/s)")] public float blastSpeed = 6f;
+
+        [Header("Balsa Chocona (provisional, M10-02)")]
+        [Tooltip("Velocidad de acercamiento mínima para que un choque cuente (m/s)")] public float bumpMinSpeed = 1.5f;
+        [Tooltip("Velocidad con que sale al agua el animal chocado (m/s)")] public float bumpKnockSpeed = 3f;
+        [Tooltip("Segundos en que la misma pareja no vuelve a puntuar")] public float bumpPairCooldown = 1.5f;
+        [Tooltip("Segundos en el agua antes de volver a la mini balsa")] public float bumpReturnSeconds = 2f;
+        [Tooltip("Frijoles P01 flotando a la vez")] public int bumpBeans = 4;
+
+        [Header("Relevo de Pedos (provisional, M10-02)")]
+        [Tooltip("Tramos de la carrera (ida y vuelta = 2)")] public int relayLegs = 4;
+        [Tooltip("Metros del final del carril que cuentan como zona de relevo")] public float relayZone = 3f;
+
+        [Header("Tiro al Coco (provisional, M10-02)")]
+        [Tooltip("Velocidad del coco disparado con toque o ráfaga (m/s)")] public float shotSpeed = 16f;
+        [Tooltip("Velocidad del coco disparado con el pedo cargado (m/s)")] public float shotChargedSpeed = 22f;
+        [Tooltip("Elevación del disparo (grados)")] public float shotElevation = 8f;
+        [Tooltip("Segundos mínimos entre dos disparos del mismo jugador")] public float shotCooldown = 0.4f;
+        [Tooltip("Segundos hasta que el coco derribado vuelve a su poste")] public float targetRespawnSeconds = 3f;
+        [Tooltip("Puntos del coco dorado")] public int goldenPoints = 3;
 
         public string NameKey => "party." + id + ".name";
         public string DescKey => "party." + id + ".desc";

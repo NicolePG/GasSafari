@@ -327,7 +327,7 @@ namespace GasSafari.Tests
             Assert.IsFalse(service.IsUnlocked("kilometer"));
             service.RecordEndlessDistance(1000);
             Assert.IsTrue(service.IsUnlocked("kilometer"));
-            foreach (string game in new[] { "goal", "king", "fishing", "bubble", "coconut" })
+            foreach (string game in new[] { "goal", "king", "fishing", "bubble", "coconut", "bump", "relay", "shot" })
             {
                 Assert.IsFalse(service.IsUnlocked("party_animal"));
                 service.RecordPartyGame(game);

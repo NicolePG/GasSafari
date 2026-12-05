@@ -122,4 +122,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Juego/Infinito/Infinito.unity
     guid: c052cb02084702b41b6bbf021ca346a7
+  - enabled: 1
+    path: Assets/_Project/Scenes/Juego/Fiesta/BalsaChocona.unity
+    guid: dc03cf6cb33e5db4c9ca0135f90016a9
+  - enabled: 1
+    path: Assets/_Project/Scenes/Juego/Fiesta/RelevoPedos.unity
+    guid: 482da99823b6ffd48a4a5e3a00a10d4e
+  - enabled: 1
+    path: Assets/_Project/Scenes/Juego/Fiesta/TiroCoco.unity
+    guid: 3bafaf5021bd87b478d6782d7cf5f9ed
   m_configObjects: {}

@@ -55,7 +55,7 @@ namespace GasSafari.Tests
         }
 
         [UnityTest]
-        public IEnumerator PartyCard_IsActive_AndTheFiveMinigamesLoadTheirScenes()
+        public IEnumerator PartyCard_IsActive_AndTheEightMinigamesLoadTheirScenes()
         {
             var party = System.Array.Find(Catalog.modes, m => m.id == ProgressionRules.MODE_PARTY);
             Assert.IsTrue(party.implemented, "la tarjeta Fiesta ya no dice Próximamente");
@@ -63,8 +63,17 @@ namespace GasSafari.Tests
             App.Push<PartySelectScreen>();
             var screen = App.Get<PartySelectScreen>();
             yield return null;
-            Assert.AreEqual(5, screen.Cards.Count, "los 5 minijuegos de docs/06");
-            var expected = new Dictionary<string, string> { { "goal", "BalsaGol" }, { "king", "ReyBalsa" }, { "fishing", "PescaMangos" }, { "bubble", "CarreraBurbujas" }, { "coconut", "CocoCaliente" } };
+            Assert.AreEqual(8, screen.Cards.Count, "los 8 minijuegos de docs/06 (M7 y M10-02)");
+            // Captura de la grilla 3×3 para revisarla a ojo (Screenshots/M10, no se sube a Git).
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return new WaitForEndOfFrame();
+            var texture = ScreenCapture.CaptureScreenshotAsTexture();
+            string folder = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Screenshots", "M10"));
+            System.IO.Directory.CreateDirectory(folder);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, "PartySelect.png"), texture.EncodeToPNG());
+            Object.Destroy(texture);
+            var expected = new Dictionary<string, string> { { "goal", "BalsaGol" }, { "king", "ReyBalsa" }, { "fishing", "PescaMangos" }, { "bubble", "CarreraBurbujas" }, { "coconut", "CocoCaliente" },
+                { "bump", "BalsaChocona" }, { "relay", "RelevoPedos" }, { "shot", "TiroCoco" } };
             foreach (var card in screen.Cards)
             {
                 loaded.Clear();
@@ -79,7 +88,7 @@ namespace GasSafari.Tests
                 }
                 else
                 {
-                    Assert.IsFalse(started, card.game.id + " llega con M7-08");
+                    Assert.IsFalse(started, card.game.id + " no tiene escena");
                     Assert.IsEmpty(loaded);
                 }
             }
@@ -124,17 +133,17 @@ namespace GasSafari.Tests
             CollectionAssert.AreEqual(new[] { "BalsaGol" }, loaded, "empieza por el primer minijuego");
             Assert.IsTrue(PartyCup.Tour);
             Assert.AreEqual(0, PartyCup.GamesPlayed, "la Fiesta completa empieza con los puntos en cero");
-            Assert.AreEqual(5, PartyCup.TourLength);
+            Assert.AreEqual(8, PartyCup.TourLength);
 
-            // Fin de los 5: Alex (humano) 2.º y Gloria (bot) 1.ª en cada uno.
-            for (int i = 0; i < 5; i++)
+            // Fin de los 8: Alex (humano) 2.º y Gloria (bot) 1.ª en cada uno.
+            for (int i = 0; i < 8; i++)
                 PartyCup.Award(new[] { alex, gloria }, new[] { 2, 1 });
             PartyCup.ShowFinalOnReturn = true;
             int before = Data.frijolitos;
             screen.OnShow();
             yield return null;
             Assert.IsTrue(screen.FinalPanel.activeSelf, "al volver del último minijuego se ve el ranking final");
-            Assert.AreEqual(15, PartyCup.BeansAwarded, "el mejor humano quedó 2.º en 5 minijuegos: 15 frijolitos");
+            Assert.AreEqual(15, PartyCup.BeansAwarded, "el mejor humano quedó 2.º en los 8 minijuegos: 15 frijolitos");
             Assert.AreEqual(before + 15, Data.frijolitos);
             StringAssert.Contains("15", screen.FinalBeansText);
             screen.ShowFinal();
@@ -145,10 +154,11 @@ namespace GasSafari.Tests
         [Test]
         public void PartyBeans_GoFrom5To25_ByBestHumanPlace_AndGamesPlayed()
         {
-            Assert.AreEqual(25, PartyCup.BeansFor(1, 5));
-            Assert.AreEqual(5, PartyCup.BeansFor(4, 5));
-            Assert.AreEqual(5, PartyCup.BeansFor(1, 1), "un solo minijuego: 25 x 1/5");
-            Assert.AreEqual(15, PartyCup.BeansFor(1, 3));
+            Assert.AreEqual(25, PartyCup.BeansFor(1, 8));
+            Assert.AreEqual(5, PartyCup.BeansFor(4, 8));
+            Assert.AreEqual(5, PartyCup.BeansFor(1, 1), "un solo minijuego: 25 x 1/8, nunca menos de 5");
+            Assert.AreEqual(16, PartyCup.BeansFor(1, 5), "25 x 5/8");
+            Assert.AreEqual(9, PartyCup.BeansFor(1, 3));
             Assert.AreEqual(0, PartyCup.BeansFor(1, 0), "sin minijuegos no hay frijolitos");
         }
 

@@ -52,3 +52,16 @@ MonoBehaviour:
   fuseMaxSeconds: 14
   passCooldown: 0.8
   blastSpeed: 6
+  bumpMinSpeed: 1.5
+  bumpKnockSpeed: 3
+  bumpPairCooldown: 1.5
+  bumpReturnSeconds: 2
+  bumpBeans: 4
+  relayLegs: 4
+  relayZone: 3
+  shotSpeed: 16
+  shotChargedSpeed: 22
+  shotElevation: 8
+  shotCooldown: 0.4
+  targetRespawnSeconds: 3
+  goldenPoints: 3

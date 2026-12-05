@@ -22,6 +22,9 @@ namespace GasSafari.UI
         private const float DAILY_TIMEOUT = 600f;
         private const float ENDLESS_METERS = 450f;
         private static readonly string[] TeamTracks = { "W1-3", "W2-2", "W4-1" };
+        // M10-02: un solo minijuego de Fiesta con "party_<id>" (party_bump, party_relay, party_shot).
+        private const string PARTY_SINGLE = "party_";
+        private const int PARTY_GAMES = 8;
 
         private readonly string mode;
         private int errors;
@@ -49,8 +52,9 @@ namespace GasSafari.UI
             {
                 string save = Path.Combine(Application.temporaryCachePath, "smoke-" + Guid.NewGuid().ToString("N"), "save.json");
                 Services.Progression.Initialize(new SaveSystem(save));
-                Services.Session.ModeId = mode;
-                Services.Session.RunMode = mode;
+                string runMode = mode.StartsWith(PARTY_SINGLE) ? ProgressionRules.MODE_PARTY : mode;
+                Services.Session.ModeId = runMode;
+                Services.Session.RunMode = runMode;
                 Services.TimeController.SetBaseScale(3f);
                 UnityEngine.Random.InitState(903);
                 yield return PlayMode();
@@ -69,6 +73,11 @@ namespace GasSafari.UI
         private IEnumerator PlayMode()
         {
             var catalog = GameCatalog.Instance;
+            if (mode.StartsWith(PARTY_SINGLE))
+            {
+                yield return PlayPartySingle(mode.Substring(PARTY_SINGLE.Length));
+                yield break;
+            }
             switch (mode)
             {
                 case ProgressionRules.MODE_PARTY:
@@ -121,7 +130,7 @@ namespace GasSafari.UI
                     yield return WaitForLevel(level);
                     break;
                 default:
-                    failure = "usar time_trial, mirror, modifiers, party, endless, daily o team_race";
+                    failure = "usar time_trial, mirror, modifiers, party, party_bump, party_relay, party_shot, endless, daily o team_race";
                     break;
             }
         }
@@ -129,32 +138,17 @@ namespace GasSafari.UI
         private IEnumerator PlayParty()
         {
             int games = PartyCup.Order().Count;
-            if (games != 5 || !PartyLauncher.StartTour())
+            if (games != PARTY_GAMES || !PartyLauncher.StartTour())
             {
-                failure = "Fiesta necesita los cinco minijuegos";
+                failure = $"Fiesta necesita los {PARTY_GAMES} minijuegos";
                 yield break;
             }
 
             for (int i = 0; i < games; i++)
             {
-                var game = PartyCup.Current;
-                bool Started() => PartyGameBase.Current != null && PartyGameBase.Current.Data == game &&
-                    PartyGameBase.Current.State == PartyState.Playing && !SceneLoader.IsLoading;
-                yield return WaitFor(Started, LOAD_TIMEOUT);
-                if (!Started() || !FourBots(PartyGameBase.Current.Players))
-                {
-                    failure = $"no arrancó {game.id} con cuatro bots";
+                yield return PlayPartyGame(PartyCup.Current, i + 1);
+                if (failure != null)
                     yield break;
-                }
-                var active = PartyGameBase.Current;
-                Debug.Log($"SMOKE MODE en juego party/{game.id}, bots={active.Players.Count}");
-                yield return WaitFor(() => active != null && active.State == PartyState.Results, RACE_TIMEOUT);
-                if (active == null || active.State != PartyState.Results || active.Ranks?.Length != 4 || PartyCup.GamesPlayed != i + 1)
-                {
-                    failure = $"faltan los resultados de {game.id}";
-                    yield break;
-                }
-                Debug.Log($"SMOKE MODE resultado party/{game.id} t={active.Elapsed:F1} s puestos={string.Join(",", active.Ranks)}");
                 if (i + 1 < games)
                     PartyLauncher.Next();
             }
@@ -163,6 +157,45 @@ namespace GasSafari.UI
             yield return WaitFor(() => !SceneLoader.IsLoading && SceneManager.GetActiveScene().name == SceneLoader.MENU_SCENE, LOAD_TIMEOUT);
             if (SceneLoader.IsLoading || SceneManager.GetActiveScene().name != SceneLoader.MENU_SCENE)
                 failure = "Fiesta terminó sin volver al ranking final";
+        }
+
+        private IEnumerator PlayPartySingle(string id)
+        {
+            var game = ModesConfig.Instance != null ? ModesConfig.Instance.FindPartyGame(id) : null;
+            if (game == null || !game.implemented)
+            {
+                failure = $"no existe el minijuego {id}";
+                yield break;
+            }
+            PartyCup.Reset();
+            if (!PartyLauncher.Play(game))
+            {
+                failure = $"no se pudo cargar {id}";
+                yield break;
+            }
+            yield return PlayPartyGame(game, 1);
+        }
+
+        // Espera a que el minijuego arranque con cuatro bots y llegue a los resultados con un puesto por jugador.
+        private IEnumerator PlayPartyGame(PartyGameData game, int gamesPlayed)
+        {
+            bool Started() => PartyGameBase.Current != null && PartyGameBase.Current.Data == game &&
+                PartyGameBase.Current.State == PartyState.Playing && !SceneLoader.IsLoading;
+            yield return WaitFor(Started, LOAD_TIMEOUT);
+            if (!Started() || !FourBots(PartyGameBase.Current.Players))
+            {
+                failure = $"no arrancó {game.id} con cuatro bots";
+                yield break;
+            }
+            var active = PartyGameBase.Current;
+            Debug.Log($"SMOKE MODE en juego party/{game.id}, bots={active.Players.Count}");
+            yield return WaitFor(() => active != null && active.State == PartyState.Results, RACE_TIMEOUT);
+            if (active == null || active.State != PartyState.Results || active.Ranks?.Length != 4 || PartyCup.GamesPlayed != gamesPlayed)
+            {
+                failure = $"faltan los resultados de {game.id}";
+                yield break;
+            }
+            Debug.Log($"SMOKE MODE resultado party/{game.id} t={active.Elapsed:F1} s puestos={string.Join(",", active.Ranks)} puntajes={string.Join(",", active.Scores)}");
         }
 
         private IEnumerator WaitForLevel(LevelData level)
