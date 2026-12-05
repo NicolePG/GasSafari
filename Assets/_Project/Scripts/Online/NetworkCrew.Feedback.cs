@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using GasSafari.Core;
+using GasSafari.Input;
+using GasSafari.Raft;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -15,9 +17,45 @@ namespace GasSafari.Online
         private double scheduledSuperFartAt = double.PositiveInfinity;
         private byte scheduledSuperFartMask;
         private float scheduledSuperFartPower;
+        private GamepadRumble rumble;
+        private PlayerSlot rumblePlayer;
 
         public event Action<float> SuperFartPlayed;
         internal event Action<int, AvatarCue> CuePlayed;
+
+        internal void BindRumble(GamepadRumble feedback, PlayerSlot localPlayer)
+        {
+            rumble = feedback;
+            rumblePlayer = localPlayer;
+        }
+
+        private void OnRumbleImpact(RaftController raft, float speed)
+        {
+            if (raft != seats.Controller || speed < GamepadRumble.ImpactThreshold)
+                return;
+            PlayRumbleImpact(speed);
+            RumbleImpactClientRpc(speed);
+        }
+
+        [ClientRpc(Delivery = RpcDelivery.Unreliable)]
+        private void RumbleImpactClientRpc(float speed)
+        {
+            if (!IsServer)
+                PlayRumbleImpact(speed);
+        }
+
+        private void PlayRumbleImpact(float speed)
+        {
+            int seat = LocalSeat;
+            if (seat >= 0 && avatars[seat]?.IsSeated == true && rumble != null)
+                rumble.Impact(rumblePlayer, speed);
+        }
+
+        private void PlayBurstRumble(int slot, AvatarCue cue)
+        {
+            if (cue == AvatarCue.Blast && slot == LocalSeat && rumble != null)
+                rumble.Burst(rumblePlayer);
+        }
 
         private void LateUpdate()
         {
@@ -75,6 +113,7 @@ namespace GasSafari.Online
 
         private void SendCue(int slot, uint generation, AvatarCue cue, float value)
         {
+            PlayBurstRumble(slot, cue);
             CuePlayed?.Invoke(slot, cue);
             AvatarCueClientRpc(slot, generation, cue, value);
         }
@@ -94,6 +133,7 @@ namespace GasSafari.Online
         private void PlayCue(int slot, AvatarCue cue, float value)
         {
             avatars[slot].Play(cue, value);
+            PlayBurstRumble(slot, cue);
             CuePlayed?.Invoke(slot, cue);
         }
 
@@ -122,6 +162,9 @@ namespace GasSafari.Online
 
         private void PlaySuperFart(byte boardMask, float power)
         {
+            int localSeat = LocalSeat;
+            if (localSeat >= 0 && (boardMask & (1 << localSeat)) != 0 && rumble != null)
+                rumble.SuperFart(rumblePlayer);
             for (int i = 0; i < Capacity; i++)
                 if ((boardMask & (1 << i)) != 0)
                     avatars[i]?.PlaySuperFart();

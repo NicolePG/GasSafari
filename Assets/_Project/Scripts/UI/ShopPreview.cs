@@ -62,10 +62,10 @@ namespace GasSafari.UI
                 Destroy(audio);
         }
 
-        // Encuadra un animal de 'height' m de pie: cabe entero, con aire arriba y abajo.
+        // Deja margen para los pies en la pose sentada y para los accesorios sobre la cabeza.
         private void Frame(float height)
         {
-            camTransform.localPosition = new Vector3(0f, height * 0.56f, -height * 2.7f);
+            camTransform.localPosition = new Vector3(0f, height * 0.5f, -height * 3.1f);
             camTransform.localRotation = Quaternion.identity;
         }
 

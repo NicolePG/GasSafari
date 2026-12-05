@@ -53,9 +53,33 @@ namespace GasSafari.Tests
             yield return new WaitForSeconds(2f);
 
             float underHeight = brainObject.transform.position.y;
+            ClippingEvidence.Save(brainObject.GetComponent<Camera>(), "camara-techo");
             Object.Destroy(ceiling);
             Object.Destroy(brainObject);
             Assert.Less(underHeight, 5f, $"la cámara baja del techo ({underHeight:F1} m; libre {freeHeight:F1} m)");
+        }
+
+        [UnityTest]
+        public IEnumerator Camera_DoesNotPassThroughWall()
+        {
+            var brainObject = new GameObject("TestBrainCamera", typeof(Camera));
+            brainObject.tag = "MainCamera";
+            brainObject.AddComponent<Cinemachine.CinemachineBrain>();
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                wall.layer = GasSafari.Core.GameLayers.Environment;
+                wall.transform.position = new Vector3(0f, 4f, -5f);
+                wall.transform.localScale = new Vector3(40f, 14f, 0.5f);
+                yield return new WaitForSeconds(2f);
+                ClippingEvidence.Save(brainObject.GetComponent<Camera>(), "camara-pared");
+                Assert.Greater(brainObject.transform.position.z, -4.75f, "la cámara queda delante de la pared");
+            }
+            finally
+            {
+                Object.Destroy(wall);
+                Object.Destroy(brainObject);
+            }
         }
 
         [UnityTest]

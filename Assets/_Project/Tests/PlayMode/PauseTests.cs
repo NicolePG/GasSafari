@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using GasSafari.Characters;
 using GasSafari.Core;
 using GasSafari.Level;
@@ -7,6 +8,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace GasSafari.Tests
 {
@@ -92,6 +94,50 @@ namespace GasSafari.Tests
             Assert.AreEqual(1f, Time.timeScale);
             Assert.IsFalse(LevelManager.Current.IsPaused);
             Assert.AreSame(Services.Session.Players[1], pause.Owner);
+            var menu = Object.FindFirstObjectByType<PauseMenu>();
+            Assert.IsFalse(menu.transform.Find("Panel/Box/Button_pause.photo").gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator PhotoMode_UsesPauseAndRestoresTheHudAndCamera()
+        {
+            yield return Load(1);
+            var menu = Object.FindFirstObjectByType<PauseMenu>();
+            var photo = menu.GetComponent<PhotoMode>();
+            var hud = Object.FindFirstObjectByType<LevelHud>().GetComponentInParent<Canvas>();
+            var camera = Camera.main.transform;
+            pause.Open(Services.Session.Players[0]);
+            var position = camera.position;
+            var rotation = camera.rotation;
+
+            menu.transform.Find("Panel/Box/Button_pause.photo").GetComponent<Button>().onClick.Invoke();
+            Assert.IsTrue(photo.IsActive);
+            Assert.IsTrue(Services.TimeController.IsPaused);
+            Assert.IsFalse(hud.enabled);
+            Assert.IsFalse(menu.IsVisible);
+            photo.RequestCapture();
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (photo.LastCapturePath == null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.IsNotNull(photo.LastCapturePath, "Debe producir un PNG con el juego pausado");
+            try
+            {
+                Assert.AreEqual(Path.GetFullPath(Path.Combine(Application.persistentDataPath, "Photos")), Path.GetDirectoryName(photo.LastCapturePath));
+                byte[] png = File.ReadAllBytes(photo.LastCapturePath);
+                Assert.Greater(png.Length, 8);
+                Assert.That(png[1], Is.EqualTo(80));
+                Assert.That(png[2], Is.EqualTo(78));
+                Assert.That(png[3], Is.EqualTo(71));
+            }
+            finally { File.Delete(photo.LastCapturePath); }
+            camera.SetPositionAndRotation(position + Vector3.up, Quaternion.identity);
+
+            pause.Close();
+            Assert.IsFalse(photo.IsActive);
+            Assert.IsFalse(Services.TimeController.IsPaused);
+            Assert.IsTrue(hud.enabled);
+            Assert.AreEqual(position, camera.position);
+            Assert.That(Quaternion.Angle(rotation, camera.rotation), Is.LessThan(0.01f));
         }
 
         [UnityTest]

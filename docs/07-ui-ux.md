@@ -13,6 +13,7 @@ Boot ─▶ Splash (logo, 2 s, saltable) ─▶ Pantalla de título ("Pulsa cual
         │                                                                     ─▶ Resultados ─▶ siguiente / repetir / mapa
         ├─ Tienda (cosméticos)
         ├─ Logros y estadísticas
+        ├─ Galería de extras
         ├─ Opciones
         ├─ Créditos
         └─ Salir
@@ -33,6 +34,7 @@ Boot ─▶ Splash (logo, 2 s, saltable) ─▶ Pantalla de título ("Pulsa cual
 | Resultados | Tiempo, estrellas animadas, mangos, frijolitos ganados, 3 premios, repetición "¿Quién fue?", botones Siguiente / Repetir / Mapa |
 | Tienda | Pestañas Sombreros / Gas / Balsas / Celebraciones; vista previa 3D giratoria; saldo de frijolitos |
 | Logros | Rejilla de 26 con progreso (el 26, secreto, sale como "???" hasta desbloquearlo); pestaña de estadísticas |
+| Galería de extras | Sombreros, balsas, celebraciones, viñetas, logros y música desbloqueados. Reutiliza las vistas previas de la tienda. |
 | Opciones | Ver sección 5 |
 | Créditos | Equipo, herramientas, assets y licencias (desde `CREDITS.md`) |
 
@@ -53,17 +55,23 @@ Animaciones: los textos de evento entran con escala 0 → 1.2 → 1 en 0.25 s y 
 ## 4. Pausa
 Continuar · Reiniciar desde checkpoint (votación en multijugador) · Reiniciar nivel · Opciones · Controles · Salir al mapa. En online la pausa no detiene el juego: abre el menú solo para ese jugador.
 
+En partidas locales, **Modo foto** conserva la pausa, oculta el HUD y guarda un PNG en `Application.persistentDataPath/Photos`. Retroceso o B/Círculo devuelve al menú de pausa y restaura la cámara y el HUD. La cámara se mueve con WASD o el stick izquierdo, gira con flechas o el stick derecho y sube y baja con Q/E o LT/RT. F o Y/Triángulo cambia el filtro y Enter o X/Cuadrado toma la foto.
+
+Radio de 24 m desde la posición inicial, velocidad de 8 m/s, giro de 95°/s, inclinación máxima de 85° y filtros original, cálido y blanco y negro como decisión provisional, pendiente de playtest.
+
 ## 5. Opciones
 
 | Pestaña | Ajustes |
 |---|---|
 | Audio | Volumen general, música, efectos, voces, interfaz |
 | Video | Resolución, pantalla completa/ventana, VSync, calidad (Baja/Media/Alta), límite de FPS (30/60/120/sin límite) |
-| Controles | Remapeo por dispositivo (Input System rebinding), vibración on/off, sensibilidad de puntería, invertir puntería |
+| Controles | Remapeo por dispositivo (Input System rebinding), vibración on/off, intensidad de vibración de 0 a 100 %, sensibilidad de puntería, invertir puntería |
 | Accesibilidad | Sacudida de cámara on/off, cámara lenta on/off, reducir destellos, paleta para daltonismo (colores de jugador alternativos), tamaño de textos (100/125/150 %), alto contraste en pings, mantener vs pulsar para "Aguantar" y "Agarrarse" |
 | Juego | Dificultad por defecto, mostrar consejos, idioma (español o inglés; guarda en el save y cambia al instante) |
 
 Paleta de jugadores para daltonismo: J1 `#E69F00`, J2 `#56B4E9`, J3 `#F0E442`, J4 `#CC79A7` y además una forma distinta por jugador (círculo, triángulo, cuadrado, rombo).
+
+La vibración solo llega a los mandos vinculados al jugador que lanzó la ráfaga o a la tripulación que recibe el impacto o activa el Súper Pedo. El interruptor de vibración y el nivel de intensidad se guardan por separado. La vibración se corta al apagarla, pausar la partida local o perder el foco. Se ensaya con un umbral de impacto de 2 m/s, pulsos de 0,12 a 0,28 s en impactos, 0,16 s en ráfagas y 0,42 s en el Súper Pedo. Intensidad inicial de 100 %, duraciones y fuerza de pulsos como decisión provisional, pendiente de playtest.
 
 Apagar la sacudida de cámara desactiva el rebote de selección y la animación de escala de las estrellas. Reducir destellos apaga el destello del Súper Pedo y el halo de las estrellas. El resaltado de selección y las estrellas conseguidas siguen visibles.
 

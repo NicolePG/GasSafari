@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GasSafari.Characters;
 using GasSafari.Core;
+using GasSafari.Input;
 using GasSafari.Raft;
 using UnityEngine;
 
@@ -18,6 +19,10 @@ namespace GasSafari.Level
         private bool hasStartPose;
         private Vector3 startPosition;
         private Quaternion startRotation;
+
+        internal GamepadRumble Rumble { get; private set; }
+
+        private void Awake() => Rumble = gameObject.AddComponent<GamepadRumble>();
 
         public RaftController Raft { get; private set; }
         public IReadOnlyList<PlayerAvatar> Avatars => avatars;
@@ -44,6 +49,7 @@ namespace GasSafari.Level
                 : Instantiate(raftPrefab, startGate.Position, startGate.Rotation);
             Progression.CosmeticsApplier.ApplyRaft(raftObject);
             Raft = raftObject.GetComponent<RaftController>();
+            Rumble.Watch(Raft);
             if (raftObject.GetComponent<RaftWake>() == null)
                 raftObject.AddComponent<RaftWake>();
             var seats = raftObject.GetComponent<RaftSeats>();
@@ -68,6 +74,7 @@ namespace GasSafari.Level
             if (applySkin)
                 Progression.CosmeticsApplier.ApplyRaft(raftObject);
             var raft = raftObject.GetComponent<RaftController>();
+            Rumble.Watch(raft);
             if (raftObject.GetComponent<RaftWake>() == null)
                 raftObject.AddComponent<RaftWake>();
             var seats = raftObject.GetComponent<RaftSeats>();
@@ -128,7 +135,9 @@ namespace GasSafari.Level
             avatar.PlayerColor = slot.Color;
             if (slot.CommandSource != null)
                 avatar.SetCommandSource(slot.CommandSource);
-            avatar.GetComponent<PlayerSeat>().Sit(seats, angle);
+            var seat = avatar.GetComponent<PlayerSeat>();
+            seat.Sit(seats, angle);
+            Rumble.Track(slot, seat);
             if (slot.IsBot)
                 AttachBot(avatar, slot);
             Progression.CosmeticsApplier.ApplyAvatar(avatar, slot);

@@ -1,6 +1,5 @@
 using System;
 using GasSafari.Core;
-using GasSafari.Input;
 using GasSafari.Level;
 using GasSafari.UI;
 using GasSafari.VFX;
@@ -73,6 +72,7 @@ namespace GasSafari.Online
             }
             raft.NetworkObject.Spawn(destroyWithScene: true);
             crew = raft.GetComponent<NetworkCrew>();
+            crew.BindRumble(level.Spawner.Rumble, localPlayer);
             for (int seat = 0; seat < lineup.Length; seat++)
             {
                 ulong owner = roster.OwnerAt(seat);
@@ -92,11 +92,12 @@ namespace GasSafari.Online
                 raft.SnapToRespawn();
         }
 
-        public void AttachReplica(NetworkCrew networkCrew, IPlayerCommandSource source)
+        public void AttachReplica(NetworkCrew networkCrew, PlayerSlot localPlayer)
         {
             crew = networkCrew;
             raft = crew.GetComponent<NetworkRaft>();
-            crew.BindReplicaInput(source);
+            crew.BindReplicaInput(localPlayer?.CommandSource);
+            crew.BindRumble(level.Spawner.Rumble, localPlayer);
             BindPresentation();
             if (Services.Music != null)
                 Services.Music.PlayLevel(level.Data.musicId, level.Data.isBoss);

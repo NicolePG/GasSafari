@@ -9,8 +9,12 @@ namespace GasSafari.Save
             if (data.version <= 0)
                 data.version = 1;
 
-            // Cada versión futura agrega aquí su paso: if (data.version == 1) { ...; data.version = 2; }
-            data.version = SaveData.CURRENT_VERSION;
+            if (data.version == 1)
+            {
+                data.settings ??= new SaveData.SettingsRecord();
+                data.settings.vibrationIntensity = 1f;
+                data.version = 2;
+            }
             return data;
         }
     }

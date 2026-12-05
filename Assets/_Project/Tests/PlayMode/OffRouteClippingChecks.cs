@@ -2,8 +2,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GasSafari.Bots;
+using GasSafari.Characters;
 using GasSafari.Core;
+using GasSafari.Hazards;
 using GasSafari.Level;
 using GasSafari.Progression;
 using NUnit.Framework;
@@ -38,6 +41,92 @@ namespace GasSafari.Tests
 
         private Scene loaded;
         private LevelManager level;
+
+        [UnityTest]
+        public IEnumerator W6_1_HarborGateLeavesRoomForTheCrew()
+        {
+            yield return Load("N26_W6-1_FiestaEspejo");
+            var gate = loaded.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<TimedGate>())
+                .Single(item => Mathf.Abs(item.transform.position.z - 100f) < 2f);
+            var guard = gate.GetComponentsInChildren<BoxCollider>(true).SingleOrDefault(item => item.name == "DefensaCompuerta");
+            Assert.IsNotNull(guard);
+            var body = level.Raft.Body;
+            var forward = gate.transform.forward;
+            Vector3 crossing = gate.transform.position + Vector3.up * 0.65f;
+            float end = Time.time + gate.Cycle * 2f;
+            while ((gate.IsClosed || guard.enabled) && Time.time < end)
+                yield return new WaitForFixedUpdate();
+            Assert.IsFalse(guard.enabled, "la defensa sube por completo");
+
+            body.isKinematic = true;
+            Place(level.Raft, body, crossing, Quaternion.LookRotation(forward));
+            end = Time.time + gate.Cycle;
+            while (Time.time < end)
+            {
+                yield return new WaitForFixedUpdate();
+                Assert.IsFalse(guard.enabled, "la hoja bajó sobre la tripulación que estaba cruzando");
+            }
+            ClippingEvidence.View("W6-1-compuerta-abierta", crossing + Vector3.up, forward * -7f + gate.transform.right * 4f + Vector3.up * 4f, Camera.main);
+
+            Place(level.Raft, body, crossing - forward * 6f, Quaternion.LookRotation(forward));
+            end = Time.time + gate.Cycle * 2f;
+            while (!guard.enabled && Time.time < end)
+                yield return new WaitForFixedUpdate();
+            Assert.IsTrue(guard.enabled, "la compuerta debe volver a cerrar con el paso libre");
+            body.isKinematic = false;
+            body.velocity = forward * 12f;
+            yield return new WaitForSeconds(0.42f);
+            ClippingEvidence.View("W6-1-compuerta-contacto", crossing + Vector3.up, forward * -8f + gate.transform.right * 4f + Vector3.up * 5f, Camera.main);
+        }
+
+        [UnityTest]
+        public IEnumerator W6_5_HarborWallKeepsSeatedCapsulesOutside()
+        {
+            yield return Load("N30_W6-5_CoronaRey");
+            var colliders = loaded.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BoxCollider>()).ToArray();
+            Assert.IsTrue(colliders.Any(collider => collider.name == "DefensaPuertoOeste"));
+            var walls = colliders.Where(collider => collider.name == "Wall" && collider.transform.position.x < 0f &&
+                Mathf.Abs(collider.transform.position.z - 97f) < 12f).ToArray();
+            Assert.IsNotEmpty(walls);
+            var crewCapsules = level.Avatars.Select(avatar => avatar.GetComponent<CapsuleCollider>()).ToArray();
+            var raft = level.Raft;
+            var body = raft.Body;
+            Vector3 start = new Vector3(-2f, 0.65f, 97f);
+            Place(raft, body, start, Quaternion.identity);
+            body.velocity = Vector3.left * 18f;
+            body.angularVelocity = Vector3.zero;
+            float deepest = 0f;
+            Vector3 point = body.position;
+            float end = Time.time + 0.85f;
+            while (Time.time < end)
+            {
+                yield return new WaitForFixedUpdate();
+                foreach (var capsule in crewCapsules)
+                foreach (var wall in walls)
+                {
+                    if (Physics.ComputePenetration(capsule, capsule.transform.position, capsule.transform.rotation,
+                        wall, wall.transform.position, wall.transform.rotation, out _, out float depth) && depth > deepest)
+                    {
+                        deepest = depth;
+                        point = body.position;
+                    }
+                }
+            }
+            ClippingEvidence.View("W6-5-pared-puerto", new Vector3(-4.5f, 0.6f, 97f), new Vector3(3f, 5f, -6f), Camera.main);
+            Debug.Log($"M9-09 pared oeste W6-5: máximo {deepest:F2} m en {point:F2}");
+            Assert.Less(deepest, 0.18f, "penetración de una cápsula de la tripulación contra la pared original");
+
+            Place(raft, body, start, Quaternion.identity);
+            foreach (var avatar in level.Avatars)
+                if (!avatar.GetComponent<Raft.PlayerSeat>().IsSeated)
+                    avatar.GetComponent<AvatarFall>().ReturnToRaft();
+            body.velocity = Vector3.left * 5f;
+            body.angularVelocity = Vector3.zero;
+            end = Time.time + 2f;
+            while (body.velocity.x < -0.05f && Time.time < end)
+                yield return new WaitForFixedUpdate();
+            ClippingEvidence.View("W6-5-pared-tripulacion", body.position + Vector3.up, new Vector3(3f, 3f, -5f), Camera.main);
+        }
 
         [UnityTest, Timeout(900000)]
         public IEnumerator RaftDoesNotClipOffTheRehearsedLine([ValueSource(nameof(Levels))] string scene)

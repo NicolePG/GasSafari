@@ -17,6 +17,7 @@ namespace GasSafari.Progression
         public const float AIM_MAX = 2f;
 
         public static bool Vibration { get; private set; } = true;
+        public static float VibrationIntensity { get; private set; } = 1f;
         public static float AimSensitivity { get; private set; } = 1f;
         public static bool InvertAim { get; private set; }
         public static bool SlowMotion { get; private set; } = true;
@@ -67,6 +68,7 @@ namespace GasSafari.Progression
             GameVolumes.Ui = settings.volUi;
 
             Vibration = settings.vibration;
+            VibrationIntensity = Mathf.Clamp01(settings.vibrationIntensity);
             AimSensitivity = Mathf.Clamp(settings.aimSensitivity, AIM_MIN, AIM_MAX);
             InvertAim = settings.invertAim;
             SlowMotion = settings.slowmo;
@@ -100,18 +102,14 @@ namespace GasSafari.Progression
 
         private static void ApplyVideo(SaveData.SettingsRecord settings)
         {
-#if UNITY_EDITOR
+#if !UNITY_EDITOR
             // En el editor la calidad y el VSync se escriben en ProjectSettings y un límite de FPS vuelve lentas las pruebas
             // y las capturas: ahí solo se guarda la opción.
-            return;
-#else
             Application.targetFrameRate = settings.fpsLimit <= 0 ? -1 : settings.fpsLimit;
             QualitySettings.vSyncCount = settings.vsync ? 1 : 0;
             QualitySettings.SetQualityLevel(QualityLevelFor(settings.quality), true);
             // SetQualityLevel puede reponer el VSync del nivel de calidad.
             QualitySettings.vSyncCount = settings.vsync ? 1 : 0;
-#endif
-
             var resolutions = Screen.resolutions;
             if (settings.resolutionIndex >= 0 && settings.resolutionIndex < resolutions.Length)
             {
@@ -122,6 +120,7 @@ namespace GasSafari.Progression
             {
                 Screen.fullScreenMode = settings.fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             }
+#endif
         }
 
         // Remapeo guardado: se carga en las acciones de un jugador (PlayerInput) al unirse.

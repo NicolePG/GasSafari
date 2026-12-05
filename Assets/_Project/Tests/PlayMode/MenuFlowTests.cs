@@ -180,15 +180,16 @@ namespace GasSafari.Tests
         }
 
         [UnityTest]
-        public IEnumerator MainMenu_HasTheSixButtons_AndEachOpensItsScreen()
+        public IEnumerator MainMenu_HasTheSevenButtons_AndEachOpensItsScreen()
         {
             var menu = App.Get<MainMenuScreen>();
-            Assert.AreEqual(new[] { "Jugar", "Tienda", "Logros", "Opciones", "Créditos", "Salir" },
-                new[] { menu.PlayButton, menu.ShopButton, menu.AchievementsButton, menu.OptionsButton, menu.CreditsButton, menu.QuitButton }.Select(LabelOf).ToArray());
+            Assert.AreEqual(new[] { "Jugar", "Tienda", "Logros", "Galería de extras", "Opciones", "Créditos", "Salir" },
+                new[] { menu.PlayButton, menu.ShopButton, menu.AchievementsButton, menu.GalleryButton, menu.OptionsButton, menu.CreditsButton, menu.QuitButton }.Select(LabelOf).ToArray());
             var expected = new (Button button, Type screen)[]
             {
                 (menu.PlayButton, typeof(ModeSelectScreen)), (menu.ShopButton, typeof(ShopScreen)),
-                (menu.AchievementsButton, typeof(AchievementsScreen)), (menu.OptionsButton, typeof(OptionsScreen)), (menu.CreditsButton, typeof(CreditsScreen))
+                (menu.AchievementsButton, typeof(AchievementsScreen)), (menu.GalleryButton, typeof(GalleryScreen)),
+                (menu.OptionsButton, typeof(OptionsScreen)), (menu.CreditsButton, typeof(CreditsScreen))
             };
             foreach (var (button, screen) in expected)
             {
@@ -824,6 +825,8 @@ namespace GasSafari.Tests
             Assert.AreSame(menu.ShopButton.gameObject, EventSystem.current.currentSelectedGameObject);
             Move(menu.ShopButton, MoveDirection.Down);
             Move(menu.AchievementsButton, MoveDirection.Down);
+            Assert.AreSame(menu.GalleryButton.gameObject, EventSystem.current.currentSelectedGameObject);
+            Move(menu.GalleryButton, MoveDirection.Down);
             Assert.AreSame(menu.OptionsButton.gameObject, EventSystem.current.currentSelectedGameObject);
             Submit(menu.OptionsButton);
             yield return null;
@@ -869,7 +872,7 @@ namespace GasSafari.Tests
             var screens = new Action[]
             {
                 () => App.Push<ModeSelectScreen>(), () => App.Push<ShopScreen>(), () => App.Push<AchievementsScreen>(),
-                () => App.Push<OptionsScreen>(), () => App.Push<CreditsScreen>(), () => App.Push<WorldMapScreen>()
+                () => App.Push<OptionsScreen>(), () => App.Push<CreditsScreen>(), () => App.Push<WorldMapScreen>(), () => App.Push<GalleryScreen>()
             };
             var menu = App.Get<MainMenuScreen>();
             foreach (var open in screens)

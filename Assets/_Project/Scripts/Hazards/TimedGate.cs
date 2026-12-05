@@ -17,10 +17,14 @@ namespace GasSafari.Hazards
         [Tooltip("m que sube la puerta al abrir")] [SerializeField] private float openHeight = 3.5f;
         [Tooltip("s de desfase respecto al reloj del nivel")] [SerializeField] private float phase;
         [Tooltip("0 = usar 'cycle' del HazardConfig")] [SerializeField] private float cycleOverride;
+        [SerializeField] private Collider crewBumper;
+        [SerializeField] private float minimumOpeningHeight;
 
         private float clock;
         private float closedHeight;
         private float openness;
+        private BoxCollider doorBox;
+        private bool occupied;
 
         public bool IsClosed { get; private set; }
         public float Cycle => cycleOverride > 0f ? cycleOverride : Config.Get("cycle", 2.5f);
@@ -45,6 +49,21 @@ namespace GasSafari.Hazards
         {
             if (door != null)
                 closedHeight = door.localPosition.y;
+            doorBox = doorCollider as BoxCollider;
+        }
+
+        private void FixedUpdate()
+        {
+            if (crewBumper == null || doorBox == null)
+                return;
+
+            int mask = (1 << GameLayers.Raft) | (1 << GameLayers.Character) | (1 << GameLayers.CharacterInWater);
+            Vector3 lift = door.parent.TransformVector(Vector3.up * openHeight);
+            Vector3 center = door.TransformPoint(doorBox.center) + lift * (0.5f - openness);
+            var halfExtents = Vector3.Scale(doorBox.size * 0.5f, door.lossyScale);
+            halfExtents.y += lift.magnitude * 0.5f;
+            halfExtents.z += 0.9f;
+            occupied = Physics.CheckBox(center, halfExtents, door.rotation, mask, QueryTriggerInteraction.Ignore);
         }
 
         protected override void Update()
@@ -55,6 +74,8 @@ namespace GasSafari.Hazards
             float openDuration = Cycle * OpenFraction;
             float t = Mathf.Repeat(clock + phase, Cycle);
             bool closed = t >= openDuration;
+            if (occupied && openness * openHeight >= minimumOpeningHeight)
+                closed = false;
 
             // Aviso antes de cerrar.
             if (!closed && !IsWarning && t >= openDuration - Config.warningTime)
@@ -73,8 +94,11 @@ namespace GasSafari.Hazards
             var local = door.localPosition;
             local.y = closedHeight + openHeight * openness;
             door.localPosition = local;
+            bool blocking = crewBumper != null ? openness * openHeight < minimumOpeningHeight : openness < 0.5f;
             if (doorCollider != null)
-                doorCollider.enabled = openness < 0.5f;
+                doorCollider.enabled = blocking;
+            if (crewBumper != null)
+                crewBumper.enabled = blocking;
         }
 
         // Cerrada: empuja a la balsa hacia el lado del que venía.

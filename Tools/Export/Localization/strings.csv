@@ -31,6 +31,19 @@ lang.es,Español,Español,"Nombre del idioma, siempre en su propio idioma"
 lang.en,English,English,"Nombre del idioma, siempre en su propio idioma"
 menu.play,Jugar,Play,Menú principal
 menu.shop,Tienda,Shop,Menú principal
+menu.gallery,Galería de extras,Extras gallery,
+gallery.stories,Viñetas,Story panels,
+gallery.music,Música,Music,
+gallery.empty,Todavía no hay extras desbloqueados.,No extras unlocked yet.,
+gallery.replay,Selecciona la viñeta para verla.,Select the story panel to watch it.,
+gallery.listen,Selecciona la pista para escucharla.,Select the track to listen.,
+gallery.story.intro,La fuga,The escape,
+gallery.story.w1_end,Rumbo al mar,Out to sea,
+gallery.story.w2_end,La tormenta,The storm,
+gallery.story.w3_end,Fiesta de lémures,Lemur party,
+gallery.story.w4_end,El volcán,The volcano,
+gallery.story.w5_end,El regreso,The return,
+gallery.story.w6_secret,El reino secreto,The secret kingdom,
 menu.achievements,Logros,Trophies,Menú principal
 menu.options,Opciones,Options,Menú principal
 menu.credits,Créditos,Credits,Menú principal
@@ -283,6 +296,13 @@ ping.left,Gira a la izquierda,Turn left,Ping Cruceta izquierda | Unity: Strings_
 ping.right,Gira a la derecha,Turn right,Ping Cruceta derecha | Unity: Strings_es
 pause.title,Pausa,Paused,Menú de pausa (docs/07 §4) | Unity: Strings_es
 pause.resume,Continuar,Resume,Unity: Strings_es
+pause.photo,Modo foto,Photo mode,
+photo.controls,WASD / stick izq.: mover · Flechas / stick der.: mirar · Q/E o LT/RT: bajar/subir · F/Y: filtro · Enter/X: capturar · Retroceso/B: volver,WASD / left stick: move · Arrows / right stick: look · Q/E or LT/RT: descend/rise · F/Y: filter · Enter/X: capture · Backspace/B: back,
+photo.original,Filtro: original,Filter: original,
+photo.warm,Filtro: cálido,Filter: warm,
+photo.mono,Filtro: blanco y negro,Filter: black and white,
+photo.saved,Captura guardada en Photos.,Photo saved in Photos.,
+photo.failed,No se pudo guardar la captura.,Could not save the photo.,
 pause.restart_checkpoint,Reiniciar desde checkpoint,Restart from checkpoint,En multijugador abre votación | Unity: Strings_es
 pause.restart_level,Reiniciar nivel,Restart level,Unity: Strings_es
 pause.options,Opciones,Options,Unity: Strings_es
@@ -566,6 +586,7 @@ options.controls.rebind,Cambiar botones,Rebind buttons,Remapeo por dispositivo
 options.controls.rebind_prompt,Pulsa un botón...,Press a button...,Mientras se espera la nueva tecla
 options.controls.reset,Restablecer,Reset,
 options.controls.vibration,Vibración,Vibration,
+options.controls.vibration_intensity,Intensidad de vibración,Vibration intensity,
 options.controls.aim_sens,Sensibilidad de puntería,Aim sensitivity,
 options.controls.aim_invert,Invertir puntería,Invert aim,
 options.access.shake,Sacudida de cámara,Camera shake,

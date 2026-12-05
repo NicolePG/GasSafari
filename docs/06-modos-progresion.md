@@ -136,6 +136,8 @@ W1: inicio · W2: 8 estrellas · W3: 20 · W4: 32 · W5: 45 · W6: 60 mangos dor
 ### Hitos de mangos dorados
 10: color de gas "Mango" · 25: balsa "Mango gigante" · 40: sombrero "Cáscara de mango" · 60: Mundo 6 · 80: estela de mangos · 93: título "Coleccionista Real".
 
+La galería muestra los artículos que registra la tienda, las viñetas ya vistas y los logros conseguidos. Los hitos de 10, 25, 40, 60, 80 y 93 mangos abren para escuchar las pistas base de W1 a W6 respectivamente. Títulos de viñetas, regla de repetición y asignación de pistas: decisión provisional, pendiente de playtest.
+
 ### Tienda de cosméticos (frijolitos)
 
 | Categoría | Artículos (precio) |

@@ -79,7 +79,31 @@ El menú **Gas Safari / QA / Contar peligros por nivel (M9-09)** cuenta los comp
 
 Las cinco pruebas pasaron. La primera versión medía también colliders hijos que no pertenecen al cuerpo de la balsa. Así quedaron registradas penetraciones de 0,31 a 0,61 m contra la compuerta `Gate` de W6-1 (z ≈ 97–100) y de 0,43 m contra una `Wall` de W6-5 a 18 m/s (z ≈ 97). El cuerpo de la balsa no entró en esos sólidos. Esos colliders son hijos de la balsa con otro Rigidbody. Probablemente son de los avatares sentados, pero no se identificó la pieza. Se revisan con el clipping de avatares.
 
-## Pendiente
+## Compuerta de W6-1 y pared de W6-5
 
-- Revisar el clipping de avatares, sombreros, fauna, cámara y tienda cubierto por la entrada completa del backlog. El primer indicio está en la compuerta de W6-1 y la pared de W6-5 de la sección anterior.
-- La cobertura dinámica de la balsa se limita a los recorridos de los bots, las maniobras de las pruebas dirigidas y los lanzamientos por los carriles exteriores en cinco niveles.
+Se revisaron las capturas `fuera-N26_W6-1_FiestaEspejo-penetracion-1.png`, `fuera-N26_W6-1_FiestaEspejo-penetracion-4.png` y `fuera-N30_W6-5_CoronaRey-penetracion-1.png`. La primera muestra el casco contra la hoja. La de W6-5 localiza la orilla oeste cerca de la balsa, pero el ángulo y el HUD ocultan el punto de contacto del avatar.
+
+| Lugar | Corrección aplicada por el builder | Verificación dirigida |
+|---|---|---|
+| W6-1, tercera compuerta del puerto en espejo (z ≈ 100) | La defensa inferior sobresale 0,8 m a cada lado de la hoja. La hoja sube 4,6 m, habilita el paso tras levantar 3,7 m y espera a que la balsa y los avatares liberen la zona de cierre. | Cuatro avatares debajo durante un ciclo completo con paso libre. La hoja reanudó el cierre al retirar la balsa. Capturas `W6-1-compuerta-abierta.png` y `W6-1-compuerta-contacto.png`. |
+| W6-5, pared oeste del puerto (z ≈ 97) | Una defensa baja recibe el casco 0,7 m antes de la pared, a lo largo de 24 m centrados en el contacto. | Lanzamiento lateral a 18 m/s con cuatro avatares, con 0,00 m de penetración medida entre sus cápsulas y la pared original. `W6-5-pared-puerto.png` muestra a los avatares después de la caída, por lo que el encuadre no certifica el contacto con todos a bordo. |
+
+Medidas y holguras de las dos defensas como decisión provisional, pendiente de playtest. El menú **Gas Safari / QA / Aplicar defensas W6 (M9-09)** aplica los ajustes a las escenas existentes. `W6LevelsBuilder` los incorpora al reconstruir.
+
+## Reverificación y cobertura visual
+
+Pasaron 23 pruebas PlayMode de colisiones. Tras aplicar las defensas, cuatro bots completaron W6-1 en 166,5 s (0 reapariciones) y W6-5 en 304,0 s (4 reapariciones en los checkpoints 3 y 4, después del puerto). Las pruebas dirigidas confirmaron que la compuerta espera a que la tripulación salga de la zona de cierre y que las cápsulas registraron 0,00 m contra la pared original de W6-5 a 18 m/s. La segunda toma, `W6-5-pared-tripulacion.png`, muestra los cuatro avatares junto a la defensa durante el contacto a 5 m/s.
+
+| Caso | Verificación |
+|---|---|
+| Personajes | 24 hojas revisadas (`avatares-*.png`), con 18 clips base y 6 celebraciones, tres instantes y dos tripulaciones que reúnen a los cinco personajes. Algunas siluetas se superponen en la voltereta y en la habilidad de Gloria junto a Alex. Las hojas fijan los avatares al asiento incluso en los clips de caída y nado. Se necesita una toma desde otro ángulo y en la transición real para determinar si hay penetración entre las mallas o contra el casco. |
+| Caída y regreso | Pasaron los 13 casos de `AvatarFallTests`, incluidos el roce de pared, el golpe frontal, el nado, el rescate y el regreso al asiento. La prueba verifica los estados y el movimiento. |
+| Sombreros y tienda | `HatClippingTests` pasó con los 8 prefabs y los 5 personajes. Pasó la prueba de vista previa de todos los artículos con los cinco personajes. Se amplió el encuadre para que la pose sentada que muestra los sombreros incluya los pies, confirmado en las cinco hojas `tienda-*-0.png` regeneradas. |
+| Fauna | 12 ensayos con seis prefabs a 6 y 12 m/s. La mayor penetración de colliders fue 0,110 m en `Croc` a 12 m/s, por debajo del límite de 0,15 m de la prueba. |
+| Cámara | `RaftCameraRigTests` verificó pared, techo y seguimiento de un nadador en el escenario de prueba. |
+| Agua | Se comparó el interior con máscara, sin máscara y sin agua. También se verificó que la máscara cabe en los 11 prefabs de balsas y minibalsas de la prueba. |
+| Carriles exteriores de W6 | Se repitieron 197 lanzamientos en los dos niveles corregidos, sin cruces. W6-1 registró 77 lanzamientos y 0,11 m máximos contra `Wall`. W6-5 registró 120 lanzamientos y 0,08 m máximos contra `CocodriloDormido_0`. |
+
+Los seis casos de `CollisionClippingTests` pasaron. La balsa no atravesó la pared de 0,30 m a 12 ni a 30 m/s. En la celebración base, la menor distancia entre huesos de personajes distintos fue de 0,71 m y 0,74 m para las dos tripulaciones. El detector de huesos bajo el piso no encontró huesos en la huella interior que mide. Esa parte de la prueba no aporta una medida válida del contacto con el casco.
+
+M9-09 sigue abierta. Falta confirmar los solapes de mallas durante las animaciones y transiciones reales, y ampliar los recorridos fuera de ruta con tripulaciones, cosméticos y cámaras en los niveles que solo tienen el pase estático o el recorrido de bots.

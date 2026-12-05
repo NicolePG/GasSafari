@@ -64,6 +64,7 @@ namespace GasSafari.Online
                 superFart.SetNetworkClock(() => NetworkManager.ServerTime.Time, SuperFartLeadSeconds);
                 superFart.LaunchScheduled += OnSuperFartScheduled;
                 superFart.Launched += OnSuperFart;
+                GameEvents.OnRaftImpact += OnRumbleImpact;
                 return;
             }
 
@@ -83,6 +84,7 @@ namespace GasSafari.Online
                 superFart.SetNetworkClock(null);
                 superFart.LaunchScheduled -= OnSuperFartScheduled;
                 superFart.Launched -= OnSuperFart;
+                GameEvents.OnRaftImpact -= OnRumbleImpact;
                 for (int i = 0; i < roster.Count; i++)
                     RemoveAvatar(i);
             }

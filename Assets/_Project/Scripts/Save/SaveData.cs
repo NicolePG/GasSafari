@@ -7,7 +7,7 @@ namespace GasSafari.Save
     [Serializable]
     public class SaveData
     {
-        public const int CURRENT_VERSION = 1;
+        public const int CURRENT_VERSION = 2;
 
         [Serializable]
         public class LevelRecord
@@ -93,6 +93,7 @@ namespace GasSafari.Save
             // 0 = sin límite.
             public int fpsLimit = 60;
             public bool vibration = true;
+            public float vibrationIntensity = 1f;
             public float aimSensitivity = 1f;
             public bool invertAim;
             // Remapeo (Input System SaveBindingOverridesAsJson).

@@ -100,11 +100,13 @@ namespace GasSafari.Tests
             Assert.IsNotNull(mask, "la máscara se arma al empezar");
 
             var withMask = SampleCenter(cam);
+            ClippingEvidence.Save(cam, "agua-interior-con-mascara");
             water.SetActive(false);
             var noWater = SampleCenter(cam);
             water.SetActive(true);
             mask.SetActive(false);
             var withoutMask = SampleCenter(cam);
+            ClippingEvidence.Save(cam, "agua-interior-sin-mascara");
 
             Debug.Log($"RAFTMASK conMascara={withMask} sinAgua={noWater} sinMascara={withoutMask}");
             Assert.Less(Distance(withMask, noWater), 0.05f, "con la máscara el interior se ve igual que sin agua");

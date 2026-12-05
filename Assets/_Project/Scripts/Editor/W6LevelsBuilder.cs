@@ -55,7 +55,7 @@ namespace GasSafari.Editor
             // S1: puerto en espejo: compuertas temporizadas (H03) y tambores en las orillas.
             Gate(level, 24f, 3f);
             Gate(level, 56f, 2.5f);
-            Gate(level, forest - 24f, 3f);
+            W6ClearanceBuilder.ProtectGate(Gate(level, forest - 24f, 3f));
             Drums(level, 12f, forest - 10f, 6);
             level.Mango(0, 112f, 5.2f, 1f);                                           // ruta: en el tramo espejo del puerto
             level.PowerUp("P01", 18f, 0f);
@@ -356,6 +356,7 @@ namespace GasSafari.Editor
             level.WaterGap(abyss2, abyss2End);
             level.NoBaseWater();
             level.BuildChannel(0.25f);
+            W6ClearanceBuilder.ProtectHarborWall(level.Scene);
 
             level.Section(1, "Puerto", 0f);
             level.Section(2, "Tormenta", storm);
@@ -503,14 +504,16 @@ namespace GasSafari.Editor
             }
         }
 
-        private static void Gate(GreyboxLevel level, float distance, float cycle)
+        private static TimedGate Gate(GreyboxLevel level, float distance, float cycle)
         {
             var gate = level.Place(HZ + "H03_TimedGate.prefab", distance);
             gate.name = "Compuerta";
-            var so = new SerializedObject(gate.GetComponent<TimedGate>());
+            var timedGate = gate.GetComponent<TimedGate>();
+            var so = new SerializedObject(timedGate);
             so.FindProperty("cycleOverride").floatValue = cycle;
             so.FindProperty("phase").floatValue = distance * 0.013f;
             so.ApplyModifiedPropertiesWithoutUndo();
+            return timedGate;
         }
 
         private static void Pool(GreyboxLevel level, string name, float d, float lateral, float radius)

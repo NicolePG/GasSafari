@@ -167,7 +167,7 @@ namespace GasSafari.Online
         {
             if (!IsPlaying || returning || round == null || manager.IsServer)
                 return;
-            round.AttachReplica(crew, localSlot?.CommandSource);
+            round.AttachReplica(crew, localSlot);
         }
 
         private void ClearRound()

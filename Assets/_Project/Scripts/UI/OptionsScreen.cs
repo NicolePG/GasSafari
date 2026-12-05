@@ -80,7 +80,7 @@ namespace GasSafari.UI
 
         // Los controles de cada fila para que las pruebas los lean y muevan.
         public OptionRow Master, Music, Sfx, VoicesRow, UiVolume, ResolutionRow, FullscreenRow, VsyncRow, QualityRow, FpsRow;
-        public OptionRow VibrationRow, AimSensRow, AimInvertRow, ShakeRow, SlowmoRow, ColorblindRow, TextSizeRow, ContrastRow, HoldModeRow;
+        public OptionRow VibrationRow, VibrationIntensityRow, AimSensRow, AimInvertRow, ShakeRow, SlowmoRow, ColorblindRow, TextSizeRow, ContrastRow, HoldModeRow;
         public OptionRow DifficultyRow, TipsRow, LanguageRow;
 
         public int CurrentTab => tab;
@@ -229,6 +229,7 @@ namespace GasSafari.UI
             Page(parent, TAB_CONTROLS, out var content);
             var s = Settings;
             VibrationRow = Toggle(TAB_CONTROLS, content, "options.controls.vibration", s.vibration, v => Settings.vibration = v);
+            VibrationIntensityRow = Slider(TAB_CONTROLS, content, "options.controls.vibration_intensity", s.vibrationIntensity, v => Settings.vibrationIntensity = v);
             AimSensRow = Slider(TAB_CONTROLS, content, "options.controls.aim_sens", GameSettings.SliderFromSensitivity(s.aimSensitivity),
                 v => Settings.aimSensitivity = GameSettings.SensitivityFromSlider(v));
             AimInvertRow = Toggle(TAB_CONTROLS, content, "options.controls.aim_invert", s.invertAim, v => Settings.invertAim = v);

@@ -32,7 +32,7 @@ namespace GasSafari.Tests
 #if UNITY_EDITOR
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Fauna/{name}.prefab");
             Assert.IsNotNull(prefab, $"falta el prefab de fauna {name}");
-            fauna = Object.Instantiate(prefab, new Vector3(0f, 0f, 14f), Quaternion.identity);
+            fauna = Object.Instantiate(prefab, new Vector3(0f, 0f, 7f), Quaternion.identity);
 #endif
             var faunaColliders = fauna.GetComponentsInChildren<Collider>();
             Assert.IsNotEmpty(faunaColliders, "la fauna tiene collider");
@@ -42,6 +42,7 @@ namespace GasSafari.Tests
 
             rig.Get<Rigidbody>().velocity = new Vector3(0f, 0f, speed);
             float maxPenetration = 0f;
+            bool captured = false;
             float end = Time.time + 2.5f;
             while (Time.time < end)
             {
@@ -58,8 +59,17 @@ namespace GasSafari.Tests
                             maxPenetration = Mathf.Max(maxPenetration, distance);
                     }
                 }
+                if (!captured && (maxPenetration > 0f || rig.Raft.transform.position.z >= 4.5f))
+                {
+                    Vector3 focus = (rig.Raft.transform.position + fauna.transform.position) * 0.5f;
+                    ClippingEvidence.View($"fauna-{name}-{speed:0}", focus, new Vector3(6f, 4f, -4f));
+                    captured = true;
+                }
                 yield return new WaitForFixedUpdate();
             }
+            if (!captured)
+                ClippingEvidence.View($"fauna-{name}-{speed:0}", (rig.Raft.transform.position + fauna.transform.position) * 0.5f, new Vector3(7f, 4f, -5f));
+            Debug.Log($"M9-09 fauna {name} {speed:0} m/s: penetración {maxPenetration:F3} m");
             Assert.LessOrEqual(maxPenetration, MAX_PENETRATION, $"{name} a {speed} m/s: la balsa se metió {maxPenetration:F2} m en la fauna");
         }
     }

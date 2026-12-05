@@ -38,6 +38,8 @@ namespace GasSafari.Audio
 
         public void Configure(MusicLibrary musicLibrary) => library = musicLibrary;
 
+        public bool HasTrack(string id) => library != null && library.Get(id)?.baseClip != null;
+
         private void Awake()
         {
             baseSource = CreateSource("MusicBase");

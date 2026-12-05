@@ -109,6 +109,45 @@ MonoBehaviour:
   - key: menu.shop
     text: Tienda
     en: Shop
+  - key: menu.gallery
+    text: "Galería de extras"
+    en: "Extras gallery"
+  - key: gallery.stories
+    text: "Viñetas"
+    en: "Story panels"
+  - key: gallery.music
+    text: "Música"
+    en: "Music"
+  - key: gallery.empty
+    text: "Todavía no hay extras desbloqueados."
+    en: "No extras unlocked yet."
+  - key: gallery.replay
+    text: "Selecciona la viñeta para verla."
+    en: "Select the story panel to watch it."
+  - key: gallery.listen
+    text: "Selecciona la pista para escucharla."
+    en: "Select the track to listen."
+  - key: gallery.story.intro
+    text: "La fuga"
+    en: "The escape"
+  - key: gallery.story.w1_end
+    text: "Rumbo al mar"
+    en: "Out to sea"
+  - key: gallery.story.w2_end
+    text: "La tormenta"
+    en: "The storm"
+  - key: gallery.story.w3_end
+    text: "Fiesta de lémures"
+    en: "Lemur party"
+  - key: gallery.story.w4_end
+    text: "El volcán"
+    en: "The volcano"
+  - key: gallery.story.w5_end
+    text: "El regreso"
+    en: "The return"
+  - key: gallery.story.w6_secret
+    text: "El reino secreto"
+    en: "The secret kingdom"
   - key: menu.achievements
     text: Logros
     en: Trophies
@@ -952,6 +991,29 @@ MonoBehaviour:
   - key: pause.resume
     text: Continuar
     en: Resume
+  - key: pause.photo
+    text: Modo foto
+    en: Photo mode
+  - key: photo.controls
+    text: "WASD / stick izq.: mover \xB7 Flechas / stick der.: mirar \xB7 Q/E o LT/RT:
+      bajar/subir \xB7 F/Y: filtro \xB7 Enter/X: capturar \xB7 Retroceso/B: volver"
+    en: "WASD / left stick: move \xB7 Arrows / right stick: look \xB7 Q/E or LT/RT:
+      descend/rise \xB7 F/Y: filter \xB7 Enter/X: capture \xB7 Backspace/B: back"
+  - key: photo.original
+    text: 'Filtro: original'
+    en: 'Filter: original'
+  - key: photo.warm
+    text: "Filtro: c\xE1lido"
+    en: 'Filter: warm'
+  - key: photo.mono
+    text: 'Filtro: blanco y negro'
+    en: 'Filter: black and white'
+  - key: photo.saved
+    text: Captura guardada en Photos.
+    en: Photo saved in Photos.
+  - key: photo.failed
+    text: No se pudo guardar la captura.
+    en: Could not save the photo.
   - key: pause.restart_checkpoint
     text: Reiniciar desde checkpoint
     en: Restart from checkpoint
@@ -1804,6 +1866,9 @@ MonoBehaviour:
   - key: options.controls.vibration
     text: "Vibraci\xF3n"
     en: Vibration
+  - key: options.controls.vibration_intensity
+    text: "Intensidad de vibraci\xF3n"
+    en: Vibration intensity
   - key: options.controls.aim_sens
     text: "Sensibilidad de punter\xEDa"
     en: Aim sensitivity

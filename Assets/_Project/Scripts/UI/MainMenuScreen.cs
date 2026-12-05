@@ -6,11 +6,12 @@ namespace GasSafari.UI
     // Menú principal (docs/07 §1): botones verticales grandes sobre la balsa en la piscina del zoológico.
     public class MainMenuScreen : MenuScreen
     {
-        private static readonly Vector2 ButtonSize = new Vector2(620f, 100f);
+        private static readonly Vector2 ButtonSize = new Vector2(620f, 84f);
 
         private Button play;
         private Button shop;
         private Button achievements;
+        private Button gallery;
         private Button options;
         private Button credits;
         private Button quit;
@@ -20,6 +21,7 @@ namespace GasSafari.UI
         public Button PlayButton => play;
         public Button ShopButton => shop;
         public Button AchievementsButton => achievements;
+        public Button GalleryButton => gallery;
         public Button OptionsButton => options;
         public Button CreditsButton => credits;
         public Button QuitButton => quit;
@@ -31,15 +33,16 @@ namespace GasSafari.UI
 
             var list = UiFactory.VerticalList(Root, "Buttons", 12f, TextAnchor.UpperCenter);
             var rect = (RectTransform)list.transform;
-            UiFactory.Place(rect, new Vector2(0f, 0f), new Vector2(ButtonSize.x, 6 * (ButtonSize.y + 12f)), new Vector2(180f, 40f));
+            UiFactory.Place(rect, new Vector2(0f, 0f), new Vector2(ButtonSize.x, 7 * ButtonSize.y + 6 * 12f), new Vector2(180f, 40f));
 
             play = Add(list, "Play", "menu.play", ButtonStyle.Green, () => App.Push<ModeSelectScreen>());
             shop = Add(list, "Shop", "menu.shop", ButtonStyle.Blue, () => App.Push<ShopScreen>());
             achievements = Add(list, "Achievements", "menu.achievements", ButtonStyle.Blue, () => App.Push<AchievementsScreen>());
+            gallery = Add(list, "Gallery", "menu.gallery", ButtonStyle.Blue, () => App.Push<GalleryScreen>());
             options = Add(list, "Options", "menu.options", ButtonStyle.Blue, () => App.Push<OptionsScreen>());
             credits = Add(list, "Credits", "menu.credits", ButtonStyle.Blue, () => App.Push<CreditsScreen>());
             quit = Add(list, "Quit", "menu.quit", ButtonStyle.Red, () => App.Confirm("menu.quit_confirm", QuitGame));
-            UiFactory.LinkVertical(play, shop, achievements, options, credits, quit);
+            UiFactory.LinkVertical(play, shop, achievements, gallery, options, credits, quit);
         }
 
         private static Button Add(VerticalLayoutGroup list, string name, string key, ButtonStyle style, UnityEngine.Events.UnityAction onClick) =>

@@ -34,7 +34,7 @@ namespace GasSafari.Tests
             Assert.AreEqual(new[] { "Audio", "Video", "Controles", "Accesibilidad", "Juego" }, options.Tabs.Select(LabelOf).ToArray());
             Assert.AreEqual(5, options.Page(OptionsScreen.TAB_AUDIO).Count);
             Assert.AreEqual(5, options.Page(OptionsScreen.TAB_VIDEO).Count);
-            Assert.AreEqual(15, options.Page(OptionsScreen.TAB_CONTROLS).Count, "3 ajustes + dispositivo + 10 acciones + restablecer");
+            Assert.AreEqual(16, options.Page(OptionsScreen.TAB_CONTROLS).Count, "4 ajustes + dispositivo + 10 acciones + restablecer");
             Assert.AreEqual(7, options.Page(OptionsScreen.TAB_ACCESS).Count);
             Assert.AreEqual(3, options.Page(OptionsScreen.TAB_GAME).Count);
             options.SetTab(OptionsScreen.TAB_ACCESS, false);
@@ -124,6 +124,9 @@ namespace GasSafari.Tests
             options.SetTab(OptionsScreen.TAB_CONTROLS, false);
             Step(options.VibrationRow, MoveDirection.Right);
             Assert.IsFalse(GameSettings.Vibration);
+            Step(options.VibrationIntensityRow, MoveDirection.Left);
+            Assert.AreEqual(0.9f, GameSettings.VibrationIntensity, 1e-3f);
+            Assert.AreEqual(0.9f, Data.settings.vibrationIntensity, 1e-3f);
             Step(options.AimSensRow, MoveDirection.Right);
             Assert.AreEqual(GameSettings.SensitivityFromSlider(0.4f), GameSettings.AimSensitivity, 1e-3f);
             Step(options.AimInvertRow, MoveDirection.Right);
@@ -191,22 +194,23 @@ namespace GasSafari.Tests
             var options = OpenOptions();
             options.SetTab(OptionsScreen.TAB_CONTROLS, false);
             yield return null;
-            string ValueOf(int index) => options.Page(OptionsScreen.TAB_CONTROLS)[index].transform.Find("Value").GetComponent<TMP_Text>().text;
-            // Filas: 0 vibración, 1 sensibilidad, 2 invertir, 3 dispositivo, 4 Pedo, 5 Aguantar, 6 Habilidad, 7 Agarrarse, 8 Súper Pedo...
+            OptionRow Row(string key) => options.Page(OptionsScreen.TAB_CONTROLS).Single(row => row.name == key);
+            string ValueOf(string key) => Row(key).transform.Find("Value").GetComponent<TMP_Text>().text;
             // El nombre de la tecla lo da el sistema operativo según su idioma ("Space" / "Barra Espaciadora"):
             // se compara con el mismo nombre en vez de con un texto fijo.
             string space = KeyName("<Keyboard>/space");
             string shift = KeyName("<Keyboard>/leftShift");
             string fKey = KeyName("<Keyboard>/f");
-            Assert.AreEqual(space, ValueOf(4));
-            Assert.AreEqual(shift, ValueOf(5));
-            Assert.AreEqual(fKey, ValueOf(6));
-            Step(options.Page(OptionsScreen.TAB_CONTROLS)[3], MoveDirection.Right);
-            Assert.AreNotEqual(space, ValueOf(4), "el mando tiene otro botón");
-            Assert.AreNotEqual("-", ValueOf(4));
-            var move = options.Page(OptionsScreen.TAB_CONTROLS)[11];
+            Assert.AreEqual(space, ValueOf("ctrl.fart"));
+            Assert.AreEqual(shift, ValueOf("ctrl.charge"));
+            Assert.AreEqual(fKey, ValueOf("ctrl.ability"));
+            var device = Row("options.controls.rebind");
+            Step(device, MoveDirection.Right);
+            Assert.AreNotEqual(space, ValueOf("ctrl.fart"), "el mando tiene otro botón");
+            Assert.AreNotEqual("-", ValueOf("ctrl.fart"));
+            var move = Row("ctrl.move");
             Assert.IsFalse(move.interactable, "la palanca no se remapea");
-            Step(options.Page(OptionsScreen.TAB_CONTROLS)[3], MoveDirection.Left);
+            Step(device, MoveDirection.Left);
             Assert.IsTrue(move.interactable, "las teclas de WASD sí");
 
             Data.settings.bindingOverrides = "{\"bindings\":[]}";
@@ -343,6 +347,10 @@ namespace GasSafari.Tests
                 for (int tab = 0; tab < 4; tab++)
                 {
                     shop.SetTab(tab);
+                    const int tile = 320;
+                    const int columns = 5;
+                    Texture2D contactSheet = tab == 1 ? null : new Texture2D(columns * tile, 2 * tile, TextureFormat.RGB24, false);
+                    int imageIndex = 0;
                     foreach (var card in shop.Cards.Where(c => c.Button.gameObject.activeSelf))
                     {
                         shop.Show(card);
@@ -355,6 +363,14 @@ namespace GasSafari.Tests
                         if (card.Item.category == CosmeticCategory.Hat)
                             Assert.Greater(FindDeep(shop.Preview.Current.transform, "HatSocket").childCount, 0,
                                 card.Item.id + " sobre " + character.id + ": el sombrero se pone en la cabeza");
+                        ClippingEvidence.Draw(shop.Preview.GetComponentInChildren<Camera>(), contactSheet,
+                            imageIndex % columns * tile, (1 - imageIndex / columns) * tile, tile, tile);
+                        imageIndex++;
+                    }
+                    if (contactSheet != null)
+                    {
+                        ClippingEvidence.Write(contactSheet, $"tienda-{character.id}-{tab}");
+                        Object.Destroy(contactSheet);
                     }
                 }
             }

@@ -23,12 +23,20 @@ namespace GasSafari.UI
         [SerializeField] private Button voteYes;
         [SerializeField] private Button voteNo;
 
+        private Button photoButton;
+        private PhotoMode photoMode;
+        private RectTransform box;
+        private RectTransform quitRect;
+        private Vector2 originalBoxSize;
+        private Vector2 originalQuitPosition;
+
         public bool IsVisible => panel.activeSelf;
 
         private void Awake()
         {
             panel.SetActive(false);
             votePanel.SetActive(false);
+            BuildPhotoButton();
             BindLabels();
             resume.onClick.AddListener(controller.Close);
             restartCheckpoint.onClick.AddListener(() => controller.RequestCheckpointRestart(controller.Owner));
@@ -38,6 +46,34 @@ namespace GasSafari.UI
             quit.onClick.AddListener(controller.QuitToMap);
             voteYes.onClick.AddListener(() => controller.CastVote(controller.NextVoter(), true));
             voteNo.onClick.AddListener(() => controller.CastVote(controller.NextVoter(), false));
+        }
+
+        private void BuildPhotoButton()
+        {
+            quitRect = (RectTransform)quit.transform;
+            box = (RectTransform)quitRect.parent;
+            originalBoxSize = box.sizeDelta;
+            originalQuitPosition = quitRect.anchoredPosition;
+            photoButton = Instantiate(quit, box);
+            photoButton.name = "Button_pause.photo";
+            photoButton.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
+            ((RectTransform)photoButton.transform).anchoredPosition = originalQuitPosition;
+            photoButton.onClick = new Button.ButtonClickedEvent();
+            photoButton.onClick.AddListener(OpenPhoto);
+            photoMode = gameObject.AddComponent<PhotoMode>();
+        }
+
+        private void OpenPhoto()
+        {
+            if (controller.IsOpen && controller.StopsTime && photoMode.Begin(Camera.main, controller.Owner))
+                panel.SetActive(false);
+        }
+
+        private void ShowAfterPhoto()
+        {
+            panel.SetActive(true);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(photoButton.gameObject);
         }
 
         // Los rótulos de la escena construida se leen por clave: cambian con el idioma y el tamaño de texto.
@@ -51,6 +87,7 @@ namespace GasSafari.UI
             BindButton(restartLevel, "pause.restart_level");
             BindButton(options, "pause.options");
             BindButton(controls, "pause.controls");
+            BindButton(photoButton, "pause.photo");
             BindButton(quit, "pause.quit");
             BindButton(voteYes, "pause.yes");
             BindButton(voteNo, "pause.no");
@@ -64,6 +101,7 @@ namespace GasSafari.UI
             controller.Opened += OnOpened;
             controller.Closed += OnClosed;
             controller.VoteChanged += RefreshVote;
+            photoMode.ReturnedToPause += ShowAfterPhoto;
         }
 
         private void OnDisable()
@@ -71,6 +109,7 @@ namespace GasSafari.UI
             controller.Opened -= OnOpened;
             controller.Closed -= OnClosed;
             controller.VoteChanged -= RefreshVote;
+            photoMode.ReturnedToPause -= ShowAfterPhoto;
         }
 
         // Primer botón seleccionado al abrir.
@@ -79,8 +118,11 @@ namespace GasSafari.UI
             bool online = Core.Services.Session.IsOnline;
             restartCheckpoint.gameObject.SetActive(!online);
             restartLevel.gameObject.SetActive(!online);
-            if (online)
-                BindButton(quit, "online.leave");
+            photoButton.gameObject.SetActive(!online);
+            Vector2 step = originalQuitPosition - ((RectTransform)controls.transform).anchoredPosition;
+            box.sizeDelta = originalBoxSize + (online ? Vector2.zero : Vector2.up * -step.y);
+            quitRect.anchoredPosition = originalQuitPosition + (online ? Vector2.zero : step);
+            BindButton(quit, online ? "online.leave" : "pause.quit");
             panel.SetActive(true);
             votePanel.SetActive(false);
             if (EventSystem.current != null)
@@ -89,6 +131,7 @@ namespace GasSafari.UI
 
         private void OnClosed()
         {
+            photoMode.End();
             panel.SetActive(false);
         }
 
