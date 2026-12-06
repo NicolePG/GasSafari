@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GasSafari.Core;
 using GasSafari.Level;
 using TMPro;
 using UnityEngine;
@@ -117,6 +118,9 @@ namespace GasSafari.UI
 
         private void BuildCourse()
         {
+            // El invitado online desactiva CheckpointSystem antes de su Start: la lista se arma aquí con el mismo filtro.
+            if (checkpoints.Active.Count == 0 && !checkpoints.enabled && Services.Session?.Difficulty != null)
+                checkpoints.ApplyFilter(Services.Session.Difficulty.checkpointFilter);
             checkpointCount = checkpoints.Active.Count;
             if (checkpointCount == 0 || flow.SampleCount < 2)
             {

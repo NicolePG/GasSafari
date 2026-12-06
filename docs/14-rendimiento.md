@@ -35,6 +35,24 @@ Pasada de `Builds/PV-71` (Mono, desarrollo, 585,41 MB, 0 errores y 2 advertencia
 
 Archivos: `Screenshots/M10-02/perf/` (no se suben a Git).
 
+## Pasada final antes de la entrega (PV-78)
+
+Pasada del Development Build `Builds/PV-78-Perf` (Mono, hecho solo para medir, mismo código que `Builds/GasSafari_final`) el 5 de diciembre de 2026 con `-perf -perf-scenes W1-1,W3-3,W4-1,W6-5,BalsaGol,TiroCoco`. Se usó el mismo protocolo: calidad Ultra, pantalla completa sin bordes a 1920 × 1080 en la pantalla de 120,21 Hz, VSync 0, portátil con corriente (`Battery Charging 98 %`), ventana en primer plano el 100 % del tiempo y cuatro bots en Normal. Las cuatro escenas de Historia muestran la barra de progreso y los retratos del HUD de PV-77 con 4 jugadores.
+
+| Escena | Muestra (s) | FPS medio | Tiempo por cuadro (ms) | p95 (ms) | % > 16,67 ms | CPU activa (ms) | GPU (ms) | Espera de presentación (ms) | Memoria pico (MiB) | En foco |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| W1-1 Fuentes del Zoo | 30,00 | 218,59 | 4,57 | 7,34 | 0,03 | 4,56 | 1,10 | 0,00 | 277,2 | 100 % |
+| W3-3 Territorio de las Fosas | 30,00 | 222,81 | 4,49 | 7,07 | 0,03 | 4,47 | 1,35 | 0,00 | 278,1 | 100 % |
+| W4-1 Cascadas Escalonadas | 30,00 | 222,66 | 4,49 | 6,83 | 0,00 | 4,47 | 1,35 | 0,00 | 273,4 | 100 % |
+| W6-5 Corona del Rey | 30,00 | 222,83 | 4,49 | 7,06 | 0,03 | 4,47 | 1,09 | 0,00 | 291,4 | 100 % |
+| Balsa-Gol | 30,00 | 228,65 | 4,37 | 6,05 | 0,04 | 4,36 | 0,95 | 0,00 | 267,3 | 100 % |
+| Tiro al Coco | 30,01 | 227,16 | 4,40 | 6,32 | 0,00 | 4,38 | 0,99 | 0,00 | 267,9 | 100 % |
+
+- Todas las escenas superan con amplitud los 60 FPS medios. La peor es W1-1, con 218,59 FPS y un p95 de 7,34 ms. `performance.done` quedó en `OK` y el `player.log` no tiene errores.
+- Las medias son más bajas que en PV-67 y PV-71; por ejemplo, Tiro al Coco bajó de 297,04 a 227,16 FPS. La GPU sigue en 1 ms y lo que subió es la CPU activa, de unos 3,4 a 4,4 ms. Esta pasada no aísla la causa: puede ser el HUD de PV-77 o la caída por carga sostenida en el portátil. Con este margen no hace falta optimizar antes de la entrega.
+
+Archivos: carpeta temporal de la sesión (no se suben a Git).
+
 ## Por qué PV-60 y M9-01 no coincidían
 
 PV-60 midió 37–54 FPS medios en Windows, con calidad Media y ventana visible. M9-01 midió 258–324 FPS en W1-1 y Balsa-Gol en el mismo equipo, con calidad Media y ventana oculta. Las pasadas de diagnóstico A–G repitieron W1-1, W3-3 y Balsa-Gol, 30 s cada una, con la compilación `M9-03-Protocolo`, cambiando una condición por vez:

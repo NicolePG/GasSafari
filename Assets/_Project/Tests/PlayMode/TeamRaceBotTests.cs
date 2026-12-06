@@ -186,10 +186,10 @@ namespace GasSafari.Tests
             var rightBrain = split.RightCamera.GetComponent<CinemachineBrain>();
             if (leftBrain == null || split.LeftRig == null || split.LeftRig.Vcam == null ||
                 leftBrain.ActiveVirtualCamera?.VirtualCameraGameObject != split.LeftRig.Vcam.gameObject)
-                problems.Add($"{id}: la mitad izquierda no usa la cámara de la Azul");
+                problems.Add($"{id}: la mitad izquierda no usa la cámara de la Azul (activa: {leftBrain?.ActiveVirtualCamera?.Name ?? "ninguna"})");
             if (rightBrain == null || split.RightRig == null || split.RightRig.Vcam == null ||
                 rightBrain.ActiveVirtualCamera?.VirtualCameraGameObject != split.RightRig.Vcam.gameObject)
-                problems.Add($"{id}: la mitad derecha no usa la cámara de la Naranja");
+                problems.Add($"{id}: la mitad derecha no usa la cámara de la Naranja (activa: {rightBrain?.ActiveVirtualCamera?.Name ?? "ninguna"})");
             for (int team = 0; team < 2; team++)
             {
                 var cam = split.CameraFor(team);

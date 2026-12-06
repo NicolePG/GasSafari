@@ -25,7 +25,7 @@ namespace GasSafari.Tests
     // de la carrera 2 sin volver a la sala.
     public sealed class OnlineTeamRaceWindowsTests
     {
-        internal const string DevelopmentBuildDirectory = "Builds/PV-73-Team";
+        internal const string DevelopmentBuildDirectory = "Builds/PV-78-Perf";
         private const float Budget = 600f;
         private Process guest;
         private NetSession session;

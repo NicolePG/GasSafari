@@ -139,7 +139,10 @@ namespace GasSafari.Tests
 
             var v = julien.GetComponent<Rigidbody>().velocity;
             v.y = 0f;
-            Assert.Greater(Vector3.Dot(v.normalized, Vector3.forward), 0.95f);
+            // El salto es relativo a Camera.main; sin cámara, arriba = +Z del mundo.
+            var cam = Camera.main;
+            var expected = JulienLeap.StickDirection(Vector2.up, cam, Vector3.zero);
+            Assert.Greater(Vector3.Dot(v.normalized, expected), 0.95f, cam != null ? cam.name : "sin cámara");
         }
 
         [UnityTest]

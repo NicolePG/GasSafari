@@ -168,8 +168,8 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - [ ] **M9-04** (TÚ) Playtest con 2 grupos · — · 11 §6
 - [ ] **M9-05** Ajustes de balance del playtest · raft-physics · 02 §14
 - [x] **M9-06** Bugs bloqueantes y críticos en 0 · qa-check · 11 §5 · QA 2026-12-02: 219/219 EditMode y 50 PlayMode aprobadas, 2 fallidas y 3 mediciones explícitas omitidas. W1-1 terminó con cuatro bots en 261,8 s sobre la escena restaurada. La prueba de avatares sin latencia pasó al repetirla. En Historia por Relay, con Editor y `Builds/PV-58-Online`, Marty recuperó su cupo y el invitado recibió el aviso al salir el anfitrión. La prueba combinada registró un aviso de `EventSystem` duplicado al cargar W1-1 de forma aditiva. PV-69: `NetworkRaftTests.HostSimulatesGuestFollowsAndReconnects` pasa a `[Explicit]` porque el fallo es del entorno de la prueba. Usa UDP directo en loopback. En Windows, al cerrar el invitado, el siguiente envío del anfitrión recibe un ICMP de puerto cerrado. Unity Transport registra «All socket receive requests were marked as failed» y recrea el socket. Con ese error tolerado, la reconexión pasó completa. Producción usa solo Relay, y su reconexión ya está verificada en `OnlineReconnectWindowsTests`. El aviso de `EventSystem` duplicado no se reprodujo en seis combinaciones: menús y modos (74 PlayMode), minijuego y W1-1, bots en W1-1, Historia online en W1-1 y W2-1, y JuiceEffectsTests sola. `EventSystemLeakTests` y JuiceEffectsTests ahora exigen un solo EventSystem activo con W1-1 aditivo. Reverificación: 219/219 EditMode y 100 PlayMode seleccionadas aprobadas. No se repitió la suite PlayMode completa.
-- [ ] **M9-07** `CREDITS.md` completo · audio-sfx · 08 §6 · Nicole (Desarrollo y diseño), aviso localizado en es/en y fuentes de los 406 clips revisadas, incluidos los dos stingers de Kenney. 2 EditMode y apertura desde el menú en PlayMode aprobadas. BLOQUEADO: falta confirmar las condiciones de redistribución de las voces de Windows Microsoft David y Zira.
-- [ ] **M9-08** Build final de Windows · build-release · —
+- [x] **M9-07** `CREDITS.md` completo · audio-sfx · 08 §6 · hecho 2026-12-05 (PV-78) · Equipo: Fernando y Nicole (sin inventar roles), aviso localizado en es/en y fuentes de los 406 clips revisadas, incluidos los dos stingers de Kenney. 2 EditMode y apertura desde el menú en PlayMode aprobadas. Voces de Windows Microsoft David y Zira aceptadas para esta entrega no comercial, con la advertencia de que no se confirmaron las condiciones de redistribución.
+- [x] **M9-08** Build final de Windows · build-release · — · hecho 2026-12-05 (PV-78) · `Builds/GasSafari_final`, Mono, sin Development Build, versión 1.0.0. `BuildSmokeTest` salió con código 0 y sin errores de log en Historia W1-1 y los 10 modos. Online con el editor como anfitrión y `Builds/PV-78-Perf` (mismo código, desarrollo) como invitado: W1-1 y Equipos W1-3 aprobadas. La prueba mostró que el invitado no veía la barra de progreso (su `CheckpointSystem` está desactivado); `HudCourseProgress` ahora arma la lista con el mismo filtro y el build final se rehízo con el arreglo (550,7 MB, 0 errores y 0 advertencias); Historia W1-1, Equipos y Contrarreloj volvieron a salir con código 0. Con el build de desarrollo rehecho, W1-1 (302 s) y Equipos W1-3 (292 s) volvieron a pasar, y en la ventana del invitado se vio la barra avanzar: dorada en W1-1 y Naranja de 5 a 28 % en W1-3, con los cuatro retratos.
 - [ ] **M9-09** Auditoría final de colisiones y clipping (los 31 niveles + tienda): balsa vs paredes/props a todas las velocidades, animales vs balsa y entre ellos en todas las animaciones (incluidas celebraciones), sombreros, fauna, cámara contra paredes y techos, agua dentro de la balsa · qa-check · 11 · PV-61 auditó las 31 escenas, completó 33 recorridos de Historia con bots y verificó 10 triggers de abismo. Corrigió el último tronco de W3-2 y los puentes de W5-5 y W6-5. PV-66 corrigió la caída con ayuda activa en W5-5 y probó los carriles exteriores de los 5 niveles con más peligros (0 cruces, penetración máxima de 0,25 m). El 2026-12-04 pasaron las pruebas de la compuerta corregida de W6-1, la defensa de W6-5, los dos recorridos completos y 197 lanzamientos exteriores en ambos niveles sin cruces. Se revisaron 24 hojas de animaciones y se probaron caídas, sombreros, fauna, cámara, agua y tienda. Queda por comprobar el solape visual de mallas en las transiciones reales y ampliar la cobertura dinámica en el resto de niveles. [Resultados y capturas](15-colisiones.md).
 
 ## M10 · Extras
@@ -179,4 +179,152 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - [x] **M10-04** Vibración del mando por evento · unity-csharp-2022 · 02 · hecho 2026-12-04 · Ajuste persistente en Controles. `GamepadRumbleTests` verifica motores del mando emparejado, escala, prioridad y apagado con Input System.
 - [x] **M10-05** Galería de extras en el menú (viñetas, modelos 3D giratorios y música), desbloqueables con mangos dorados · ui-hud, save-progression · 06 §2 · hecho 2026-12-04 · Muestra sombreros, balsas y celebraciones de la tienda, viñetas vistas, logros y música por hitos de mangos. `GalleryTests` verificó los desbloqueos del guardado, la navegación con teclado y mando, la repetición de viñetas y el cambio a inglés. Captura revisada en la pestaña Balsas.
 - [ ] **M10-06** Trailer de 60-90 s grabado con Unity Recorder · vfx-juice · —
-- [ ] **M10-07** Build de presentación · build-release · —
+- [x] **M10-07** Build de presentación · build-release · — · hecho 2026-12-05 (PV-78) · `Builds/GasSafari_Final.zip` (220,0 MB) con el build final y `LEEME.txt` (requisitos, controles, modos, juego en línea, problemas conocidos, créditos y aviso legal).
+
+## Estado final de la entrega (PV-78, 2026-12-05)
+
+- Pruebas: 235/235 EditMode. PlayMode: 517 pruebas en una corrida completa, con 473 aprobadas, 16 fallidas y 28 omitidas (Explicit). Las 16 fallaron porque la corrida se lanzó con `01_Titulo` abierta y dos fugas entre pruebas (`AudioMix` y `NetSession`); tras arreglar los `TearDown` y abrir la escena vacía, las 16 pasaron. `NetworkRaftTests.CrewReplicatesAuthorityAndKeepsDisconnectedSeatEmpty` puede fallar después de las pruebas online por el error de socket UDP en loopback de Windows; no es un fallo del juego.
+- Build final: `Builds/GasSafari_final` (Mono, versión 1.0.0). `BuildSmokeTest` salió con código 0 en Historia W1-1 y en los 10 modos. Online W1-1 y Equipos W1-3 aprobadas entre el editor y `Builds/PV-78-Perf`.
+- Rendimiento: 218,59–228,65 FPS medios con el protocolo de docs/14 ([PV-78](14-rendimiento.md#pasada-final-antes-de-la-entrega-pv-78)).
+- Checklist del playtest: [docs/16](16-checklist-playtest.md).
+
+| ID | Tarea | Estado | Motivo |
+|---|---|---|---|
+| M0-01 | Estructura de carpetas y asmdefs | HECHA | Completada el 2026-11-02. |
+| M0-02 | Instalar paquetes y configurar proyecto (Input System, Linear, Depth/Opaque Texture, Fixed Timestep 0.02) | HECHA | Completada el 2026-11-02. |
+| M0-03 | Capas físicas y matriz de colisiones | HECHA | Completada el 2026-11-02. |
+| M0-04 | Input actions `GasSafariControls` (Player y UI) | HECHA | Completada el 2026-11-02. |
+| M0-05 | `PlayerCommand`, `IPlayerCommandSource`, `HumanCommandSource` | HECHA | Completada el 2026-11-02. |
+| M0-06 | `GameServices`, `Services`, bootstrap del editor y escena 00_Boot | HECHA | Completada el 2026-11-03. |
+| M0-07 | `BalanceConfig` y `DifficultyData` (3 assets) con valores de los docs | HECHA | Completada el 2026-11-03. |
+| M0-08 | Escena `Test/Sandbox_Raft` con agua plana y luz | HECHA | Completada el 2026-11-03. |
+| M1-01 | `RaftController` + `RaftBuoyancy` | HECHA | Completada el 2026-11-03. |
+| M1-02 | `RaftChambers` (reventar, reparar, escudo, hundimiento) | HECHA | Completada el 2026-11-03. |
+| M1-03 | `PlayerSeat` (movimiento por el borde, separación, posiciones iniciales) | HECHA | Completada el 2026-11-03. |
+| M1-04 | `GasTank` | HECHA | Completada el 2026-11-03. |
+| M1-05 | `FartThruster`: toque, ráfaga y puntería | HECHA | Completada el 2026-11-03. |
+| M1-06 | `FartThruster`: pedo cargado | HECHA | Completada el 2026-11-03. |
+| M1-07 | `SyncDetector` + `TeamMeter` | HECHA | Completada el 2026-11-03. |
+| M1-08 | `SuperFartController` + `TimeController` | HECHA | Completada el 2026-11-03. |
+| M1-09 | `AvatarStateMachine` + agarrarse | HECHA | Completada el 2026-11-03. |
+| M1-10 | Caída, nado, subir y reaparición automática | HECHA | Completada el 2026-11-03. |
+| M1-11 | `FlowSpline` + `RaftFlowReceiver` | HECHA | Completada el 2026-11-03. |
+| M1-12 | `RaftStateMonitor` (vuelco, aire, aterrizaje) + control aéreo | HECHA | Completada el 2026-11-03. |
+| M1-13 | `CheckpointSystem` + reaparición + `LevelTimer` | HECHA | Completada el 2026-11-03. |
+| M1-14 | `InputHub`: unión de 1-4 jugadores locales + colores | HECHA | Completada el 2026-11-03. |
+| M1-15 | Cámara Cinemachine 2.x con TargetGroup e Impulse | HECHA | Completada el 2026-11-03. |
+| M1-16 | `PingSystem` + cuenta regresiva | HECHA | Completada el 2026-11-03. |
+| M1-17 | VFX y SFX provisionales de pedos con pool | HECHA | Completada el 2026-11-03. |
+| M1-18 | Pruebas T-GAS, T-SYNC, T-RAFT, T-FALL, T-CP | HECHA | Completada el 2026-11-03. |
+| M2-01 | Generar los 5 personajes en Meshy y riggear | HECHA | Completada el 2026-11-04. |
+| M2-02 | Grabar pedos y voces de los 5 personajes | HECHA | Completada el 2026-11-05. |
+| M2-03 | `CharacterData` x5 | HECHA | Completada el 2026-11-03. |
+| M2-04 | `AbilityBase`, `AbilityRunner`, `AbilityContext`, `PassiveBase` | HECHA | Completada el 2026-11-03. |
+| M2-05 | Alex: Rugido + Estrella del Show | HECHA | Completada el 2026-11-03. |
+| M2-06 | Marty: Galope Turbo | HECHA | Completada el 2026-11-03. |
+| M2-07 | Melman: Cuello Gancho, Botiquín, Vista Alta | HECHA | Completada el 2026-11-03. |
+| M2-08 | Gloria: Panzazo + Peso Pesado | HECHA | Completada el 2026-11-03. |
+| M2-09 | Julien: Fiesta Real, Corona Magnética, Salto | HECHA | Completada el 2026-11-03. |
+| M2-10 | `AbilitySynergySystem` (5 sinergias) | HECHA | Completada el 2026-11-03. |
+| M2-11 | `FartJuice` (animación procedural de pedos) | HECHA | Completada el 2026-11-03. |
+| M2-12 | Importar personajes, `CharacterBase.controller` y overrides | HECHA | Completada el 2026-11-05. |
+| M2-13 | Prefabs finales de personaje con sonidos (`SfxSet`) | HECHA | Completada el 2026-11-05. |
+| M2-14 | Prueba T-ABIL-01 | HECHA | Completada el 2026-11-03. |
+| M3-01 | `LevelData` x31 y `WorldData` x6 | HECHA | Completada el 2026-11-04. |
+| M3-02 | `LevelManager`, `RaftSpawner`, `StartGate`, `FinishGate` | HECHA | Completada el 2026-11-04. |
+| M3-03 | Escena `_LevelTemplate` | HECHA | Completada el 2026-11-04. |
+| M3-04 | Shaders `SG_Toon` y `SG_ToonWater` | HECHA | Completada el 2026-11-04. |
+| M3-05 | `HazardBase`, `HazardTag`, `HazardConfig` y aviso común | HECHA | Completada el 2026-11-04. |
+| M3-06 | `PowerUpBase` + P01-P07 | HECHA | Completada el 2026-11-04. |
+| M3-07 | HUD completo | HECHA | Completada el 2026-11-04. |
+| M3-08 | Pausa | HECHA | Completada el 2026-11-04. |
+| M3-09 | `ResultsBuilder`, premios y repetición "¿Quién fue?" | HECHA | Completada el 2026-11-04. |
+| M3-10 | `SaveSystem` + `ProgressionService` + pruebas T-SAVE y T-PROG | HECHA | Completada el 2026-11-04. |
+| M4-01 | `BotBrain`: percepción y navegación | HECHA | Completada el 2026-11-05. |
+| M4-02 | Bots: sincronía, habilidades, agarrarse, Súper Pedo, pings | HECHA | Completada el 2026-11-05. |
+| M4-03 | Modo solo con 2 animales (doble control) | HECHA | Completada el 2026-11-05. |
+| M4-04 | Validar QA-10 | HECHA | Completada el 2026-11-07. |
+| M5-01 | T-0 Piscina del Zoológico | HECHA | Completada el 2026-11-07. |
+| M5-02 | Obstáculos de W1: H01, H03, H04, H05, H07, H24, H27, H28 | HECHA | Completada el 2026-11-05. |
+| M5-03 | W1-1 Fuentes del Zoo | HECHA | Completada el 2026-11-05. |
+| M5-04 | W1-2 Alcantarillas | HECHA | Completada el 2026-11-07. |
+| M5-05 | W1-3 Río de la Ciudad | HECHA | Completada el 2026-11-07. |
+| M5-06 | W1-4 Mercado Flotante | HECHA | Completada el 2026-11-07. |
+| M5-07 | W1-5 Persecución en el Puerto (jefe) | HECHA | Completada el 2026-11-07. |
+| M5-08 | Obstáculos de W2: H06, H08, H09, H10, H25, H32 + `Anchor` | HECHA | Completada el 2026-11-07. |
+| M5-09 | W2-1 Cajas a la Deriva | HECHA | Completada el 2026-11-07. |
+| M5-10 | W2-2 La Tormenta | HECHA | Completada el 2026-11-07. |
+| M5-11 | W2-3 Cementerio de Barcos | HECHA | Completada el 2026-11-07. |
+| M5-12 | W2-4 El Gran Remolino | HECHA | Completada el 2026-11-07. |
+| M5-13 | W2-5 Arrecife de Coral (jefe) | HECHA | Completada el 2026-11-07. |
+| M5-14 | Obstáculos de W3: H11, H12, H13, H14, H15, H16, H29 | HECHA | Completada el 2026-11-08. |
+| M5-15 | W3-1 Playa de Llegada | HECHA | Completada el 2026-11-08. |
+| M5-16 | W3-2 Río de Lianas | HECHA | Completada el 2026-11-08. |
+| M5-17 | W3-3 Territorio de las Fosas | HECHA | Completada el 2026-11-08. |
+| M5-18 | W3-4 Pantano de los Cocodrilos | HECHA | Completada el 2026-11-08. |
+| M5-19 | W3-5 La Gran Fiesta Lémur (jefe) | HECHA | Completada el 2026-11-08. |
+| M5-20 | Obstáculos de W4: H17, H18, H19, H20, H22, H26, H31 | HECHA | Completada el 2026-11-08. |
+| M5-21 | W4-1 Cascadas Escalonadas | HECHA | Completada el 2026-11-08. |
+| M5-22 | W4-2 Cueva de Cristal | HECHA | Completada el 2026-11-08. |
+| M5-23 | W4-3 Géiseres de Vapor | HECHA | Completada el 2026-11-08. |
+| M5-24 | W4-4 Río Subterráneo | HECHA | Completada el 2026-11-08. |
+| M5-25 | W4-5 Corazón del Volcán (jefe) | HECHA | Completada el 2026-11-08. |
+| M5-26 | Obstáculos de W5: H21, H23 + compuertas de represa | HECHA | Completada el 2026-11-08. |
+| M5-27 | W5-1 Rápidos del Cañón | HECHA | Completada el 2026-11-08. |
+| M5-28 | W5-2 Rampas del Abismo | HECHA | Completada el 2026-11-08. |
+| M5-29 | W5-3 Laberinto de Manglares | HECHA | Completada el 2026-11-08. |
+| M5-30 | W5-4 La Represa | HECHA | Completada el 2026-11-08. |
+| M5-31 | W5-5 El Megatobogán Final (jefe) | HECHA | Completada el 2026-11-08. |
+| M5-32 | Obstáculo H30 | HECHA | Completada el 2026-11-08. |
+| M5-33 | W6-1 Fiesta en Espejo | HECHA | Completada el 2026-11-08. |
+| M5-34 | W6-2 Noche sin Luz | HECHA | Completada el 2026-11-08. |
+| M5-35 | W6-3 Todo a Contracorriente | HECHA | Completada el 2026-11-08. |
+| M5-36 | W6-4 Lluvia de Cocos | HECHA | Completada el 2026-11-08. |
+| M5-37 | W6-5 La Corona del Rey (jefe) | HECHA | Completada el 2026-11-08. |
+| M5-38 | Revisar arte de escenario por mundo (packs CC0 + Meshy) | HECHA | Completada el 2026-11-05. |
+| M5-39 | Viñetas entre mundos con Timeline | HECHA | Completada el 2026-11-08. |
+| M5-40 | Música por mundo con capas | HECHA | Completada el 2026-11-08. |
+| M6-01 | Título y menú principal | HECHA | Completada el 2026-11-09. |
+| M6-02 | Selección de personajes (lobby local, bots, dificultad) | HECHA | Completada el 2026-11-09. |
+| M6-03 | Mapa de mundos y ficha del nivel | HECHA | Completada el 2026-11-09. |
+| M6-04 | Opciones completas con remapeo y accesibilidad | HECHA | Completada el 2026-11-09. |
+| M6-05 | Dificultad aplicada + Ayuda Real | HECHA | Completada el 2026-11-09. |
+| M6-06 | Tienda, `CosmeticsService` y cosméticos visibles en juego | HECHA | Completada el 2026-11-09. |
+| M6-07 | Logros y estadísticas | HECHA | Completada el 2026-11-09. |
+| M6-08 | Créditos desde `CREDITS.md` | HECHA | Completada el 2026-11-09. |
+| M7-01 | Contrarreloj con fantasma | HECHA | Completada el 2026-11-22. |
+| M7-02 | Modo Espejo | HECHA | Completada el 2026-11-22. |
+| M7-03 | Modificadores (Caos) | HECHA | Completada el 2026-11-22. |
+| M7-04 | Fiesta: Balsa-Gol | HECHA | Completada el 2026-11-23. |
+| M7-05 | Fiesta: Rey de la Balsa | HECHA | Completada el 2026-11-23. |
+| M7-06 | Fiesta: Pesca de Mangos | HECHA | Completada el 2026-11-23. |
+| M7-07 | Fiesta: Carrera de Burbujas | HECHA | Completada el 2026-11-23. |
+| M7-08 | Fiesta: Coco Caliente | HECHA | Completada el 2026-11-23. |
+| M7-09 | Infinito (tramos y generador) | HECHA | Completada el 2026-11-24. |
+| M7-10 | Desafío Diario + prueba T-DAILY-01 | HECHA | Completada el 2026-11-24. |
+| M7-11 | Carrera por Equipos local (pantalla dividida) | HECHA | Completada el 2026-11-24. |
+| M7-12 | `TeamRaceSpawn` (docs/10 §5, marcador del nivel): puntos de salida de cada balsa en los niveles compatibles con Carrera por Equipos; va con M7-11 | HECHA | Completada el 2026-11-24. |
+| M8-01 | `NetSession`: autenticación anónima, Relay y Lobby | HECHA | Completada el 2026-11-29. |
+| M8-02 | Balsa con autoridad del anfitrión + `RemoteCommandSource` | PARCIAL | Autoridad del anfitrión y medición hechas (0 correcciones > 0,5 m en W1-1); falta la confirmación visual de saltos en dos ventanas. |
+| M8-03 | Replicación de avatares (asiento, estado, gas) | HECHA | Completada y verificada en su pasada de QA. |
+| M8-04 | Escenas en red + UI de sala con código | HECHA | Completada el 2026-11-29. |
+| M8-05 | Desconexión → bot | HECHA | Completada el 2026-11-30. |
+| M8-06 | Carrera por Equipos online | HECHA | Completada el 2026-12-05. |
+| M8-07 | Sesión reducida de QA-11 y QA-12 | HECHA | Completada el 2026-11-30. |
+| M9-01 | Pase de juice: impactos fuertes, partículas de ráfaga, destello del Súper Pedo, rebote de selección y halo de estrellas | HECHA | Completada el 2026-12-02. |
+| M9-02 | Mezcla de audio y snapshots | HECHA | Completada el 2026-12-02. |
+| M9-10 | Stingers de 2–4 s | HECHA | Completada el 2026-12-02. |
+| M9-03 | Rendimiento según presupuestos | HECHA | Completada y verificada en su pasada de QA. |
+| M9-04 | Playtest con 2 grupos | NO HECHA | Playtest con 2 grupos: tarea del equipo; queda la checklist de docs/16 para hacerlo. |
+| M9-05 | Ajustes de balance del playtest | NO HECHA | Depende del playtest (M9-04); no hay datos de balance nuevos. |
+| M9-06 | Bugs bloqueantes y críticos en 0 | HECHA | Completada y verificada en su pasada de QA. |
+| M9-07 | `CREDITS.md` completo | HECHA | Equipo Fernando y Nicole; voces de Windows aceptadas con advertencia (decisión del 2026-12-05). |
+| M9-08 | Build final de Windows | HECHA | Completada el 2026-12-05. |
+| M9-09 | Auditoría final de colisiones y clipping (los 31 niveles + tienda) | PARCIAL | Escenas, recorridos y W5-5 corregidos; quedan solapes visuales de mallas en celebraciones y habilidades (Alex y Gloria vecinos). |
+| M10-01 | Localización al inglés: tabla de textos ES/EN y selector de idioma en Opciones | HECHA | Completada el 2026-11-09. |
+| M10-02 | Tres minijuegos nuevos de Fiesta: Balsa Chocona, Relevo de Pedos y Tiro al Coco (reglas documentadas en docs/06 antes de programarlos) | HECHA | Completada el 2026-12-04. |
+| M10-03 | Modo foto: pausa con cámara libre, filtros y captura | HECHA | Completada el 2026-12-04. |
+| M10-04 | Vibración del mando por evento | HECHA | Completada el 2026-12-04. |
+| M10-05 | Galería de extras en el menú (viñetas, modelos 3D giratorios y música), desbloqueables con mangos dorados | HECHA | Completada el 2026-12-04. |
+| M10-06 | Trailer de 60-90 s grabado con Unity Recorder | NO HECHA | Trailer sin grabar; fuera del alcance de la entrega. |
+| M10-07 | Build de presentación | HECHA | Completada el 2026-12-05. |

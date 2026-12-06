@@ -27,6 +27,11 @@ namespace GasSafari.Tests
             Assert.IsNotNull(mixer);
             foreach (string name in new[] { "Normal", "Pausa", "SlowMo" })
                 Assert.IsNotNull(mixer.FindSnapshot(name), name);
+            // Otras pruebas llaman a GameEvents.ClearAll(): la mezcla vuelve a suscribirse a OnSync.
+            var mix = Services.Audio.GetComponent("AudioMix") as Behaviour;
+            Assert.IsNotNull(mix);
+            mix.enabled = false;
+            mix.enabled = true;
             yield return null;
             Assert.IsTrue(mixer.GetFloat("music_duck", out float idle));
             GameEvents.RaiseSync(4, 2f);

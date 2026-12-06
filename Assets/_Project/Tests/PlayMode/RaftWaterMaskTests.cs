@@ -98,6 +98,9 @@ namespace GasSafari.Tests
 
             var mask = raft.GetComponent<RaftWaterMask>().Mask;
             Assert.IsNotNull(mask, "la máscara se arma al empezar");
+            // Las nubes de partículas de la balsa tapan el centro que se mide.
+            foreach (var particles in Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None))
+                particles.enabled = false;
 
             var withMask = SampleCenter(cam);
             ClippingEvidence.Save(cam, "agua-interior-con-mascara");

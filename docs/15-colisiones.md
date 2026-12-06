@@ -107,3 +107,14 @@ Pasaron 23 pruebas PlayMode de colisiones. Tras aplicar las defensas, cuatro bot
 Los seis casos de `CollisionClippingTests` pasaron. La balsa no atravesó la pared de 0,30 m a 12 ni a 30 m/s. En la celebración base, la menor distancia entre huesos de personajes distintos fue de 0,71 m y 0,74 m para las dos tripulaciones. El detector de huesos bajo el piso no encontró huesos en la huella interior que mide. Esa parte de la prueba no aporta una medida válida del contacto con el casco.
 
 M9-09 sigue abierta. Falta confirmar los solapes de mallas durante las animaciones y transiciones reales, y ampliar los recorridos fuera de ruta con tripulaciones, cosméticos y cámaras en los niveles que solo tienen el pase estático o el recorrido de bots.
+
+## Revisión final antes de la entrega (PV-78)
+
+Se revisaron de nuevo las hojas `avatares-*.png` (18 clips base y 6 celebraciones) y la caída de W5-5.
+
+- **W5-5**: la caída con el puente de ayuda activo sigue corregida. En la suite completa del 5 de diciembre pasaron `CollisionSceneChecks` y el recorrido de `W1LevelBotTests` en W5-5.
+- **Avatares vecinos**: en la voltereta (`celebrate_somersault`) y en la habilidad de Gloria (`Slot_Ability`), Alex y Gloria se superponen cuando ocupan asientos contiguos. La medición de huesos de `CollisionClippingTests` solo cubre la celebración base, con 0,71 m de distancia mínima. Corregirlo exige cambiar la separación entre asientos (docs/02 §2), que es un valor de balance, o retocar las animaciones. No es un arreglo pequeño y queda pendiente de playtest.
+- **Agua en la balsa**: `RaftWaterMaskTests.Mask_HidesWaterInsideRaft` falló porque las nubes de partículas de la balsa tapaban el punto de medición. La máscara funciona, como muestran `agua-interior-con-mascara.png` y `agua-interior-sin-mascara.png`. La prueba ahora oculta las partículas antes de medir.
+- **W4-4 fuera de ruta**: `OffRouteClippingChecks` registró 0,40 m contra `PinchosBajos` en la suite completa, con la escena `01_Titulo` abierta en el editor. Repetida con la escena vacía, pasó.
+
+M9-09 sigue PARCIAL por el solape visual de mallas entre animales vecinos.

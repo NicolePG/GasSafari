@@ -30,6 +30,7 @@ namespace GasSafari.Tests
         private DifficultyData originalDifficulty;
         private int originalFrameRate, originalVSync, originalQuality;
         private FullScreenMode originalFullScreen;
+        private bool hadNetSession;
 
         protected SaveData Data => Services.Progression.Data;
 
@@ -47,6 +48,7 @@ namespace GasSafari.Tests
             originalVSync = QualitySettings.vSyncCount;
             originalQuality = QualitySettings.GetQualityLevel();
             originalFullScreen = Screen.fullScreenMode;
+            hadNetSession = Object.FindFirstObjectByType<GasSafari.Online.NetSession>() != null;
             Services.Session.Difficulty = Catalog.FindDifficulty("Normal");
             Localization.Set(Localization.SPANISH);
             LocalizedText.SetTextScale(1f);
@@ -64,6 +66,11 @@ namespace GasSafari.Tests
         {
             if (App != null)
                 Object.Destroy(App.gameObject);
+            // La sala online crea NetSession (DontDestroyOnLoad con su NetworkManager): si nació en esta prueba, se va con ella,
+            // o el NetworkManager.Singleton sin escuchar rompe los Spawn de NetworkRaftTests.
+            var session = Object.FindFirstObjectByType<GasSafari.Online.NetSession>();
+            if (!hadNetSession && session != null)
+                Object.Destroy(session.gameObject);
             Services.Session.ClearPlayers();
             Services.Session.Difficulty = originalDifficulty;
             RestoreVideo();

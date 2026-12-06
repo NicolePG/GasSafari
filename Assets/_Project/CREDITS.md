@@ -7,6 +7,7 @@ Los efectos y pistas descartados en la selección (`Tools/Export/Audio/ELEGIR.md
 
 | Nombre | Rol |
 |---|---|
+| Fernando | — |
 | Nicole | Desarrollo y diseño |
 
 ## Herramientas de producción
@@ -30,7 +31,7 @@ Los efectos y pistas descartados en la selección (`Tools/Export/Audio/ELEGIR.md
 | `Audio/SFX/Farts/**` | Síntesis propia (`Tools/Audio/fart_synth.py`) | Propio |
 | Efectos marcados "síntesis propia" en `sources.json` | `Tools/Audio/build_sfx.py` | Propio |
 | Capas `_intensity` que pasaron la prueba de sincronía y `mus_w3_boss_*` | `Tools/Audio/build_music.py` | Propio |
-| `Audio/Voices/**` (menos `voice_julien_{cheer,fall,laugh}_05`, de Monkey Sounds) | Voz de Windows (System.Speech: Microsoft David / Zira) con tono y velocidad modificados (`Tools/Audio/voices.py`) | Condiciones de redistribución por verificar |
+| `Audio/Voices/**` (menos `voice_julien_{cheer,fall,laugh}_05`, de Monkey Sounds) | Voz de Windows (System.Speech: Microsoft David / Zira) con tono y velocidad modificados (`Tools/Audio/voices.py`) | Aceptadas para esta entrega no comercial (decisión del 2026-12-05). Advertencia: son voces del sistema Windows y no se confirmaron las condiciones de redistribución de Microsoft; reemplazarlas antes de cualquier uso comercial |
 
 ## Packs externos (CC0)
 
