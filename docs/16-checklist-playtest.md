@@ -7,7 +7,7 @@ Los modos se desbloquean con el progreso (docs/06 §1). Para probar Espejo, Infi
 ## Arranque y local
 
 - [ ] 1. El juego abre en pantalla completa, muestra el título y llega al menú principal sin errores ni pantallas negras.
-- [ ] 2. Un jugador con teclado: en la selección, Espacio te une; eliges personaje, los demás asientos se llenan con bots y empieza la partida.
+- [ ] 2. Un jugador con teclado: Espacio te une, las flechas cambian de animal y Enter confirma. **Jugar solo** llena los asientos libres con bots y avanza al mapa de Historia. Desde allí inicia un nivel.
 - [ ] 3. Un jugador con mando: A / Cruz te une, el stick izquierdo te mueve por el borde, RT / R2 tira el pedo y Y / Triángulo usa la habilidad.
 - [ ] 4. Dos jugadores (teclado y mando): cada uno controla su animal, los colores son distintos y la cámara encuadra a los dos.
 - [ ] 5. Control doble con un mando (interruptor «Doble: Sí» en la selección): cada mitad del mando mueve un animal.
@@ -53,3 +53,9 @@ Los modos se desbloquean con el progreso (docs/06 §1). Para probar Espejo, Infi
 - [ ] 33. Tienda y galería: comprar un sombrero con frijolitos lo muestra en la balsa; la galería abre lo desbloqueado.
 - [ ] 34. Créditos: aparecen Fernando y Nicole, las licencias y el aviso legal; se desplazan con mando y teclado.
 - [ ] 35. Rendimiento a ojo: sin tirones visibles en W1-1 con 4 jugadores ni en W4-1 (el nivel más pesado medido).
+- [ ] 36. Selección en 16:9 y 16:10: los cuatro pasos y los colores de J1 a J4 se distinguen. Las tarjetas cambian de vacío a «Eligiendo…», «Listo» o «BOT» y muestran el animal asignado.
+- [ ] 37. **Empezar** y Start/Options esperan a que todos los humanos confirmen. **Jugar solo** respeta el animal y el asiento de los humanos y los bots agregados. En Historia, el mapa permite cargar el nivel con esa tripulación.
+- [ ] 38. **Cómo jugar** abre la misma guía desde el menú principal y la pausa, en español e inglés. Al salir desde la pausa, se regresa al menú de pausa.
+- [ ] 39. Con un guardado nuevo, el aviso «¿Primera vez?» aparece en la primera entrada al menú principal. Regresa al menú y reinicia el juego para verificar que ya no se muestra.
+
+**Verificación automática PV-79.** Lobby con teclado y mando simulados, y Cómo jugar desde el menú y la pausa. Capturas de ambos formatos y Smoke del ejecutable final de Historia, Equipos y Contrarreloj aprobados. Las casillas quedan para el playtest manual.

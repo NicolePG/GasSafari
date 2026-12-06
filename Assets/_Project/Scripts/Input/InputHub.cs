@@ -172,7 +172,9 @@ namespace GasSafari.Input
             input.transform.SetParent(transform, false);
             // El remapeo guardado en Opciones.
             Progression.GameSettings.ApplyBindings(input.actions);
-            var slot = new PlayerSlot(input.playerIndex, palette.Get(input.playerIndex), input,
+            // Los bots y el control doble también ocupan asientos, aunque no tengan PlayerInput.
+            int index = FreeIndex();
+            var slot = new PlayerSlot(index, palette.Get(index), input,
                 input.GetComponent<IPlayerCommandSource>());
             Services.Session.AddPlayer(slot);
             if (Services.Session.Players.Count >= GameSession.MAX_PLAYERS)

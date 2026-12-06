@@ -60,6 +60,7 @@ namespace GasSafari.Tests
                 if (column.IsOccupied)
                     lobby.ToggleReady(column);
             }
+            lobby.RequestStart();
             yield return new WaitForSecondsRealtime(1.3f);
             Assert.IsInstanceOf<TeamRaceScreen>(App.Top, "Carrera por Equipos pasa por el reparto de equipos, no por el mapa");
 

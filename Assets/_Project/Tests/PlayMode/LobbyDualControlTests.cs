@@ -88,9 +88,9 @@ namespace GasSafari.Tests
             lobby.ToggleReady(lobby.Columns[1]);
             Assert.IsFalse(lobby.Columns[1].Ready, "el segundo animal no se pone Listo por su cuenta");
             lobby.ToggleReady(column);
-            Assert.IsTrue(lobby.IsStarting);
+            Assert.IsTrue(lobby.CanStart);
             lobby.ToggleReady(column);
-            Assert.IsFalse(lobby.IsStarting);
+            Assert.IsFalse(lobby.CanStart);
 
             // Aceptar otra vez lo desactiva.
             yield return Accept();

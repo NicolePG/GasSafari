@@ -24,11 +24,13 @@ namespace GasSafari.UI
         [SerializeField] private Button voteNo;
 
         private Button photoButton;
+        private Button helpButton;
+        private Button[] actions;
         private PhotoMode photoMode;
         private RectTransform box;
-        private RectTransform quitRect;
         private Vector2 originalBoxSize;
-        private Vector2 originalQuitPosition;
+        private Vector2 firstPosition;
+        private Vector2 buttonStep;
 
         public bool IsVisible => panel.activeSelf;
 
@@ -36,7 +38,7 @@ namespace GasSafari.UI
         {
             panel.SetActive(false);
             votePanel.SetActive(false);
-            BuildPhotoButton();
+            BuildExtraButtons();
             BindLabels();
             resume.onClick.AddListener(controller.Close);
             restartCheckpoint.onClick.AddListener(() => controller.RequestCheckpointRestart(controller.Owner));
@@ -48,19 +50,26 @@ namespace GasSafari.UI
             voteNo.onClick.AddListener(() => controller.CastVote(controller.NextVoter(), false));
         }
 
-        private void BuildPhotoButton()
+        private void BuildExtraButtons()
         {
-            quitRect = (RectTransform)quit.transform;
-            box = (RectTransform)quitRect.parent;
+            box = (RectTransform)quit.transform.parent;
             originalBoxSize = box.sizeDelta;
-            originalQuitPosition = quitRect.anchoredPosition;
-            photoButton = Instantiate(quit, box);
-            photoButton.name = "Button_pause.photo";
-            photoButton.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
-            ((RectTransform)photoButton.transform).anchoredPosition = originalQuitPosition;
-            photoButton.onClick = new Button.ButtonClickedEvent();
-            photoButton.onClick.AddListener(OpenPhoto);
+            firstPosition = ((RectTransform)resume.transform).anchoredPosition;
+            buttonStep = ((RectTransform)restartCheckpoint.transform).anchoredPosition - firstPosition;
+            helpButton = CloneButton("Button_help", OptionsOverlay.OpenHelp);
+            photoButton = CloneButton("Button_pause.photo", OpenPhoto);
+            actions = new[] { resume, restartCheckpoint, restartLevel, options, controls, helpButton, photoButton, quit };
             photoMode = gameObject.AddComponent<PhotoMode>();
+        }
+
+        private Button CloneButton(string name, UnityEngine.Events.UnityAction action)
+        {
+            var button = Instantiate(quit, box);
+            button.name = name;
+            button.transform.SetSiblingIndex(quit.transform.GetSiblingIndex());
+            button.onClick = new Button.ButtonClickedEvent();
+            button.onClick.AddListener(action);
+            return button;
         }
 
         private void OpenPhoto()
@@ -87,6 +96,7 @@ namespace GasSafari.UI
             BindButton(restartLevel, "pause.restart_level");
             BindButton(options, "pause.options");
             BindButton(controls, "pause.controls");
+            BindButton(helpButton, "help.title");
             BindButton(photoButton, "pause.photo");
             BindButton(quit, "pause.quit");
             BindButton(voteYes, "pause.yes");
@@ -119,11 +129,16 @@ namespace GasSafari.UI
             restartCheckpoint.gameObject.SetActive(!online);
             restartLevel.gameObject.SetActive(!online);
             photoButton.gameObject.SetActive(!online);
-            Vector2 step = originalQuitPosition - ((RectTransform)controls.transform).anchoredPosition;
-            box.sizeDelta = originalBoxSize + (online ? Vector2.zero : Vector2.up * -step.y);
-            quitRect.anchoredPosition = originalQuitPosition + (online ? Vector2.zero : step);
+            int visibleCount = 0;
+            foreach (var button in actions)
+            {
+                if (button.gameObject.activeSelf)
+                    ((RectTransform)button.transform).anchoredPosition = firstPosition + buttonStep * visibleCount++;
+            }
+            box.sizeDelta = originalBoxSize + Vector2.up * (-buttonStep.y * (visibleCount - 6));
             BindButton(quit, online ? "online.leave" : "pause.quit");
             panel.SetActive(true);
+            UiFactory.LinkVertical(actions);
             votePanel.SetActive(false);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(resume.gameObject);

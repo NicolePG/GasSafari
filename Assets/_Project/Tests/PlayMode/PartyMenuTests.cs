@@ -48,6 +48,7 @@ namespace GasSafari.Tests
             var lobby = App.Get<LobbyScreen>();
             yield return null;
             lobby.ToggleReady(lobby.Columns[0]);
+            lobby.RequestStart();
             yield return new WaitForSecondsRealtime(1.3f);
             Assert.IsInstanceOf<PartySelectScreen>(App.Top, "Fiesta no pasa por el mapa");
             Assert.AreEqual(0, PartyCup.GamesPlayed, "una Fiesta nueva empieza en cero");

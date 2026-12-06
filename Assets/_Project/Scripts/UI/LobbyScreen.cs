@@ -14,7 +14,7 @@ namespace GasSafari.UI
     // Selección de personajes (docs/07 §2, docs/03 Reglas de selección): hasta 4 columnas, "Pulsa A para unirte", carrusel con la
     // pose de selección, stats en barras, sombrero y color de gas, "Listo", y la barra del anfitrión (J1) con Aleatorio, bots y
     // dificultad. Cada jugador maneja su columna con su propio mando o con el teclado; el ratón también funciona.
-    public class LobbyScreen : MenuScreen
+    public partial class LobbyScreen : MenuScreen
     {
         public const int COLUMNS = 4;
         private const int ROW_CHARACTER = 0;
@@ -24,6 +24,7 @@ namespace GasSafari.UI
         private const int ROW_BAR = 4;
         private const float ARM_TIME = 0.35f;
         private const float START_DELAY = 0.9f;
+        private const int START_BUTTON_INDEX = 6;
         private const float STICK = 0.6f;
         private const float REPEAT_DELAY = 0.4f;
         private const float REPEAT_RATE = 0.15f;
@@ -36,6 +37,10 @@ namespace GasSafari.UI
             public GameObject Root;
             public GameObject Empty;
             public GameObject Filled;
+            public LocalizedText Join;
+            public LocalizedText SeatStatus;
+            public InputAction Navigate, Submit, Cancel;
+            public Gamepad Pad;
             public Image Ring;
             public Image Badge;
             public Image Pose;
@@ -54,13 +59,14 @@ namespace GasSafari.UI
             public LocalizedText DualLabel;
             public Button ReadyButton;
             public LocalizedText ReadyLabel;
-            public GameObject ReadyBadge;
+
             public GameObject TakenNote;
 
             public PlayerSlot Slot;
             public CharacterData Character;
             public bool Ready;
             public int Row;
+            public int RowBeforeReady;
             public float Arm;
             public int HeldX, HeldY;
             public float Repeat;
@@ -69,7 +75,8 @@ namespace GasSafari.UI
         }
 
         private readonly Column[] columns = new Column[COLUMNS];
-        private readonly List<PlayerSlot> addedBots = new List<PlayerSlot>();
+        private readonly LobbySelection.Seat[] seats = new LobbySelection.Seat[COLUMNS];
+        private LobbySelection.Readiness readiness;
         private Button random;
         private Button addBot;
         private Button removeBot;
@@ -77,6 +84,11 @@ namespace GasSafari.UI
         private LocalizedText difficultyLabel;
         private Button back;
         private LocalizedText status;
+        private LocalizedText joinStep;
+        private LocalizedText chooseStep;
+        private LocalizedText startStep;
+        private Button start;
+        private Button solo;
         private Button[] bar;
         private int barIndex;
         private float startTimer = -1f;
@@ -91,7 +103,10 @@ namespace GasSafari.UI
         public Button DifficultyButton => difficultyButton;
         public Button RandomButton => random;
         public Button BackButton => back;
+        public Button StartButton => start;
+        public Button SoloButton => solo;
         public bool IsStarting => startTimer >= 0f;
+        public bool CanStart => !proceeding && !IsStarting && readiness == LobbySelection.Readiness.Ready;
         public int BotCount
         {
             get
@@ -117,16 +132,43 @@ namespace GasSafari.UI
         // ---------------------------------------------------------------- construcción
         protected override void Build()
         {
-            var title = UiFactory.Label(Root, "Title", "select.title", 70f, TextAlignmentOptions.Center, UiFactory.Cream, FontStyles.Bold).Outlined(0.3f);
-            UiFactory.Place(title.Label.rectTransform, new Vector2(0.5f, 1f), new Vector2(1500f, 96f), new Vector2(0f, -16f));
+            var title = UiFactory.Label(Root, "Title", "select.title", 66f, TextAlignmentOptions.Center, UiFactory.Cream, FontStyles.Bold).Outlined(0.3f);
+            UiFactory.Place(title.Label.rectTransform, new Vector2(0.5f, 1f), new Vector2(1500f, 82f), new Vector2(0f, -12f));
+            BuildInstructions();
 
             ComputeStatMax();
-            var strip = UiFactory.HorizontalList(Root, "Columns", 20f, TextAnchor.UpperCenter);
-            UiFactory.Place((RectTransform)strip.transform, new Vector2(0.5f, 1f), new Vector2(COLUMNS * 450f + 3 * 20f, 770f), new Vector2(0f, -116f));
+            var strip = UiFactory.HorizontalList(Root, "Columns", 16f, TextAnchor.UpperCenter);
+            UiFactory.Place((RectTransform)strip.transform, new Vector2(0.5f, 1f), new Vector2(1712f, 710f), new Vector2(0f, -180f));
             for (int i = 0; i < COLUMNS; i++)
-                columns[i] = BuildColumn(strip.transform, i);
+            {
+                var cell = UiFactory.Rect("Seat" + (i + 1), strip.transform);
+                cell.sizeDelta = new Vector2(416f, 710f);
+                var column = columns[i] = BuildColumn(cell, i);
+                var rect = (RectTransform)column.Root.transform;
+                UiFactory.Place(rect, new Vector2(0.5f, 1f), rect.sizeDelta, Vector2.zero);
+                rect.localScale = Vector3.one * 0.92f;
+            }
 
             BuildBar();
+        }
+
+        private void BuildInstructions()
+        {
+            var panel = UiFactory.Panel(Root, "Instructions", "Panel_Dark");
+            UiFactory.Place(panel.rectTransform, new Vector2(0.5f, 1f), new Vector2(1712f, 74f), new Vector2(0f, -94f));
+            var row = UiFactory.HorizontalList(panel.transform, "Steps", 16f, TextAnchor.MiddleCenter);
+            UiFactory.Stretch((RectTransform)row.transform, 12f);
+            joinStep = Instruction(row.transform, "Join", "select.step.join", 470f);
+            chooseStep = Instruction(row.transform, "Choose", "select.step.choose", 430f);
+            Instruction(row.transform, "Crew", "select.step.crew", 410f);
+            startStep = Instruction(row.transform, "Start", "select.step.start", 310f);
+        }
+
+        private static LocalizedText Instruction(Transform parent, string name, string key, float width)
+        {
+            var label = UiFactory.Label(parent, name, key, 30f, TextAlignmentOptions.Center, UiFactory.Cream, FontStyles.Bold);
+            label.Label.rectTransform.sizeDelta = new Vector2(width, 58f);
+            return label;
         }
 
         private void ComputeStatMax()
@@ -162,18 +204,20 @@ namespace GasSafari.UI
             // ---- vacío
             column.Empty = UiFactory.Rect("Empty", panel.transform).gameObject;
             UiFactory.Stretch((RectTransform)column.Empty.transform);
-            var emptyTag = UiFactory.Literal(column.Empty.transform, "Tag", "J" + (index + 1), 64f, TextAlignmentOptions.Center, PlayerColor(index), FontStyles.Bold).Outlined();
+            var emptyTag = UiFactory.Label(column.Empty.transform, "Tag", "hud.player_tag", 64f, TextAlignmentOptions.Center, PlayerColor(index), FontStyles.Bold, index + 1).Outlined();
             UiFactory.Region(emptyTag.Label.rectTransform, new Vector2(0f, 0.62f), Vector2.one, new Vector4(20f, 0f, 20f, 40f));
-            var join = UiFactory.Label(column.Empty.transform, "Join", "ui.join", 44f, TextAlignmentOptions.Center, Color.white, FontStyles.Bold).Outlined();
-            UiFactory.Region(join.Label.rectTransform, new Vector2(0f, 0.28f), new Vector2(1f, 0.6f), new Vector4(40f, 0f, 40f, 0f));
+            column.Join = UiFactory.Label(column.Empty.transform, "Join", "select.join.prompt", 42f, TextAlignmentOptions.Center, Color.white, FontStyles.Bold).Outlined();
+            UiFactory.Region(column.Join.Label.rectTransform, new Vector2(0f, 0.28f), new Vector2(1f, 0.6f), new Vector4(40f, 0f, 40f, 0f));
 
             // ---- ocupada
             column.Filled = UiFactory.Rect("Filled", panel.transform).gameObject;
             UiFactory.Stretch((RectTransform)column.Filled.transform);
             var filled = column.Filled.transform;
 
-            column.Tag = UiFactory.Literal(filled, "Tag", "J" + (index + 1), 54f, TextAlignmentOptions.Left, PlayerColor(index), FontStyles.Bold).Outlined();
-            TopRow(column.Tag.Label.rectTransform, 28f, 80f, 0.5f, 1f, 20f, 28f);
+            column.Tag = UiFactory.Label(filled, "Tag", "hud.player_tag", 54f, TextAlignmentOptions.Left, PlayerColor(index), FontStyles.Bold, index + 1).Outlined();
+            TopRow(column.Tag.Label.rectTransform, 18f, 48f, 0.5f, 1f, 20f, 28f);
+            column.SeatStatus = UiFactory.Label(filled, "SeatStatus", "select.choosing", 32f, TextAlignmentOptions.MidlineLeft, UiFactory.Cream, FontStyles.Bold);
+            TopRow(column.SeatStatus.Label.rectTransform, 66f, 38f, 0.5f, 1f, 20f, 18f);
 
             column.Pose = UiFactory.Picture(filled, "Pose", (Sprite)null, Color.white);
             UiFactory.Place(column.Pose.rectTransform, new Vector2(0.5f, 1f), new Vector2(210f, 210f), new Vector2(0f, -100f));
@@ -212,9 +256,10 @@ namespace GasSafari.UI
             charHighlight.transform.SetSiblingIndex(0);
             column.RowHighlight[ROW_CHARACTER] = charHighlight;
 
-            column.ReadyButton = UiFactory.MakeButton(filled, "Ready", "ui.ready", ButtonStyle.Green, new Vector2(300f, 70f), null, 36f);
+            column.ReadyButton = UiFactory.MakeButton(filled, "Ready", "ui.confirm", ButtonStyle.Green, new Vector2(300f, 70f), null, 36f);
             UiFactory.Place((RectTransform)column.ReadyButton.transform, new Vector2(1f, 0f), new Vector2(200f, 52f), new Vector2(-24f, 12f));
             column.ReadyLabel = column.ReadyButton.GetComponentInChildren<LocalizedText>();
+            UiFactory.Region(column.ReadyLabel.Label.rectTransform, Vector2.zero, Vector2.one, new Vector4(12f, 9f, 12f, 9f));
             int captured = index;
             column.ReadyButton.onClick.AddListener(() => ToggleReady(columns[captured]));
             column.ReadyButton.navigation = new Navigation { mode = Navigation.Mode.None };
@@ -228,8 +273,7 @@ namespace GasSafari.UI
             column.RowHighlight[ROW_DUAL] = column.DualButton.image;
             column.DualButton.onClick.AddListener(() => ToggleDual(columns[captured]));
 
-            column.ReadyBadge = UiFactory.Label(filled, "Bot", "select.bot", 34f, TextAlignmentOptions.Left, UiFactory.Cream, FontStyles.Bold).gameObject;
-            UiFactory.Place(column.ReadyBadge.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(200f, 52f), new Vector2(30f, 12f));
+
 
             column.TakenNote = UiFactory.Label(filled, "Taken", "select.taken", 24f, TextAlignmentOptions.Center, UiFactory.Gold, FontStyles.Bold).gameObject;
             UiFactory.Place(column.TakenNote.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(300f, 36f), new Vector2(0f, -290f));
@@ -261,23 +305,28 @@ namespace GasSafari.UI
 
         private void BuildBar()
         {
-            var row = UiFactory.HorizontalList(Root, "Bar", 18f, TextAnchor.MiddleCenter);
-            UiFactory.Place((RectTransform)row.transform, new Vector2(0.5f, 0f), new Vector2(1840f, 100f), new Vector2(0f, 24f));
-            var size = new Vector2(330f, 92f);
-            random = UiFactory.MakeButton(row.transform, "Random", "ui.random", ButtonStyle.Blue, size, RandomizeLeader, 34f);
-            addBot = UiFactory.MakeButton(row.transform, "AddBot", "select.add_bot", ButtonStyle.Blue, size, () => AddBot(), 34f);
-            removeBot = UiFactory.MakeButton(row.transform, "RemoveBot", "select.remove_bot", ButtonStyle.Blue, size, () => RemoveBot(), 34f);
-            difficultyButton = UiFactory.MakeButton(row.transform, "Difficulty", null, ButtonStyle.Green, new Vector2(520f, 92f), CycleDifficulty, 34f);
-            difficultyLabel = UiFactory.Label(difficultyButton.transform, "Label", "stat.difficulty", 32f, TextAlignmentOptions.Center, Color.white, FontStyles.Bold).Outlined();
-            UiFactory.Region(difficultyLabel.Label.rectTransform, Vector2.zero, Vector2.one, new Vector4(24f, 22f, 24f, 12f));
-            back = UiFactory.MakeButton(row.transform, "Back", "ui.back", ButtonStyle.Red, new Vector2(280f, 92f), LeaveLobby, 34f);
-            bar = new[] { random, addBot, removeBot, difficultyButton, back };
+            var row = UiFactory.HorizontalList(Root, "Bar", 14f, TextAnchor.MiddleCenter);
+            UiFactory.Place((RectTransform)row.transform, new Vector2(0.5f, 0f), new Vector2(1712f, 90f), new Vector2(0f, 24f));
+            random = BarButton(row.transform, "Random", "ui.random", ButtonStyle.Blue, 194f, RandomizeLeader);
+            addBot = BarButton(row.transform, "AddBot", "select.add_bot", ButtonStyle.Blue, 210f, () => AddBot());
+            removeBot = BarButton(row.transform, "RemoveBot", "select.remove_bot", ButtonStyle.Blue, 210f, () => RemoveBot());
+            difficultyButton = BarButton(row.transform, "Difficulty", null, ButtonStyle.Blue, 368f, CycleDifficulty);
+            difficultyLabel = UiFactory.Label(difficultyButton.transform, "Label", "stat.difficulty", 31f, TextAlignmentOptions.Center, Color.white, FontStyles.Bold).Outlined();
+            UiFactory.Region(difficultyLabel.Label.rectTransform, Vector2.zero, Vector2.one, new Vector4(18f, 18f, 18f, 12f));
+            back = BarButton(row.transform, "Back", "ui.back", ButtonStyle.Red, 154f, LeaveLobby);
+            solo = BarButton(row.transform, "Solo", "select.solo", ButtonStyle.Green, 232f, PlaySolo);
+            start = BarButton(row.transform, "Start", "select.start", ButtonStyle.Green, 250f, RequestStart);
+            bar = new[] { random, addBot, removeBot, difficultyButton, back, solo, start };
             foreach (var button in bar)
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
 
-            status = UiFactory.Label(Root, "Status", "select.waiting", 36f, TextAlignmentOptions.Center, UiFactory.Gold, FontStyles.Bold).Outlined();
-            UiFactory.Place(status.Label.rectTransform, new Vector2(0.5f, 0f), new Vector2(1500f, 56f), new Vector2(0f, 132f));
+            status = UiFactory.Label(Root, "Status", "select.status.join", 36f, TextAlignmentOptions.Center, UiFactory.Gold, FontStyles.Bold).Outlined();
+            UiFactory.Place(status.Label.rectTransform, new Vector2(0.5f, 0f), new Vector2(1712f, 64f), new Vector2(0f, 119f));
         }
+
+        private static Button BarButton(Transform parent, string name, string key, ButtonStyle style, float width,
+            UnityEngine.Events.UnityAction action) =>
+            UiFactory.MakeButton(parent, name, key, style, new Vector2(width, 78f), action, 34f);
 
         private static Color PlayerColor(int index)
         {
@@ -290,8 +339,7 @@ namespace GasSafari.UI
         {
             proceeding = false;
             startTimer = -1f;
-            addedBots.Clear();
-            barIndex = 0;
+            barIndex = 1;
             foreach (var column in columns)
             {
                 column.Ready = false;
@@ -330,12 +378,14 @@ namespace GasSafari.UI
                     }
                 }
             }
+            InputSystem.onDeviceChange += OnDeviceChanged;
             Refresh();
         }
 
         protected override void Teardown()
         {
             Localization.Changed -= Refresh;
+            InputSystem.onDeviceChange -= OnDeviceChanged;
             if (subscribed && Services.IsReady && Services.InputHub != null)
             {
                 Services.InputHub.PlayerJoined -= OnPlayerJoined;
@@ -347,6 +397,7 @@ namespace GasSafari.UI
         public override void OnHide()
         {
             Localization.Changed -= Refresh;
+            InputSystem.onDeviceChange -= OnDeviceChanged;
             if (Services.IsReady && Services.InputHub != null)
             {
                 Services.InputHub.DisableJoining();
@@ -363,6 +414,12 @@ namespace GasSafari.UI
                 RemoveBots();
                 RemoveDualControls();
             }
+        }
+
+        private void OnDeviceChanged(InputDevice device, InputDeviceChange change)
+        {
+            if (device is Keyboard || device is Gamepad)
+                RefreshPrompts();
         }
 
         private void OnPlayerJoined(PlayerSlot slot)
@@ -394,16 +451,32 @@ namespace GasSafari.UI
                 return;
             var column = columns[slot.Index];
             column.Slot = slot;
+            column.Navigate = null;
+            column.Submit = null;
+            column.Cancel = null;
+            column.Pad = null;
             column.Ready = slot.IsBot;
             column.Arm = ARM_TIME;
             column.Row = ROW_CHARACTER;
+            column.RowBeforeReady = ROW_CHARACTER;
+            column.HeldX = column.HeldY = 0;
             column.Character = slot.Character != null && !IsTaken(slot.Character, column) ? slot.Character : FirstFreeCharacter(column);
             slot.Character = column.Character;
             if (slot.Input != null && !slot.IsBot)
             {
                 var map = slot.Input.actions.FindActionMap("UI");
                 if (map != null)
+                {
                     map.Enable();
+                    column.Navigate = map.FindAction("Navigate");
+                    column.Submit = map.FindAction("Submit");
+                    column.Cancel = map.FindAction("Cancel");
+                }
+                foreach (var device in slot.Input.devices)
+                {
+                    if (device is Gamepad pad)
+                        column.Pad = pad;
+                }
             }
         }
 
@@ -476,7 +549,7 @@ namespace GasSafari.UI
             column.Filled.SetActive(true);
             column.ReadyButton.gameObject.SetActive(false);
             column.DualButton.gameObject.SetActive(false);
-            column.ReadyBadge.SetActive(false);
+            column.SeatStatus.gameObject.SetActive(false);
             column.TakenNote.SetActive(false);
             column.RowHighlight[ROW_CHARACTER].gameObject.SetActive(false);
             column.HatIcon.transform.parent.gameObject.SetActive(false);
@@ -507,7 +580,7 @@ namespace GasSafari.UI
 
         private void RandomizeLeader()
         {
-            var leader = columns[0].Slot != null ? columns[0] : FirstHuman();
+            var leader = FirstHuman();
             if (leader == null)
                 return;
             var free = new List<CharacterData>();
@@ -517,14 +590,19 @@ namespace GasSafari.UI
                     free.Add(character);
             }
             if (free.Count > 0)
+            {
+                leader.Ready = false;
+                leader.Row = ROW_CHARACTER;
+                ClearBarSelection();
                 SetCharacter(leader, free[Random.Range(0, free.Count)]);
+            }
         }
 
         private Column FirstHuman()
         {
             foreach (var column in columns)
             {
-                if (column.IsOccupied && !column.IsBot)
+                if (column.IsOccupied && !column.IsBot && !IsPartner(column))
                     return column;
             }
             return null;
@@ -533,29 +611,29 @@ namespace GasSafari.UI
         // ---------------------------------------------------------------- bots y dificultad
         public bool AddBot()
         {
-            if (!Services.IsReady)
-                return false;
-            Column free = null;
             foreach (var column in columns)
             {
-                if (!column.IsOccupied)
-                {
-                    free = column;
-                    break;
-                }
+                if (column.IsOccupied)
+                    continue;
+                bool added = AddBotAt(column.Index);
+                if (added)
+                    Refresh();
+                return added;
             }
-            if (free == null)
+            return false;
+        }
+
+        private bool AddBotAt(int index)
+        {
+            var column = columns[index];
+            if (!Services.IsReady || Services.Session == null || column.IsOccupied)
                 return false;
-            var character = FirstFreeCharacter(free);
+            var character = FirstFreeCharacter(column);
             if (character == null)
                 return false;
-            var palette = GameCatalog.Instance != null ? GameCatalog.Instance.playerPalette : null;
-            var color = palette != null && palette.colors != null && palette.colors.Length > 0 ? palette.Get(free.Index) : Color.white;
-            var slot = new PlayerSlot(free.Index, color, null, null) { IsBot = true, Character = character };
+            var slot = new PlayerSlot(index, PlayerColor(index), null, null) { IsBot = true, Character = character };
             Services.Session.AddPlayer(slot);
-            addedBots.Add(slot);
             Bind(slot);
-            Refresh();
             return true;
         }
 
@@ -567,7 +645,7 @@ namespace GasSafari.UI
                 if (!column.IsBot)
                     continue;
                 Services.Session.RemovePlayer(column.Slot);
-                addedBots.Remove(column.Slot);
+
                 column.Slot = null;
                 column.Character = null;
                 column.Ready = false;
@@ -601,7 +679,7 @@ namespace GasSafari.UI
                     column.Slot = null;
                 }
             }
-            addedBots.Clear();
+
         }
 
         public void CycleDifficulty()
@@ -683,9 +761,23 @@ namespace GasSafari.UI
         {
             if (!column.IsOccupied || column.IsBot || IsPartner(column))
                 return;
+            if (proceeding || IsStarting)
+                return;
             column.Ready = !column.Ready;
-            startTimer = -1f;
+            if (!column.Ready)
+            {
+                column.Row = column.RowBeforeReady;
+                if (FirstHuman() == column)
+                    ClearBarSelection();
+            }
             Refresh();
+            if (column.Ready && FirstHuman() == column)
+            {
+                column.RowBeforeReady = column.Row;
+                column.Row = ROW_BAR;
+                barIndex = CanStart ? START_BUTTON_INDEX : 1;
+                SelectBar();
+            }
         }
 
         public void LeaveLobby()
@@ -715,11 +807,11 @@ namespace GasSafari.UI
                 if (column.Slot == null)
                     continue;
                 column.Arm -= Time.unscaledDeltaTime;
-                if (column.Slot.Input != null && !column.IsBot && !proceeding && column.Arm <= 0f)
+                if (column.Slot.Input != null && !column.IsBot && !proceeding && !IsStarting && column.Arm <= 0f)
                     Poll(column);
             }
 
-            // Todos listos → cuenta atrás corta y se pasa al siguiente paso.
+            // Tras la orden de empezar, la tripulación queda visible un momento antes de salir.
             if (startTimer >= 0f && !proceeding)
             {
                 startTimer += Time.unscaledDeltaTime;
@@ -731,32 +823,34 @@ namespace GasSafari.UI
 
         private void Poll(Column column)
         {
-            var input = column.Slot.Input;
-            var navigate = input.actions.FindAction("UI/Navigate");
-            var submit = input.actions.FindAction("UI/Submit");
-            var cancel = input.actions.FindAction("UI/Cancel");
-            if (navigate == null || submit == null || cancel == null)
+            bool leader = FirstHuman() == column;
+            if (leader && column.Pad != null && column.Pad.startButton.wasPressedThisFrame)
+            {
+                RequestStart();
+                return;
+            }
+
+            if (column.Navigate == null || column.Submit == null || column.Cancel == null)
                 return;
 
-            var value = navigate.ReadValue<Vector2>();
+            var value = column.Navigate.ReadValue<Vector2>();
             int x = value.x > STICK ? 1 : value.x < -STICK ? -1 : 0;
             int y = value.y > STICK ? -1 : value.y < -STICK ? 1 : 0;
-            int moveX = Edge(ref column.HeldX, x, column, true);
-            int moveY = Edge(ref column.HeldY, y, column, false);
-            bool leader = FirstHuman() == column;
+            int moveX = Edge(ref column.HeldX, x, column);
+            int moveY = Edge(ref column.HeldY, y, column);
 
             if (moveY != 0)
                 MoveRow(column, moveY, leader);
             if (moveX != 0)
-                MoveHorizontal(column, moveX, leader);
+                MoveHorizontal(column, moveX);
 
-            if (submit.WasPressedThisFrame())
+            if (column.Submit.WasPressedThisFrame())
                 Submit(column, leader);
-            if (cancel.WasPressedThisFrame())
+            if (column.Cancel.WasPressedThisFrame())
                 CancelPressed(column);
         }
 
-        private int Edge(ref int held, int now, Column column, bool horizontal)
+        private int Edge(ref int held, int now, Column column)
         {
             if (now == 0)
             {
@@ -792,9 +886,9 @@ namespace GasSafari.UI
                 ClearBarSelection();
         }
 
-        private void MoveHorizontal(Column column, int step, bool leader)
+        private void MoveHorizontal(Column column, int step)
         {
-            if (column.Ready)
+            if (column.Ready && column.Row != ROW_BAR)
                 return;
             switch (column.Row)
             {
@@ -829,7 +923,8 @@ namespace GasSafari.UI
             }
             if (column.Row == ROW_BAR && leader)
             {
-                bar[barIndex].onClick.Invoke();
+                if (bar[barIndex].interactable)
+                    bar[barIndex].onClick.Invoke();
                 return;
             }
             ToggleReady(column);
@@ -839,9 +934,7 @@ namespace GasSafari.UI
         {
             if (column.Ready)
             {
-                column.Ready = false;
-                startTimer = -1f;
-                Refresh();
+                ToggleReady(column);
                 return;
             }
             if (column.Row == ROW_BAR)
@@ -887,33 +980,24 @@ namespace GasSafari.UI
         }
 
         // ---------------------------------------------------------------- avanzar
-        private void CheckAllReady()
+        public void PlaySolo()
         {
-            int humans = 0;
-            bool allReady = true;
-            foreach (var column in columns)
-            {
-                if (!column.IsOccupied || column.IsBot || IsPartner(column))
-                    continue;
-                humans++;
-                allReady &= column.Ready;
-            }
-            if (humans > 0 && allReady)
-            {
-                if (startTimer < 0f)
-                    startTimer = 0f;
-            }
-            else
-            {
-                startTimer = -1f;
-            }
-            status.SetKey(humans > 0 && allReady ? "select.all_ready" : "select.waiting");
+            if (!CanStart)
+                return;
+            LobbySelection.FillVacancies(seats, index => AddBotAt(index));
+            RequestStart();
         }
 
-        public void Proceed()
+        public void RequestStart()
         {
-            if (proceeding)
+            if (!CanStart)
                 return;
+            startTimer = 0f;
+            Refresh();
+        }
+
+        private void Proceed()
+        {
             proceeding = true;
             SetUiMaps(false);
             foreach (var column in columns)
@@ -952,10 +1036,12 @@ namespace GasSafari.UI
         // ---------------------------------------------------------------- pintar
         public void Refresh()
         {
-            var catalog = GameCatalog.Instance;
             foreach (var column in columns)
             {
                 bool occupied = column.IsOccupied;
+                bool partner = occupied && IsPartner(column);
+                seats[column.Index] = !occupied ? LobbySelection.Seat.Empty : column.IsBot ? LobbySelection.Seat.Bot :
+                    partner ? LobbySelection.Seat.Partner : column.Ready ? LobbySelection.Seat.Ready : LobbySelection.Seat.Choosing;
                 column.Empty.SetActive(!occupied);
                 column.Filled.SetActive(occupied);
                 column.Ring.gameObject.SetActive(occupied);
@@ -965,19 +1051,21 @@ namespace GasSafari.UI
                     continue;
 
                 var character = column.Character;
-                column.Tag.SetKey("hud.player_tag", column.Index + 1);
-                bool partner = IsPartner(column);
                 column.ReadyButton.gameObject.SetActive(!column.IsBot && !partner);
-                column.ReadyBadge.SetActive(column.IsBot || partner);
-                if (partner || column.IsBot)
-                    column.ReadyBadge.GetComponent<LocalizedText>().SetKey(partner ? "select.dual_partner" : "select.bot");
-                column.ReadyLabel.SetKey("ui.ready");
+                column.ReadyButton.interactable = !IsStarting;
+                column.SeatStatus.SetKey(SeatStatusKey(seats[column.Index]));
+                column.SeatStatus.Label.fontStyle = column.IsBot ? FontStyles.Bold | FontStyles.UpperCase : FontStyles.Bold;
+                column.SeatStatus.Label.color = column.Ready ? UiFactory.Gold : UiFactory.Cream;
+                if (column.Ready)
+                    column.ReadyLabel.SetKey("select.change");
+                else if (!partner && !column.IsBot)
+                    column.ReadyLabel.SetKey("ui.confirm");
                 bool canDual = CanDual(column);
                 column.DualButton.gameObject.SetActive(canDual);
                 if (canDual)
                 {
                     column.DualLabel.SetKey("select.dual", Localized(column.Slot.Partner != null ? "ui.yes" : "ui.no"));
-                    column.DualButton.interactable = column.Slot.Partner != null || FreeSlots() > 0;
+                    column.DualButton.interactable = !IsStarting && (column.Slot.Partner != null || FreeSlots() > 0);
                 }
                 column.ReadyButton.image.color = column.Ready ? new Color(0.65f, 1f, 0.65f) : Color.white;
 
@@ -989,9 +1077,21 @@ namespace GasSafari.UI
 
             if (difficultyLabel != null && Services.IsReady && Services.Session.Difficulty != null)
                 difficultyLabel.SetKey("select.difficulty_format", Localized(Services.Session.Difficulty.NameKey));
-            removeBot.interactable = BotCount > 0;
-            addBot.interactable = FreeSlots() > 0;
-            CheckAllReady();
+            readiness = LobbySelection.Evaluate(seats);
+            int free = FreeSlots();
+            start.interactable = solo.interactable = CanStart;
+            random.interactable = !IsStarting && FirstHuman() != null;
+            back.interactable = difficultyButton.interactable = !IsStarting;
+            removeBot.interactable = !IsStarting && BotCount > 0;
+            addBot.interactable = !IsStarting && free > 0;
+            if (Services.IsReady && Services.InputHub != null)
+            {
+                if (free > 0 && !IsStarting && !proceeding)
+                    Services.InputHub.EnableJoining();
+                else
+                    Services.InputHub.DisableJoining();
+            }
+            RefreshPrompts();
         }
 
         private void RenderCharacter(Column column, CharacterData character)

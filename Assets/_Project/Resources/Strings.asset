@@ -2432,3 +2432,203 @@ MonoBehaviour:
   - key: teamrace.wait_host
     text: "Esperando al anfitri\xF3n\u2026"
     en: "Waiting for the host\u2026"
+  - key: input.a
+    text: A
+    en: A
+  - key: input.cross
+    text: Cruz
+    en: Cross
+  - key: input.a_cross
+    text: A / Cruz
+    en: A / Cross
+  - key: input.enter
+    text: Enter
+    en: Enter
+  - key: input.space
+    text: Espacio
+    en: Space
+  - key: input.join_both
+    text: A / Cruz (mando) o Espacio (teclado)
+    en: A / Cross (gamepad) or Space (keyboard)
+  - key: select.step.join
+    text: 1. Pulsa {0} para unirte
+    en: 1. Press {0} to join
+  - key: select.step.join_more
+    text: 1. Conecta otro mando para unirte
+    en: 1. Connect another gamepad to join
+  - key: select.step.choose
+    text: "2. Elige tu animal con \u2190 / \u2192. Confirma con {0}"
+    en: "2. Choose with \u2190 / \u2192. Confirm with {0}"
+  - key: select.step.crew
+    text: "3. A\xF1ade bots o espera a tus amigos"
+    en: 3. Add bots or wait for friends
+  - key: select.step.start
+    text: 4. Pulsa Empezar
+    en: 4. Select Start game
+  - key: select.step.start_gamepad
+    text: 4. Pulsa Empezar o Start
+    en: 4. Select Start game or press Start
+  - key: select.step.start_options
+    text: 4. Pulsa Empezar u Options
+    en: 4. Select Start game or press Options
+  - key: select.join.prompt
+    text: Pulsa {0} para unirte
+    en: Press {0} to join
+  - key: select.join.connect
+    text: Conecta otro mando para unirte
+    en: Connect another gamepad to join
+  - key: select.choosing
+    text: "Eligiendo\u2026"
+    en: "Choosing\u2026"
+  - key: select.confirmed
+    text: Listo
+    en: Ready
+  - key: select.change
+    text: Cambiar
+    en: Change
+  - key: select.status.join
+    text: "\xDAnete con {0} para jugar"
+    en: Join with {0} to play
+  - key: select.status.choose
+    text: Elige tu animal y confirma
+    en: Choose your animal and confirm
+  - key: select.status.waiting
+    text: Para empezar, falta que todos confirmen su animal
+    en: Everyone must confirm their animal before starting
+  - key: select.status.ready
+    text: "Listo. A\xF1ade bots o pulsa Empezar"
+    en: Ready. Add bots or select Start game
+  - key: select.starting
+    text: "Empezando\u2026"
+    en: "Starting\u2026"
+  - key: select.start
+    text: Empezar
+    en: Start game
+  - key: select.solo
+    text: Jugar solo
+    en: Play solo
+  - key: help.title
+    text: "C\xF3mo jugar"
+    en: How to play
+  - key: help.first_visit
+    text: "\xBFPrimera vez? Mira C\xF3mo jugar en el men\xFA"
+    en: First time? Check How to play in the menu
+  - key: help.goal
+    text: "Lleven la balsa a la meta con sus animales. Recojan mangos y esquiven
+      obst\xE1culos y otros peligros."
+    en: Get the raft to the finish with your animals. Collect mangoes and steer clear
+      of obstacles and other hazards.
+  - key: help.meters
+    text: "La barra de progreso muestra cu\xE1nto falta para la meta. Los pedos a
+      la vez llenan el medidor del S\xFAper Pedo. Cuando se llene, act\xEDvenlo juntos."
+    en: The progress bar shows how far you are from the finish. Farting together
+      fills the Super Fart meter. When it fills up, trigger it together.
+  - key: help.crew
+    text: "Solo: confirma tu animal y pulsa Jugar solo. Local: cada amigo se une
+      en la selecci\xF3n con su mando. En l\xEDnea: crea una sala y comparte el c\xF3digo
+      para que se unan."
+    en: 'Solo: confirm your animal and select Play solo. Local: friends join at animal
+      selection with their own controllers. Online: create a room and share the join
+      code.'
+  - key: help.remap
+    text: "Puedes cambiar los controles en Opciones \u2192 Controles."
+    en: "You can change the controls in Options \u2192 Controls."
+  - key: help.controls.header.action
+    text: "Acci\xF3n"
+    en: Action
+  - key: help.controls.header.keyboard
+    text: Teclado
+    en: Keyboard
+  - key: help.controls.header.gamepad
+    text: Mando (Xbox / PlayStation)
+    en: Gamepad (Xbox / PlayStation)
+  - key: help.controls.seat.action
+    text: Moverte por el borde
+    en: Move along the edge
+  - key: help.controls.seat.keyboard
+    text: A / D
+    en: A / D
+  - key: help.controls.seat.gamepad
+    text: Stick izquierdo
+    en: Left stick
+  - key: help.controls.aim.action
+    text: Apuntar el pedo
+    en: Aim your fart
+  - key: help.controls.aim.keyboard
+    text: Q / E
+    en: Q / E
+  - key: help.controls.aim.gamepad
+    text: Stick derecho
+    en: Right stick
+  - key: help.controls.fart.action
+    text: "Pedo (toque o r\xE1faga)"
+    en: Fart (tap or blast)
+  - key: help.controls.fart.keyboard
+    text: Espacio
+    en: Space
+  - key: help.controls.fart.gamepad
+    text: RT / R2
+    en: RT / R2
+  - key: help.controls.charge.action
+    text: Cargar el pedo
+    en: Charge your fart
+  - key: help.controls.charge.keyboard
+    text: Shift izq. + Espacio
+    en: Left Shift + Space
+  - key: help.controls.charge.gamepad
+    text: LT + RT / L2 + R2
+    en: LT + RT / L2 + R2
+  - key: help.controls.ability.action
+    text: Habilidad del animal
+    en: Animal ability
+  - key: help.controls.ability.keyboard
+    text: F
+    en: F
+  - key: help.controls.ability.gamepad
+    text: "Y / Tri\xE1ngulo"
+    en: Y / Triangle
+  - key: help.controls.grab.action
+    text: Agarrarte
+    en: Grab on
+  - key: help.controls.grab.keyboard
+    text: Ctrl izquierdo
+    en: Left Ctrl
+  - key: help.controls.grab.gamepad
+    text: "B / C\xEDrculo"
+    en: B / Circle
+  - key: help.controls.jump.action
+    text: Nadar y subir a la balsa
+    en: Swim and climb aboard
+  - key: help.controls.jump.keyboard
+    text: WASD + C
+    en: WASD + C
+  - key: help.controls.jump.gamepad
+    text: Stick izq. + A / Cruz
+    en: Left stick + A / Cross
+  - key: help.controls.super.action
+    text: "S\xFAper Pedo"
+    en: Super Fart
+  - key: help.controls.super.keyboard
+    text: R
+    en: R
+  - key: help.controls.super.gamepad
+    text: LB + RB / L1 + R1
+    en: LB + RB / L1 + R1
+  - key: help.controls.ping.action
+    text: Enviar avisos
+    en: Send pings
+  - key: help.controls.ping.keyboard
+    text: 1 / 2 / 3 / 4
+    en: 1 / 2 / 3 / 4
+  - key: help.controls.ping.gamepad
+    text: Cruceta
+    en: D-pad
+  - key: help.controls.pause.action
+    text: Pausa
+    en: Pause
+  - key: help.controls.pause.keyboard
+    text: Esc
+    en: Esc
+  - key: help.controls.pause.gamepad
+    text: Start / Options
+    en: Start / Options

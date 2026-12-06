@@ -187,16 +187,17 @@ namespace GasSafari.Tests
         }
 
         [UnityTest]
-        public IEnumerator MainMenu_HasTheSevenButtons_AndEachOpensItsScreen()
+        public IEnumerator MainMenu_HasHelp_AndEachButtonOpensItsScreen()
         {
             var menu = App.Get<MainMenuScreen>();
-            Assert.AreEqual(new[] { "Jugar", "Tienda", "Logros", "Galería de extras", "Opciones", "Créditos", "Salir" },
-                new[] { menu.PlayButton, menu.ShopButton, menu.AchievementsButton, menu.GalleryButton, menu.OptionsButton, menu.CreditsButton, menu.QuitButton }.Select(LabelOf).ToArray());
+            Assert.AreEqual(new[] { "Jugar", "Cómo jugar", "Tienda", "Logros", "Galería de extras", "Opciones", "Créditos", "Salir" },
+                new[] { menu.PlayButton, menu.HelpButton, menu.ShopButton, menu.AchievementsButton, menu.GalleryButton, menu.OptionsButton, menu.CreditsButton, menu.QuitButton }.Select(LabelOf).ToArray());
             var expected = new (Button button, Type screen)[]
             {
                 (menu.PlayButton, typeof(ModeSelectScreen)), (menu.ShopButton, typeof(ShopScreen)),
                 (menu.AchievementsButton, typeof(AchievementsScreen)), (menu.GalleryButton, typeof(GalleryScreen)),
-                (menu.OptionsButton, typeof(OptionsScreen)), (menu.CreditsButton, typeof(CreditsScreen))
+                (menu.OptionsButton, typeof(OptionsScreen)), (menu.CreditsButton, typeof(CreditsScreen)),
+                (menu.HelpButton, typeof(HowToPlayScreen))
             };
             foreach (var (button, screen) in expected)
             {
@@ -353,7 +354,7 @@ namespace GasSafari.Tests
         }
 
         [UnityTest]
-        public IEnumerator Lobby_WhenEveryHumanIsReady_GoesToTheWorldMap_WithTheirAnimalsAndCosmetics()
+        public IEnumerator Lobby_StartGoesToTheWorldMap_OnlyWhenAllHumansConfirm()
         {
             Services.Session.ModeId = ProgressionRules.MODE_STORY;
             Services.Session.AddPlayer(Human(0, "Gloria"));
@@ -364,12 +365,14 @@ namespace GasSafari.Tests
             lobby.AddBot();
             lobby.ToggleReady(lobby.Columns[0]);
             yield return null;
-            Assert.IsFalse(lobby.IsStarting, "falta J2");
+            Assert.IsFalse(lobby.CanStart, "falta J2");
             lobby.ToggleReady(lobby.Columns[1]);
-            Assert.IsTrue(lobby.IsStarting);
+            Assert.IsTrue(lobby.CanStart);
+            Assert.IsFalse(lobby.IsStarting, "se espera la orden de empezar");
             lobby.ToggleReady(lobby.Columns[1]);
-            Assert.IsFalse(lobby.IsStarting, "quitar el Listo cancela el inicio");
+            Assert.IsFalse(lobby.CanStart, "quitar el Listo bloquea el inicio");
             lobby.ToggleReady(lobby.Columns[1]);
+            lobby.StartButton.onClick.Invoke();
             yield return new WaitForSecondsRealtime(1.3f);
             var intro = Object.FindFirstObjectByType<StoryPlayer>();
             Assert.IsNotNull(intro, "Historia muestra la intro antes del mapa");
@@ -768,6 +771,7 @@ namespace GasSafari.Tests
             var screens = new List<(string name, Action open, Func<MenuScreen> screen)>
             {
                 ("menú principal", () => App.GoTo<MainMenuScreen>(), () => App.Get<MainMenuScreen>()),
+                ("cómo jugar", () => App.Push<HowToPlayScreen>(), () => App.Get<HowToPlayScreen>()),
                 ("modos", () => App.Push<ModeSelectScreen>(), () => App.Get<ModeSelectScreen>()),
                 ("local/online", () => App.Push<PlayTypeScreen>(), () => App.Get<PlayTypeScreen>()),
                 ("mapa", () => App.Push<WorldMapScreen>(), () => App.Get<WorldMapScreen>()),
@@ -829,6 +833,8 @@ namespace GasSafari.Tests
             var play = menu.PlayButton;
             EventSystem.current.SetSelectedGameObject(play.gameObject);
             Move(play, MoveDirection.Down);
+            Assert.AreSame(menu.HelpButton.gameObject, EventSystem.current.currentSelectedGameObject);
+            Move(menu.HelpButton, MoveDirection.Down);
             Assert.AreSame(menu.ShopButton.gameObject, EventSystem.current.currentSelectedGameObject);
             Move(menu.ShopButton, MoveDirection.Down);
             Move(menu.AchievementsButton, MoveDirection.Down);

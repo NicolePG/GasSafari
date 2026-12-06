@@ -328,3 +328,10 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 | M10-05 | Galería de extras en el menú (viñetas, modelos 3D giratorios y música), desbloqueables con mangos dorados | HECHA | Completada el 2026-12-04. |
 | M10-06 | Trailer de 60-90 s grabado con Unity Recorder | NO HECHA | Trailer sin grabar; fuera del alcance de la entrega. |
 | M10-07 | Build de presentación | HECHA | Completada el 2026-12-05. |
+
+## PV-79 · Inicio y guía (2026-12-05)
+
+- [x] **PV-79** Pasos y estados de selección J1–J4, Empezar explícito y Jugar solo con bots. Guía es/en desde el menú principal y la pausa, con aviso por guardado · hecho 2026-12-05.
+- El teclado se une con Espacio y confirma con Enter. Start/Options inicia con todos los humanos listos. Los 0,9 s para ver la tripulación completa son una decisión provisional, pendiente de playtest.
+- Verificación: 243 EditMode y 4 PlayMode aprobadas. Teclado y mando simulados, ocho capturas a 16:9 y 16:10 y entrada a W1-1.
+- Build de Windows en Mono, sin Development Build, con 0 errores y 0 advertencias. Smoke aprobados en Historia W1-1, Equipos y Contrarreloj. `Builds/GasSafari_Final.zip` pesa 230668545 bytes e incluye el LEEME actualizado.

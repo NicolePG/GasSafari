@@ -11,6 +11,7 @@ Boot ─▶ Splash (logo, 2 s, saltable) ─▶ Pantalla de título ("Pulsa cual
         │            ─▶ Selección de personajes (lobby) ─▶ Mapa de mundos (Historia)
         │                                                ─▶ Ficha del nivel ─▶ Carga ─▶ Nivel
         │                                                                     ─▶ Resultados ─▶ siguiente / repetir / mapa
+        ├─ Cómo jugar
         ├─ Tienda (cosméticos)
         ├─ Logros y estadísticas
         ├─ Galería de extras
@@ -26,7 +27,8 @@ Boot ─▶ Splash (logo, 2 s, saltable) ─▶ Pantalla de título ("Pulsa cual
 | Título | Logo, balsa flotando con los 5 animales en idle, "Pulsa cualquier botón" |
 | Menú principal | Botones verticales grandes; fondo: la balsa en la piscina del zoológico |
 | Elegir modo | Tarjetas de los 8 modos; los bloqueados muestran el requisito |
-| Selección de personajes | Hasta 4 columnas; "Pulsa A para unirte"; carrusel de personajes con Select_Pose, stats en barras, video corto de la habilidad; sombrero y color de gas; "Listo"; botones para añadir bots (solo anfitrión) y elegir dificultad |
+| Selección de personajes | Cuatro pasos visibles y tarjetas numeradas con el color de J1–J4. Espacio o A/Cruz une a un jugador. Su tarjeta muestra el animal y «Eligiendo…» o «Listo». Los bots muestran «BOT» y su animal. Se conservan el carrusel, los cosméticos y la dificultad. |
+| Cómo jugar | Guía corta desde el menú principal y la pausa, con objetivo, tabla de controles, barra de progreso, Súper Pedo y cómo jugar solo, local o en línea. Complementa la práctica del tutorial T-0. |
 | Sala online | Código de 6 letras grande, lista de jugadores, ping, botón de copiar código |
 | Mapa de mundos | Mapa ilustrado con los 6 mundos como islas; niveles como puntos en el río; estrellas y mangos por nivel; candados con requisito |
 | Ficha del nivel | Nombre, mecánica nueva en una frase, tiempos oro/plata, mejor tiempo, mangos 0/3, botón Contrarreloj si está desbloqueado, botón Modificadores |
@@ -54,7 +56,7 @@ Boot ─▶ Splash (logo, 2 s, saltable) ─▶ Pantalla de título ("Pulsa cual
 Animaciones: los textos de evento entran con escala 0 → 1.2 → 1 en 0.25 s y salen con fade en 0.4 s. Nunca tapar el centro de la balsa más de 1 s.
 
 ## 4. Pausa
-Continuar · Reiniciar desde checkpoint (votación en multijugador) · Reiniciar nivel · Opciones · Controles · Salir al mapa. En online la pausa no detiene el juego: abre el menú solo para ese jugador.
+Continuar · Reiniciar desde checkpoint (votación en multijugador) · Reiniciar nivel · Opciones · Controles · Cómo jugar · Salir al mapa. En online la pausa no detiene el juego: abre el menú solo para ese jugador.
 
 En partidas locales, **Modo foto** conserva la pausa, oculta el HUD y guarda un PNG en `Application.persistentDataPath/Photos`. Retroceso o B/Círculo devuelve al menú de pausa y restaura la cámara y el HUD. La cámara se mueve con WASD o el stick izquierdo, gira con flechas o el stick derecho y sube y baja con Q/E o LT/RT. F o Y/Triángulo cambia el filtro y Enter o X/Cuadrado toma la foto.
 
@@ -85,6 +87,9 @@ Se muestran según el último dispositivo usado por cada jugador: Xbox, PlayStat
 |---|---|
 | ui.press_any | Pulsa cualquier botón |
 | ui.join | Pulsa A para unirte |
+| select.join.prompt | Pulsa {0} para unirte, según los dispositivos disponibles |
+| select.status.choose | Elige tu animal y confirma |
+| select.status.ready | Listo. Añade bots o pulsa Empezar |
 | ui.ready | ¡Listo! |
 | hud.sync2 / sync3 / sync4 | ¡SYNC x2! / ¡SYNC x3! / ¡SYNC x4! |
 | hud.superfart_ready | ¡SÚPER PEDO LISTO! |
@@ -99,6 +104,10 @@ Se muestran según el último dispositivo usado por cada jugador: Xbox, PlayStat
 | story.skip | Pulsa cualquier botón para saltar (ayuda de las viñetas de historia; los pies de cada imagen son story.<momento>.<n>) |
 
 Consejos de carga (rotativos): "Empujar juntos vale más que empujar fuerte." · "Un toque corrige; una ráfaga acelera." · "Agárrate cuando tiemble la orilla." · "Gloria a bordo, viento a raya." · "Si no hay micrófono, usa los pings." · "El Cuello Gancho de Melman también rescata." · "Los frijoles recargan todo tu gas."
+
+En la selección local, todos los humanos deben confirmar su animal antes de habilitar **Empezar** y **Jugar solo**. El anfitrión puede empezar con Start/Options o usar Enter en el botón elegido. **Jugar solo** completa los espacios libres con bots en la dificultad seleccionada y sigue al destino del modo. Mostrar durante un instante la tripulación completa al iniciar es una decisión provisional, pendiente de playtest.
+
+En la primera entrada al menú principal aparece el aviso «¿Primera vez? Mira Cómo jugar en el menú». El guardado registra que ya se mostró.
 
 ## 8. Tutorial (T-0)
 

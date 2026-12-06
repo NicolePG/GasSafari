@@ -10,21 +10,27 @@ namespace GasSafari.UI
     // Opciones encima de un nivel en pausa (docs/07 §4): se abren como una instancia superpuesta de los menús.
     public static class OptionsOverlay
     {
-        public static bool IsOpen { get; private set; }
+        private static MenuApp overlay;
+        public static bool IsOpen => overlay != null;
 
         public static void Open(int tab = OptionsScreen.TAB_AUDIO)
         {
+            OpenScreen<OptionsScreen>()?.SetTab(tab);
+        }
+
+        public static void OpenHelp() => OpenScreen<HowToPlayScreen>();
+
+        private static T OpenScreen<T>() where T : MenuScreen
+        {
             if (IsOpen)
-                return;
-            var app = MenuApp.CreateOverlay();
-            IsOpen = true;
-            app.OverlayClosed += () => IsOpen = false;
-            var options = app.Push<OptionsScreen>();
-            options.SetTab(tab);
+                return null;
+            overlay = MenuApp.CreateOverlay();
+            overlay.OverlayClosed += () => overlay = null;
+            return overlay.Push<T>();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => IsOpen = false;
+        private static void ResetStatics() => overlay = null;
     }
 
     // Conecta los botones de un nivel con la carga de escenas: Siguiente / Repetir / Mapa de los resultados y Reiniciar nivel /
