@@ -54,6 +54,10 @@ namespace GasSafari.Tests
             yield return new WaitForSecondsRealtime(1f);
             yield return CheckBlast(level.Avatars[0].GetComponent<ScriptedCommandSource>());
             yield return CheckFlash(level);
+            // PV-82: tras el Súper Pedo la balsa queda protegida unos segundos (el barrido la frena antes
+            // de los muros). El choque se prueba después, como un choque real fuera de esa ventana.
+            yield return Await(() => !level.Raft.Buoyancy.IsAirborne, "la balsa no aterrizó tras el Súper Pedo");
+            yield return new WaitForSeconds(4f);
             yield return CheckImpact(level);
             yield return CheckStars();
         }
