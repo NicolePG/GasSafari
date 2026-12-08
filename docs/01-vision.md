@@ -10,11 +10,11 @@ Cinco animales escapados del zoológico, una balsa inflable y ningún remo. La �
 |---|---|
 | Título | GAS SAFARI: ¡Todos a la Balsa! |
 | Género | Cooperativo de físicas, party game, carreras de obstáculos. 3D, cámara en tercera persona elevada |
-| Jugadores | 1 a 4 en la misma balsa (local en una pantalla u online). 1 jugador + bots. Hasta 8 en Carrera por Equipos online (2 balsas) |
+| Jugadores | 1 a 4 en la misma balsa (local en una pantalla u online). 1 jugador + bots. Carrera por Equipos: 2 balsas de 2 animales (local 2 vs 2 en pantalla dividida; online 2 vs 2 con la sala de 4 cupos, decisión de M8-06) |
 | Plataforma | PC Windows. Mando Xbox / DualSense y teclado |
 | Motor | Unity 2022.3.62f2 LTS, URP |
 | Público | 10+ y familiar. Humor ligero, sin violencia |
-| Contenido | Tutorial + 6 mundos x 5 niveles = 31 niveles; 8 modos; 5 minijuegos de fiesta |
+| Contenido | Tutorial + 6 mundos x 5 niveles = 31 niveles; 8 modos; 8 minijuegos de fiesta (5 de M7 y 3 de M10-02) |
 | Duración | Historia: 4-5 h la primera vez. Completar todo (93 estrellas, 93 mangos dorados, logros): 8-10 h. Modos rejugables sin fin |
 | Referente | Fart Together (GamesMrkt, Steam, acceso anticipado 29/10/2026): 1 circuito, hipopótamos iguales, solo online |
 | Personajes | Alex (león), Marty (cebra), Melman (jirafa), Gloria (hipopótama), Rey Julien (lémur). Uso no comercial |
@@ -46,7 +46,7 @@ Cinco animales escapados del zoológico, una balsa inflable y ningún remo. La �
 - Mecánica de balsa compartida: toque, ráfaga, pedo cargado, puntería, gas, sincronía, medidor de equipo, Súper Pedo, agarrarse, cámaras de aire, caídas, nado, rescate, checkpoints, pings.
 - 5 personajes con pasiva y habilidad activa; sinergias entre habilidades.
 - 31 niveles (docs/04), 20+ tipos de obstáculo, 7 power-ups (docs/05).
-- Modos (docs/06): Historia, Contrarreloj con fantasma, Espejo, Modificadores (Caos), Fiesta (5 minijuegos), Infinito, Desafío Diario, Carrera por Equipos.
+- Modos (docs/06): Historia, Contrarreloj con fantasma, Espejo, Modificadores (Caos), Fiesta (8 minijuegos), Infinito, Desafío Diario, Carrera por Equipos.
 - Progresión: estrellas, mangos dorados, tienda de cosméticos, 26 logros, estadísticas, 3 dificultades + ayuda opcional.
 - Cooperativo local (PlayerInputManager), online (NGO 1.x + Relay + Lobby) y bots.
 - Guardado local, opciones completas, accesibilidad básica.

@@ -11,7 +11,7 @@
 | 5 | Fiesta | 2-4 (bots completan) | Terminar W1-5 | 8 minijuegos (5 de M7 y 3 de M10-02) |
 | 6 | Infinito | 1-4 | Terminar W2-5 | Río procedural sin fin |
 | 7 | Desafío Diario | 1-4 | Terminar W2-5 | Río generado con la fecha + 1 modificador |
-| 8 | Carrera por Equipos | 2 balsas: local 2 vs 2 en pantalla dividida, online hasta 4 vs 4 | Terminar W1-5 | Dos balsas en la misma pista |
+| 8 | Carrera por Equipos | 2 balsas: local 2 vs 2 en pantalla dividida, online 2 vs 2 (M8-06; el diseño original pedía hasta 4 vs 4) | Terminar W1-5 | Dos balsas en la misma pista |
 
 ### Contrarreloj
 - Fantasma: se graba posición y rotación de la balsa a 10 Hz del mejor tiempo del equipo; se reproduce semitransparente.

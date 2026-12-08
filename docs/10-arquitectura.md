@@ -30,7 +30,8 @@ Assets/_Project/
 ├── Prefabs/ Raft/  Characters/  Hazards/  PowerUps/  Level/  UI/  VFX/  Endless/  Services/
 ├── Scenes/ Juego/ (00_Boot, 01_Titulo, Niveles/, Fiesta/, Infinito/)  Pruebas/ (TEST_*)  — ver Scenes/LEEME.md
 ├── Scripts/ Core/ Input/ Raft/ Characters/ Abilities/ Team/ Hazards/ PowerUps/ Level/ Modes/
-│            Bots/ Progression/ Save/ UI/ Audio/ VFX/ Net/ Utils/
+│            Bots/ Progression/ Save/ UI/ Audio/ VFX/ Online/ QA/ Utils/ Editor/
+│            (el código de red está en Online/; Net/ quedó vacía)
 ├── Settings/ (URP assets, GasSafariControls.inputactions, volúmenes)
 ├── Tests/ EditMode/  PlayMode/
 └── CREDITS.md
@@ -44,8 +45,8 @@ Ensamblados (asmdef): `GasSafari.Runtime` (Scripts), `GasSafari.Tests.EditMode`,
 | 00_Boot | Prefab `GameServices` (persistente) y carga el título |
 | 01_Titulo | Título con escena 3D animada; el menú principal, modos, selección de personajes, mapa de mundos, Tienda, Logros, Opciones y la carga son paneles de `MenuApp` y `SceneLoader` (no hay escenas 02-05 separadas) |
 | Niveles/N00_T0_PiscinaZoo ... N30_W6-5_CoronaRey | Los 31 niveles, numerados en orden de juego (`N<índice>_<ID>_<Nombre>`; nombres exactos en docs/04) |
-| Fiesta/ | Una escena por minijuego (BalsaGol, ReyBalsa, PescaMangos, CarreraBurbujas, CocoCaliente); las arma `Gas Safari/Setup/Crear minijuegos de Fiesta (M7)` (`PartyArenaBuilder`). Cada una tiene un controlador que hereda de `PartyGameBase` (`Scripts/Modes/Party`: participantes y bots de relleno, cuenta 3-2-1, tiempo, puntaje, puestos y puntos de la Fiesta en `PartyCup`, HUD `PartyHud`) y es el objetivo de los bots (`IBotGoal` en `BotBrain.Goal`). Datos en `Data/Party/Party_<id>.asset` y `ModesConfig.partyGames` |
-| Infinito/ | Infinito y Desafío Diario; aún vacía |
+| Fiesta/ | Una escena por minijuego (BalsaGol, ReyBalsa, PescaMangos, CarreraBurbujas, CocoCaliente, BalsaChocona, RelevoPedos, TiroCoco); las arma `Gas Safari/Setup/Crear minijuegos de Fiesta (M7)` (`PartyArenaBuilder`). Cada una tiene un controlador que hereda de `PartyGameBase` (`Scripts/Modes/Party`: participantes y bots de relleno, cuenta 3-2-1, tiempo, puntaje, puestos y puntos de la Fiesta en `PartyCup`, HUD `PartyHud`) y es el objetivo de los bots (`IBotGoal` en `BotBrain.Goal`). Datos en `Data/Party/Party_<id>.asset` y `ModesConfig.partyGames` |
+| Infinito/ | `Infinito.unity`: Infinito y Desafío Diario (el río lo arma `EndlessTrack` en tiempo de juego) |
 
 | Escena (`Scenes/Pruebas/`) | Contenido |
 |---|---|
@@ -202,7 +203,7 @@ Las etiquetas Fragile, Heavy, Fauna, Burnable y Anchor se implementan con un `[F
 - Cada cliente envía su `PlayerCommand` en cada tick de red con `ServerRpc` no confiable. Las pulsaciones viajan como contadores. Historia usa 50 Hz y `ServerBufferSec = 0` en el invitado (**decisión provisional, pendiente de playtest**). Los cambios de estado del nivel conservan 10 Hz.
 - Sincronía calculada en el anfitrión con la hora de recepción menos la mitad del RTT del cliente.
 - Estado visual replicado: ángulo de asiento (`NetworkVariable<float>`), estado del avatar (`NetworkVariable<byte>`), gas (`NetworkVariable<byte>` 0-255).
-- Escenas con `NetworkManager.SceneManager`. Relay: hasta 3 conexiones en cooperativo, 7 en Carrera por Equipos. Lobby con código de 6 caracteres. Autenticación anónima de UGS.
+- Escenas con `NetworkManager.SceneManager`. Relay: hasta 3 conexiones (sala de 4 cupos, `NetRoomLobby.Capacity`) en cooperativo y en Carrera por Equipos online, que es 2 vs 2 (M8-06; el diseño original pedía 7 conexiones y 4 vs 4). Lobby con código de 6 caracteres. Autenticación anónima de UGS.
 - Si un jugador se desconecta, su animal pasa a bot.
 - Requiere vincular el proyecto a Unity Gaming Services (Project Settings > Services).
 

@@ -335,3 +335,13 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - El teclado se une con Espacio y confirma con Enter. Start/Options inicia con todos los humanos listos. Los 0,9 s para ver la tripulación completa son una decisión provisional, pendiente de playtest.
 - Verificación: 243 EditMode y 4 PlayMode aprobadas. Teclado y mando simulados, ocho capturas a 16:9 y 16:10 y entrada a W1-1.
 - Build de Windows en Mono, sin Development Build, con 0 errores y 0 advertencias. Smoke aprobados en Historia W1-1, Equipos y Contrarreloj. `Builds/GasSafari_Final.zip` pesa 230668545 bytes e incluye el LEEME actualizado.
+
+## PV-80 · Auditoría de cierre y guía (2026-12-07)
+
+- [x] **PV-80** Auditoría de cierre contra el repo y guía `docs/17-guia-del-juego.md` · hecho 2026-12-07.
+- Conteo desde el repo: 31 escenas de nivel y 31 `LevelData`, 6 `WorldData`, 5 `CharacterData` y 5 prefabs `Avatar_*`, 8 modos (`StoryMode`, `TimeTrialMode`, `MirrorMode`, `ModifiersMode`, Fiesta, `EndlessMode`, `DailyMode`, `TeamRaceMode`), 8 minijuegos (escenas y `Party_*.asset`), 8 modificadores, 26 logros, 31 cosméticos y 42 escenas activas en Build Settings. Online de Historia y Equipos en `Scripts/Online` (`OnlineMatch.TeamRace`, `OnlineStoryRound.TeamRace`).
+- Las 105 clases que cita el backlog como hechas existen. Sin tareas marcadas hechas sin implementación. Los estados PARCIAL/NO HECHA de la tabla coinciden con el código (M8-02, M9-04, M9-05, M9-09, M10-06).
+- Textos: 866 claves es/en sin vacíos, sin "[clave]" ni formas de "vosotros"; el asset coincide con el CSV y existen las 120 claves dinámicas de niveles, minijuegos, logros, modificadores, personajes y modos.
+- Pruebas: 243/243 EditMode y 216/216 PlayMode de 36 clases estables (menús, sala, guía, pausa, galería, HUD, resultados, personajes, sync, Súper Pedo, modos). Consola sin errores ni advertencias al abrir 00_Boot → 01_Titulo y al entrar a W1-1. No se repitió la suite PlayMode completa.
+- Docs corregidos: 8 minijuegos y online 2 vs 2 en docs/01, docs/06 y docs/10; carpetas `Online/` y escenas de Fiesta e Infinito en docs/10 y `Scenes/LEEME.md`; estado en AGENTS.md.
+- No verificado en esta sesión: el contenido de `Builds/` (la regla de permisos del proyecto bloquea su lectura).

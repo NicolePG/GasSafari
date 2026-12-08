@@ -7,7 +7,7 @@ Gas Safari es un juego 3D cooperativo de físicas en Unity 2022.3.62f2 LTS con U
 - Usa [CLAUDE.md](CLAUDE.md) para las reglas del proyecto, [SETUP.md](SETUP.md) para la instalación y [el backlog](docs/12-backlog.md) para el orden y estado de las tareas.
 - Busca por encabezado y lee solo las secciones pertinentes de `docs/`. Los documentos son la fuente de verdad para diseño y balance. Si falta un dato de diseño, pregunta antes de decidirlo.
 - Si el usuario pide explícitamente decidir con un valor provisional, esa instrucción prevalece sobre la regla de preguntar.
-- El backlog registra M0–M7 como hechos. Al redactar esta guía, la primera tarea pendiente era M8-01 (`NetSession` con autenticación anónima, Relay y Lobby). Quedan M8 (online), M9 (pulido y entrega) y parte de M10 (extras). Consulta siempre el backlog para conocer el estado actual.
+- Estado al 7 de diciembre de 2026 (PV-80): M0–M8 y M10 hechos salvo M8-02 (PARCIAL: falta la confirmación visual en dos ventanas), M9-04/M9-05 (playtest del equipo), M9-09 (PARCIAL: solape de mallas entre animales vecinos) y M10-06 (trailer). La auditoría de cierre y la guía para quien no programó el juego están en [docs/17](docs/17-guia-del-juego.md). Consulta siempre el backlog para conocer el estado actual.
 
 ## Procedimiento para la siguiente tarea
 
