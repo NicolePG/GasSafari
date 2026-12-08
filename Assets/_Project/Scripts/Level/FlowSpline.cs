@@ -121,6 +121,14 @@ namespace GasSafari.Level
             return FindNearest(position, ref hint) * Length / Mathf.Max(1f, positions.Length - 1f);
         }
 
+        internal float GetBankFrame(Vector3 position, ref int hint, out Vector3 center, out Vector3 right)
+        {
+            int index = FindNearest(position, ref hint);
+            center = positions[index];
+            right = Vector3.Cross(Vector3.up, directions[index]);
+            return index * Length / Mathf.Max(1f, positions.Length - 1f);
+        }
+
         // hint: tramo de la consulta anterior de quien pregunta (se actualiza).
         public void GetFlow(Vector3 position, ref int hint, out Vector3 direction, out float acceleration)
         {

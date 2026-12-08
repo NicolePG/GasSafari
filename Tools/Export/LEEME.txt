@@ -32,24 +32,35 @@ La partida se guarda sola en:
 
 3. CONTROLES
 ------------
-Acción                      Teclado              Mando (Xbox / PlayStation)
---------------------------  -------------------  ---------------------------
-Moverte por el borde        A / D                Stick izquierdo
-Apuntar el pedo             Q / E                Stick derecho
-Pedo (toque o ráfaga)       Espacio              RT / R2
-Aguantar (cargar el pedo)   Shift izquierdo      LT / L2
-Habilidad del animal        F                    Y / Triángulo
-Agarrarte                   Ctrl izquierdo       B / Círculo (mantener)
-Súper Pedo                  R                    LB + RB / L1 + R1
-Avisos (pings)              1, 2, 3, 4           Cruceta
-Nadar / subir / salto       WASD + C             Stick izquierdo + A / Cruz
-Pausa                       Esc                  Start / Options
+Acción                      Teclado                    Mando (Xbox / PlayStation)
+--------------------------  -------------------------  ---------------------------
+Moverte por el borde        A / D o flechas izq./der.  Stick izquierdo
+Apuntar el pedo             Q / E                      Stick derecho
+Pedo (toque o ráfaga)       Espacio                    RT / R2
+Aguantar (cargar el pedo)   Shift izquierdo            LT / L2
+Habilidad del animal        F                          Y / Triángulo
+Agarrarte                   Ctrl izquierdo            B / Círculo (mantener)
+Súper Pedo                  R                          LB + RB / L1 + R1
+Avisos (pings)              1, 2, 3, 4                 Cruceta
+Nadar / subir / salto       WASD o flechas + C         Stick izquierdo + A / Cruz
+Pausa                       Esc                        Start / Options
 
 - En Elige tu animal, pulsa A / Cruz (mando) o Espacio (teclado) para unirte.
-  Cambia tu animal con izquierda/derecha y confirma con A / Cruz o Enter.
+  Cambia tu animal con A / D, flechas, stick izquierdo o cruceta. Confirma con
+  Enter (teclado) o A / Cruz (mando). Cada teclado o mando ocupa un asiento.
 - Jugar solo llena los puestos libres con bots en la dificultad elegida y continúa.
   Empezar (Start / Options) se habilita cuando todos los humanos confirman.
-- Cómo jugar está en el menú principal y en la pausa.
+- Mantén arriba o W para avanzar y abajo o S para empujar hacia atrás.
+  Los dos empujes consumen gas. Izquierda/derecha cambia de asiento.
+- Para orientar el empuje, usa Q / E. Espacio mantiene el control desde tu asiento.
+- Tutorial (T-0): cada paso dice qué hacer y qué tecla pulsar. Al cumplirlo sale
+  "¡Bien hecho!" y empieza el siguiente. La meta es llegar al final de la pista.
+- Con varios jugadores, cada uno empuja con su tecla o botón. Si todos empujan
+  casi a la vez (SYNC), la balsa avanza el doble.
+- Al iniciar la carrera aparecen los controles y la habilidad elegida durante
+  6 segundos. Con las ayudas activadas, salen recordatorios de 10 segundos
+  cada 30 segundos de juego activo.
+  Puedes consultar los controles en Pausa > Cómo jugar.
 - Toque corto = empujón pequeño. Mantener = ráfaga. Aguantar y soltar = pedo cargado.
 - Si tiran pedos a la vez, la balsa va más rápido y se llena el medidor del equipo.
   Con el medidor lleno, todos juntos pueden lanzar el Súper Pedo.
@@ -75,11 +86,13 @@ Además hay tienda de sombreros, logros, estadísticas, galería de extras y mod
 
 5. CÓMO JUGAR EN LÍNEA
 ----------------------
-Se necesita internet en los dos equipos y la misma versión del juego.
+Compartan el enlace de descarga y extraigan el mismo ZIP en cada PC con Windows.
+Se necesita internet en todas las computadoras. Una sala admite hasta cuatro
+personas, contando al anfitrión.
 
 Crear sala:
 1. Jugar > Historia > Crear sala online. Vuelve a pulsar "Crear sala online".
-2. Aparece un código de 6 caracteres. Pulsa "Copiar código" y compártelo.
+2. Aparece un código de 6 caracteres. Pulsa "Copiar código" y envíalo al grupo.
 3. Elige tu personaje, el nivel (o el modo Carrera por Equipos) y pulsa
    "Iniciar partida" cuando los demás estén en la sala.
 
@@ -87,8 +100,11 @@ Unirse a una sala:
 1. Jugar > Historia > Unirse con código.
 2. Escribe o pega el código y pulsa "Unirse con código".
 3. Elige un personaje distinto y espera a que quien creó la sala empiece.
+La parte de abajo de la pantalla de la sala dice qué le toca hacer a cada uno
+y cuántas personas hay (por ejemplo, 2/4).
 
-- Caben hasta 4 jugadores. Los puestos libres los ocupan bots.
+- Los puestos libres los ocupan bots. Mantén abierto el juego del anfitrión
+  mientras tus amigos se unen y durante toda la partida.
 - Si se corta tu conexión, un bot toma tu animal. Vuelve a unirte con el mismo
   código para recuperarlo.
 - Si quien creó la sala se va, la partida termina para todos.

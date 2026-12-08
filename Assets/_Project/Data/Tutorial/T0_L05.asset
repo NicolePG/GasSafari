@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: T0_L05
   m_EditorClassIdentifier: 
   textKey: tutorial.l05
-  title: "\xA1Sincron\xEDa!"
-  text: "Tírense un pedo a la vez para romper la pared de globos."
+  title: "¡Sincronía!"
+  text: "Empujen todos a la vez para romper la pared de globos."
   action: 0
   condition: 4
   amount: 0

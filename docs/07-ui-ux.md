@@ -49,6 +49,7 @@ Boot ─▶ Splash (logo, 2 s, saltable) ─▶ Pantalla de título ("Pulsa cual
 | Arriba a la derecha | Mangos dorados del nivel 0/3 y checkpoint actual |
 | Debajo del checkpoint actual | Barra de distancia sobre el cauce, con una balsa, marcas de los checkpoints activos y bandera de meta. En Carrera por Equipos va debajo del panel de cada equipo local o del equipo propio online, con porcentaje. La ubicación y el tamaño son una decisión provisional, pendiente de playtest. |
 | Esquinas inferiores (una por jugador) | Retrato del personaje con el color del jugador, barra de gas, icono de habilidad con recarga radial, uso de Botiquín (Melman) |
+| Abajo al centro | Leyenda de movimiento, empuje, Súper Pedo y pausa durante los primeros 6 s de la carrera. La segunda línea muestra el botón y el nombre de la habilidad de cada humano local, con aviso de recarga. |
 | Sobre cada animal | Anillo de gas del color del jugador, pings |
 | Centro (eventos) | "¡SYNC x2!", "¡SYNC x4!", cuenta 3-2-1 "¡YA!", nombre de sinergia, "CHECKPOINT" |
 | Bordes de pantalla | Flechas de aviso de peligro fuera de cámara; flecha de corriente en zonas confusas |
@@ -57,6 +58,8 @@ Animaciones: los textos de evento entran con escala 0 → 1.2 → 1 en 0.25 s y 
 
 ## 4. Pausa
 Continuar · Reiniciar desde checkpoint (votación en multijugador) · Reiniciar nivel · Opciones · Controles · Cómo jugar · Salir al mapa. En online la pausa no detiene el juego: abre el menú solo para ese jugador.
+
+**Cómo jugar** muestra los controles durante la partida. En teclado, WASD y las flechas se pueden combinar. A/D e izquierda/derecha cambian de asiento, WASD y las cuatro flechas permiten nadar, Q/E apuntan, Espacio empuja, R pide Súper Pedo, F usa la habilidad, Esc abre la pausa y Enter confirma. Con mando, el stick izquierdo mueve al animal, el derecho apunta, RT/R2 empuja y Y/Triángulo activa la habilidad. En la selección se admite un jugador por teclado, además de los mandos emparejados.
 
 En partidas locales, **Modo foto** conserva la pausa, oculta el HUD y guarda un PNG en `Application.persistentDataPath/Photos`. Retroceso o B/Círculo devuelve al menú de pausa y restaura la cámara y el HUD. La cámara se mueve con WASD o el stick izquierdo, gira con flechas o el stick derecho y sube y baja con Q/E o LT/RT. F o Y/Triángulo cambia el filtro y Enter o X/Cuadrado toma la foto.
 
@@ -111,7 +114,17 @@ En la primera entrada al menú principal aparece el aviso «¿Primera vez? Mira 
 
 ## 8. Tutorial (T-0)
 
+En Historia, después de la leyenda inicial, W1-1 recuerda el movimiento y la habilidad, W1-2 recuerda el empuje y Súper Pedo y W1-3 recuerda los mangos y checkpoints. Estos carteles se muestran una vez por guardado. Con las ayudas activadas, también rotan recordatorios durante la carrera, de 10 s cada 30 s de juego activo. En teclado, ↑/W impulsa la balsa hacia adelante y ↓/S hacia atrás usando el gas del animal sentado. ←/→ y A/D cambian de asiento, y Q/E orientan el empuje. Los carteles y la leyenda usan claves es/en.
+
 - Cada lección es un `TutorialStep` (ScriptableObject): título, texto corto, acción de entrada cuyo icono se muestra según el dispositivo de cada jugador (§6) y condición para cumplirla (docs/04 T-0).
 - `TutorialDirector` muestra el cartel grande de la lección actual (título + texto + un icono por jugador) al entrar en su zona; una barrera de burbujas cierra el paso hasta cumplir la condición. Al cumplirse: la barrera revienta, suena `checkpoint`, el cartel sale y empieza la siguiente lección.
 - En multijugador la condición la cumple cualquier jugador, salvo la de sincronía (lección 5).
+- PV-83 · Tutorial guiado: un paso = un objetivo. La tarjeta va arriba (1180×226 px, ancla superior) y deja libres la balsa, los retratos y el aviso «¡SYNC x2!». Muestra «Paso N de 11», el título como orden corta, la tecla real de cada dispositivo (en teclado «W / ↑» como tecla dibujada) y una ayuda: en la lección de sincronía, «Si todos empujan casi a la vez, la balsa avanza el doble.»; con bots, «Los bots te ayudan: empujan contigo cuando tú empujas.»; con varios humanos, «Cada jugador empuja con su tecla o botón.». Encima, el cartel fijo «Meta: llega al final de la pista».
+- Al cumplir un paso: tarjeta verde con «¡Bien hecho!» y el sonido `checkpoint` durante 0,9 s; después entra el paso siguiente. Tras 4 s sin ninguna entrada de los humanos, la tarjeta parpadea en dorado y las teclas rebotan. El paso 1 se cumple con un toque o con la ráfaga de ↑/W. Tras la última lección sale «Paso 11 de 11 · Llega a la meta» durante 8 s.
+
+## 9. Avisos de equipo, sala online y cartel de inicio (PV-83)
+
+- Al empezar una carrera, tras la leyenda de 6 s: con dos o más humanos locales, «Cada jugador empuja con su tecla o botón. ¡Coordínense para el SYNC!» (6 s); online (anfitrión con invitados o invitado), «Carrera online: empujas con {1} y te mueves con {0}. ¡Coordínense para el SYNC!» con tus teclas reales. Respeta el interruptor de ayudas y no gasta los carteles de W1-1 a W1-3.
+- Sala online, línea de ayuda bajo el panel según el rol: sin sala, «Crea una sala y comparte el código, o escribe el código que te dio el anfitrión.» (o solo la segunda parte al entrar por Unirse); anfitrión, «1. Comparte este código con tus amigos  2. Espera a que se unan (X/4)  3. Si faltan, juegan bots  4. Pulsa Iniciar partida»; invitado, «Esperando al anfitrión… (X/4 jugadores) Elige tu personaje: el anfitrión elige el nivel y pulsa Iniciar partida.». X cuenta personas, no bots. El estado («Conectándote...», ping) sigue en su línea propia.
+- Cartel de inicio de nivel: nombre del nivel y su mecánica en una línea (`level.*.name` / `.mechanic`), entra desde arriba en 0,35 s, dura 2,8 s y se desvanece. Queda entre la barra de progreso y la cuenta atrás. No sale en T-0 ni en Infinito.
 

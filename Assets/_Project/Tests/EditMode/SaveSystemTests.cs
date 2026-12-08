@@ -50,7 +50,7 @@ namespace GasSafari.Tests
         public void TSave01_SaveAndLoad_KeepEveryField()
         {
             var original = Sample(340);
-            system.Save(original);
+            Assert.IsTrue(system.Save(original));
             var loaded = system.Load();
 
             Assert.AreEqual(JsonUtility.ToJson(original), JsonUtility.ToJson(loaded));
@@ -59,7 +59,44 @@ namespace GasSafari.Tests
             Assert.AreEqual(7, loaded.FindLevel("W1-1").mangos);
             Assert.AreEqual("gas_rainbow", loaded.cosmetics.equipped[0].gas);
             Assert.AreEqual("Familiar", loaded.settings.difficulty);
-            Assert.IsFalse(File.Exists(Path.Combine(folder, "save.tmp")), "el temporal no queda");
+            Assert.IsEmpty(Directory.GetFiles(folder, "*.tmp"), "el temporal no queda");
+        }
+
+        [Test]
+        public void ControlTips_AppearOncePerLevelAndSurviveReopening()
+        {
+            var data = system.Load();
+            Assert.IsNull(UI.GameplayControlHints.FirstTip(data.settings, "W2-1", () => system.Save(data)));
+            Assert.AreEqual("gameplay.tip.W1-1", UI.GameplayControlHints.FirstTip(data.settings, "W1-1", () => system.Save(data)));
+            data = new SaveSystem(system.FilePath).Load();
+            Assert.IsNull(UI.GameplayControlHints.FirstTip(data.settings, "W1-1", () => system.Save(data)));
+            Assert.AreEqual("gameplay.tip.W1-2", UI.GameplayControlHints.FirstTip(data.settings, "W1-2", () => system.Save(data)));
+            Assert.AreEqual("gameplay.tip.W1-3", UI.GameplayControlHints.FirstTip(data.settings, "W1-3", () => system.Save(data)));
+            Assert.AreEqual(7, system.Load().settings.seenLevelControlTips);
+        }
+
+        [Test]
+        public void BlockedFile_PreservesPreviousSaveAndCleansTemp()
+        {
+            Assert.IsTrue(system.Save(Sample(100)));
+            using (File.Open(system.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                    new System.Text.RegularExpressions.Regex("No se pudo guardar la partida"));
+                Assert.IsFalse(system.Save(Sample(250)));
+            }
+            Assert.AreEqual(100, new SaveSystem(system.FilePath).Load().frijolitos);
+            Assert.IsEmpty(Directory.GetFiles(folder, "*.tmp"));
+        }
+
+        [Test]
+        public void ControlTipCanBeRetriedWhenSavingFails()
+        {
+            var data = system.Load();
+            Assert.AreEqual("gameplay.tip.W1-1", UI.GameplayControlHints.FirstTip(data.settings, "W1-1", () => false));
+            Assert.AreEqual(0, data.settings.seenLevelControlTips);
+            data.settings.tips = false;
+            Assert.IsNull(UI.GameplayControlHints.FirstTip(data.settings, "W1-1", () => system.Save(data)));
         }
 
         [Test]

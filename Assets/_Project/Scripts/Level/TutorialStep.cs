@@ -18,7 +18,7 @@ namespace GasSafari.Level
     // Qué cumple una lección del T-0 (docs/04 T-0).
     public enum TutorialCondition : byte
     {
-        Puff,           // 1) un toque
+        Puff,           // 1) un toque o una ráfaga (W/↑ en teclado)
         MoveSeat,       // 2) mover el asiento 'amount' grados
         RoundBuoy,      // 3) pasar por los TutorialGate de la lección en orden
         Blast,          // 4) una ráfaga de 'amount' s

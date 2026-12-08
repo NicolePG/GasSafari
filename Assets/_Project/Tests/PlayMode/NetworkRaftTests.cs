@@ -4,6 +4,7 @@ using System.Collections;
 using GasSafari.Abilities;
 using GasSafari.Bots;
 using GasSafari.Characters;
+using GasSafari.Core;
 using GasSafari.Input;
 using GasSafari.Level;
 using GasSafari.Online;
@@ -25,6 +26,7 @@ namespace GasSafari.Tests
         private const ushort Port = 7793;
         private const string PrefabPath = "Assets/_Project/Prefabs/Raft/NetworkRaft.prefab";
         private static readonly int[] SimulatedDelays = { 0, 25, 75, 150 };
+        public static readonly bool[] SolidBank = { false, true };
 
         private NetworkManager host;
         private NetworkManager guest;
@@ -40,6 +42,47 @@ namespace GasSafari.Tests
         {
             public PlayerCommand Command;
             public PlayerCommand Current => Command;
+        }
+
+        [UnityTest]
+        public IEnumerator HostAbilityCannotLeaveWaterOrCrossWall([ValueSource(nameof(SolidBank))] bool wall)
+        {
+            wasRunningInBackground = Application.runInBackground;
+            PrepareWater();
+            var surface = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            surface.transform.SetParent(water.transform);
+            surface.layer = GameLayers.Water;
+            surface.transform.position = Vector3.back * 20f;
+            surface.transform.localScale = new Vector3(12f, 1f, 4f);
+            if (wall)
+            {
+                var barrier = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                barrier.layer = GameLayers.Environment;
+                barrier.transform.SetParent(water.transform);
+                barrier.transform.position = Vector3.up;
+                barrier.transform.localScale = new Vector3(20f, 4f, 0.3f);
+            }
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            host = CreatePeer("Host", prefab, Port + 400);
+            Assert.IsTrue(host.StartHost());
+            var crew = Object.Instantiate(prefab, new Vector3(0f, 0.6f, -4f), Quaternion.identity).GetComponent<NetworkCrew>();
+            crew.NetworkObject.Spawn();
+            var raft = crew.GetComponent<RaftController>();
+            var source = new MutableCommand();
+            Assert.IsTrue(crew.RequestSeat(GameCatalog.Instance.FindCharacter("Marty"), source));
+            yield return Until(() => crew.GetAvatar(0) != null, "Marty se sienta en el anfitrión");
+            Assert.IsFalse(raft.Body.isKinematic);
+
+            raft.Body.velocity = Vector3.forward * raft.Balance.maxWaterSpeed;
+            source.Command.AbilityPresses++;
+            var runner = crew.GetAvatar(0).GetComponent<AbilityRunner>();
+            yield return Until(() => !runner.Cooldown.IsReady, "el anfitrión aplica el Galope Turbo");
+            for (int i = 0; i < 32; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                Assert.Less(raft.Body.position.z, wall ? -0.15f : 0f);
+            }
         }
 
         [UnityTest]

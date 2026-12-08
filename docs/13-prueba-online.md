@@ -414,3 +414,21 @@ Los archivos de la carrera quedan en `Builds/PV-73-Team/team-<fecha>/`. `team.ou
 `OnlineTeamRaceWindowsTests.GuestReclaimsItsOrangeAvatarMidRace` cierra la segunda ventana durante W1-3 y vuelve a lanzar el ejecutable con el mismo perfil y código. Un bot toma a Marty en el cupo 1 de la balsa Naranja mientras avanza el reloj. El invitado vuelve al mismo animal y cupo, recupera el control y la cámara de Naranja, y ve el aviso localizado cuando el anfitrión cierra la sala. `W1-3.initial`, `W1-3.resumed`, `reconnect.team` y los dos registros del invitado quedan en `Builds/PV-73-Team/team-rejoin-<fecha>/`.
 
 Desde PV-72, `OnlineStoryWindowsTests`, `OnlineReconnectWindowsTests` y `OnlineHazardWindowsTests` usan `Builds/PV-72-Team`. El mensaje de sala cambió, así que los builds anteriores ya no se conectan con el editor actual.
+
+## PV-83 · Retraso entre la tecla y la balsa
+
+Medidor: `InputLatencyProbe` (`Assets/_Project/Scripts/UI/InputLatencyProbe.cs`). En el ejecutable se activa con `GasSafari.exe -gassafari-latency` y escribe líneas `LATENCY` en `Player.log`. Carga W1-1 con un jugador de teclado y sin bots, y simula 6 pulsaciones de W sostenida y 6 toques de Espacio de 80 ms. Mide desde que la tecla entra en la cola del Input System hasta cuatro momentos: el comando la ve, empieza la respuesta del avatar (ráfaga, toque o anticipación), cambia la velocidad de la balsa y cambia su posición dibujada. En el editor lo usa `InputLatencyTests` (explícita).
+
+| Editor a 30 fps sin foco, mediana de 6 | Entrada | Respuesta del avatar | Velocidad | Posición |
+|---|---:|---:|---:|---:|
+| W, antes | 77 ms (1 fr) | 77 ms (1 fr) | 101 ms (3 fr) | 169 ms (4 fr) |
+| W, después | 35 ms (1 fr) | 35 ms (1 fr) | 133 ms (3 fr) | 199 ms (4 fr) |
+| Espacio, antes | 34 ms (1 fr) | 153 ms (4 fr) | 167 ms (5 fr) | 167 ms (5 fr) |
+| Espacio, después | 33 ms (1 fr) | 33 ms (1 fr) | 167 ms (5 fr) | 200 ms (5 fr) |
+
+- La entrada se lee en `Update` (`HumanCommandSource` y `PlayerAvatar`, orden −50). Los toques entre dos frames se cuentan con `FartPresses`, así que no se pierden. `fixedDeltaTime` es 20 ms y la balsa interpola su `Rigidbody`. La ráfaga de W/↑ empieza en el mismo frame en que se ve la tecla, y su sonido y partículas salen en ese momento. `FartThrusterTests.KeyboardDrive_MovesTheRaftOnTheFirstPhysicsStep` comprueba que la balsa ya se mueve tras el primer paso físico. Se probó adelantar el orden de `FartThruster` respecto de la balsa y no cambió el resultado, así que se descartó.
+- El toque de Espacio sale al soltar, porque hay que distinguir el toque (< 0,15 s) de la ráfaga. Esa espera es parte de la mecánica (docs/02) y no se cambió. Desde PV-83, `FartJuice` aplasta la cadera del animal en el mismo frame en que se pulsa, y el sonido del toque sigue saliendo al soltar.
+- Lo que tarda en verse el cambio de velocidad sale de la física: la fuerza de la ráfaga y la masa de la balsa. Con 30 fps y la corriente, el umbral de ruido del medidor (el doble de la variación de velocidad previa) se supera a los 2–3 frames. No se tocó el balance.
+- Medición en el ejecutable: **pendiente**. En esta sesión, la regla de permisos no dejó leer ni escribir en `Builds/`. Para medir, ejecuta `Builds/GasSafari_final/GasSafari.exe -gassafari-latency -screen-fullscreen 0` y busca `LATENCY` en `Player.log`.
+
+**Online, sin cambios de red.** El invitado envía su comando en cada tick de red (50 Hz, cada ≤ 20 ms) con `SubmitCommandServerRpc` no fiable, sin demora añadida. `SetTrialDelay` y `SetDebugSimulatorParameters` solo se usan en las sondas de prueba. El anfitrión aplica el comando en su siguiente frame. El suavizado de la balsa replicada sigue limitado a un tick por encima del búfer de NGO, el mínimo validado en M8-02. El retraso que queda para el invitado es medio RTT, más hasta un tick de envío y el búfer más un tick de interpolación de vuelta. Su propio animal es una réplica, así que su pedo (sonido, partículas y aplastado) aparece con ese mismo retraso. Para que fuera inmediato haría falta predicción local, y eso no se hizo para no rediseñar la red el día de la entrega.

@@ -162,6 +162,8 @@ namespace GasSafari.Tests
             float before = body.velocity.magnitude;
             melman.Command.AbilityHeld = false;
             yield return null;
+            // El impulso se verifica en el siguiente paso físico, después del barrido del casco.
+            yield return new WaitForFixedUpdate();
             Assert.AreEqual(rig.Balance.slingReleaseMultiplier, body.velocity.magnitude / before, 0.15f);
         }
     }

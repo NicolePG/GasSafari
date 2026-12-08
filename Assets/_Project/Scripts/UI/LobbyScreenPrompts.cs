@@ -24,7 +24,8 @@ namespace GasSafari.UI
             string fallbackJoinKey = kind == InputDeviceKind.Keyboard ? "input.space" : ConfirmControlKey(kind);
             string joinControl = Localized(joinKey ?? fallbackJoinKey);
             joinStep.SetKey("select.step.join", joinControl);
-            chooseStep.SetKey("select.step.choose", Localized(ConfirmControlKey(kind)));
+            chooseStep.SetKey(kind == InputDeviceKind.Keyboard ? "select.step.choose_keyboard" :
+                "select.step.choose_gamepad", Localized(ConfirmControlKey(kind)));
             startStep.SetKey(kind == InputDeviceKind.PlayStation ? "select.step.start_options" :
                 kind == InputDeviceKind.Xbox ? "select.step.start_gamepad" : "select.step.start");
 

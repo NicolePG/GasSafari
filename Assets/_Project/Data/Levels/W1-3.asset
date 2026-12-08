@@ -25,3 +25,5 @@ MonoBehaviour:
   raceCompatible: 1
   musicId: mus_w1
   mechanicText: oleaje (H04) y corriente variable.
+  raftBanksNarrowAfter: 300
+  raftBanksNarrowWidth: 14

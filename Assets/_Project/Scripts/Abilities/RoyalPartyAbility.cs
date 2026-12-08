@@ -14,6 +14,7 @@ namespace GasSafari.Abilities
         public override void Activate(AbilityContext context)
         {
             context.Sync.StartParty(duration, meterMultiplier);
+            context.Raft?.ProtectAbilityMotion(duration);
         }
     }
 }

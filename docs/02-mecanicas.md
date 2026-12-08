@@ -114,15 +114,16 @@ Unidades: metros, segundos, kilogramos, newtons. Todos los valores viven en `Bal
 
 | Acción | Mando (Xbox / PlayStation) | Teclado (1 jugador) |
 |---|---|---|
-| Moverse por el borde | Stick izquierdo | A / D |
+| Moverse por el borde | Stick izquierdo | A / D o ← / → |
 | Apuntar (±40°) | Stick derecho | Q / E |
 | Pedo (toque / ráfaga) | RT / R2 | Espacio |
+| Empuje con el teclado | | W o ↑ avanza, S o ↓ retrocede |
 | Aguantar (cargar) | LT / L2 | Shift izquierdo |
 | Habilidad | Y / Triángulo | F |
 | Agarrarse | B / Círculo (mantener) | Ctrl izquierdo |
 | Súper Pedo | LB + RB / L1 + R1 | R |
 | Pings | Cruceta | 1, 2, 3, 4 |
-| Nadar / subir / salto de Julien | Stick izq. + A / Cruz | WASD + C |
+| Nadar / subir / salto de Julien | Stick izq. + A / Cruz | WASD o flechas + C |
 | Pausa | Start / Options | Esc |
 
 - Unirse a la partida: pulsar A/Cruz (o Espacio) en la pantalla de selección.

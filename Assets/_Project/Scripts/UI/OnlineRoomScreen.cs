@@ -16,6 +16,7 @@ namespace GasSafari.UI
         private TMP_InputField code;
         private LocalizedText roomCode;
         private LocalizedText status;
+        private LocalizedText guide;
         private Button create;
         private Button join;
         private Button back;
@@ -24,6 +25,7 @@ namespace GasSafari.UI
         private bool wasBusy;
         private OnlineRoomControls controls;
 
+        internal LocalizedText Guide => guide;
         internal bool PreferCode { get; set; }
         internal bool AllowCreate { get; set; } = true;
         public override Selectable FirstSelected => room.gameObject.activeSelf ? copy : PreferCode || !AllowCreate ? code : create;
@@ -34,6 +36,9 @@ namespace GasSafari.UI
             Place(title.Label.rectTransform, 920f, 110f, 345f);
             status = UiFactory.Label(Root, "Status", null, 38f, color: UiFactory.Gold).Outlined();
             Place(status.Label.rectTransform, 1300f, 110f, -345f);
+            // Una sola línea de alto: el autoajuste de LocalizedText achica la letra en vez de partir los pasos.
+            guide = UiFactory.Label(Root, "Guide", null, 34f, color: UiFactory.Cream).Outlined();
+            Place(guide.Label.rectTransform, 1640f, 58f, -440f);
 
             entry = UiFactory.Rect("Entry", Root);
             UiFactory.Stretch(entry);
@@ -135,6 +140,8 @@ namespace GasSafari.UI
                 status.SetKey("online.ping", match.Ping);
             else
                 status.SetKey(session.StatusKey);
+            guide.SetKey(OnlineRoomGuide.Key(inRoom, match.IsHost, AllowCreate && !PreferCode), OnlineRoomGuide.Humans(match.Roster),
+                NetRoomLobby.Capacity);
             create.interactable = join.interactable = back.interactable = code.interactable =
                 copy.interactable = leave.interactable = !session.IsBusy;
 

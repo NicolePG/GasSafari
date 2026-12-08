@@ -19,6 +19,13 @@ namespace GasSafari.Level
         [Tooltip("Pista de Carrera por Equipos: tiene 2 puntos de salida (docs/06)")] public bool raceCompatible;
         public string musicId;
         [TextArea] public string mechanicText;
+        [Tooltip("Distancia desde la salida en la que se estrecha el cauce con límite físico")]
+        [SerializeField] private float raftBanksNarrowAfter;
+        [Tooltip("Ancho tras el estrechamiento. Cero deja el límite físico de este nivel desactivado")]
+        [SerializeField] private float raftBanksNarrowWidth;
+
+        internal float RaftBanksNarrowAfter => raftBanksNarrowAfter;
+        internal float RaftBanksNarrowWidth => raftBanksNarrowWidth;
 
         // Claves de la tabla de textos (strings.csv): level.w1_1.name / level.w1_1.mechanic. Los campos de texto de arriba
         // quedan solo como nota de diseño; la interfaz lee siempre por clave.

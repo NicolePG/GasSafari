@@ -82,6 +82,8 @@ namespace GasSafari.Tests
             Assert.AreEqual(1, p2.Index);
             AssertColor(Hex("#3A86FF"), p2.Color);
             CollectionAssert.Contains(p2.Input.devices, keyboard);
+            yield return Tap(keyboard.spaceKey);
+            Assert.AreEqual(2, Services.Session.Players.Count);
         }
 
         [UnityTest]

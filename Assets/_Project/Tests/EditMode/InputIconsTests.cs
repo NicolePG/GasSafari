@@ -25,7 +25,8 @@ namespace GasSafari.Tests
                     {
                         if (token == "+" || token == "/")
                             continue;
-                        Assert.IsNotNull(set.Get(token), $"{action}/{kind}: falta el icono '{token}'");
+                        // PV-83: W y las flechas no están en el pack; el cartel las dibuja como tecla de texto.
+                        Assert.IsTrue(set.Get(token) != null || InputGlyphs.KeyCap(token) != null, $"{action}/{kind}: falta el icono '{token}'");
                     }
                 }
             }
@@ -39,7 +40,7 @@ namespace GasSafari.Tests
             var keyboard = InputGlyphs.Icons(TutorialAction.Fart, InputDeviceKind.Keyboard);
             Assert.AreEqual("xbox_rt", xbox[0]);
             Assert.AreEqual("playstation_trigger_r2", ps[0]);
-            Assert.AreEqual("keyboard_space", keyboard[0]);
+            Assert.AreEqual("keyboard_w", keyboard[0], "PV-83: en teclado avanza W/↑");
         }
 
         [Test]

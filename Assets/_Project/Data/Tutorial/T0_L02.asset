@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: T0_L02
   m_EditorClassIdentifier: 
   textKey: tutorial.l02
-  title: "Mu\xE9vete por el borde"
-  text: "Rodea la balsa: el pedo empuja desde donde est\xE1s sentado."
+  title: "Cambia de asiento"
+  text: "Muévete por el borde: el pedo empuja desde donde estás."
   action: 1
   condition: 1
   amount: 90

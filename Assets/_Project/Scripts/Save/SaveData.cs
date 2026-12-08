@@ -109,6 +109,7 @@ namespace GasSafari.Save
             public string difficulty = "Normal";
             public bool tips = true;
             public bool seenHowToPlayHint;
+            public int seenLevelControlTips;
             public string language = "es";
         }
 

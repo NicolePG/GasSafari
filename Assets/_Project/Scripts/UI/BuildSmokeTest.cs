@@ -1,7 +1,9 @@
 using System.Collections;
+using System.IO;
 using GasSafari.Core;
 using GasSafari.Level;
 using GasSafari.Progression;
+using GasSafari.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -52,6 +54,17 @@ namespace GasSafari.UI
             Debug.Log("SMOKE inicio, nivel " + levelId);
             while (!Services.IsReady || GameCatalog.Instance == null)
                 yield return null;
+            var save = new SaveSystem(Path.Combine(Application.temporaryCachePath,
+                "smoke-" + System.Guid.NewGuid().ToString("N"), "save.json"));
+            Services.Progression.Initialize(save);
+            int errors = 0;
+            void CountErrors(string message, string stack, LogType type)
+            {
+                if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert ||
+                    (type == LogType.Warning && message.StartsWith("No se pudo guardar")))
+                    errors++;
+            }
+            Application.logMessageReceived += CountErrors;
             var level = GameCatalog.Instance.FindLevel(levelId);
             if (level == null)
             {
@@ -96,12 +109,25 @@ namespace GasSafari.UI
             }
             if (finishedAt >= 0f)
             {
+                while (manager.State != LevelState.Results && Time.realtimeSinceStartup - start < REAL_TIMEOUT)
+                    yield return null;
+                var saved = save.Load().FindLevel(levelId);
+                Application.logMessageReceived -= CountErrors;
+                if (errors > 0 || saved == null || saved.stars < 1 ||
+                    Mathf.Abs(saved.best - finishedAt) > 0.01f)
+                {
+                    Debug.LogError($"SMOKE ERROR guardado inválido ({errors} errores): {save.FilePath}");
+                    Application.Quit(1);
+                    yield break;
+                }
+                Debug.Log($"SMOKE guardado reabierto: {save.FilePath}, estrellas={saved.stars}, tiempo={saved.best:F1}");
                 Debug.Log("SMOKE OK terminó " + levelId + " en " + finishedAt.ToString("F1") + " s de juego, "
                           + (Time.realtimeSinceStartup - start).ToString("F0") + " s reales");
                 Application.Quit(0);
             }
             else
             {
+                Application.logMessageReceived -= CountErrors;
                 Debug.Log("SMOKE ERROR no terminó en " + REAL_TIMEOUT + " s reales");
                 Application.Quit(1);
             }

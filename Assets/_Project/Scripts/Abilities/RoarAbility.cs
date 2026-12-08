@@ -40,7 +40,7 @@ namespace GasSafari.Abilities
                 Affect(tags, origin);
             }
 
-            raft.ApplyThrust(-forward * brakeImpulse, origin, ForceMode.Impulse);
+            raft.ApplyAbilityImpulse(-forward * brakeImpulse, origin);
         }
 
         public bool InCone(Vector3 origin, Vector3 forward, Vector3 point)

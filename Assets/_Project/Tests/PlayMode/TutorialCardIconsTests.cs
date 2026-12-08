@@ -64,5 +64,41 @@ namespace GasSafari.Tests
             Assert.IsFalse(root.transform.Find("Panel/Buttons").GetComponent<TMP_Text>().enabled, "el texto se apaga mientras hay iconos");
             Assert.IsNotEmpty(card.Buttons, "el texto queda de respaldo");
         }
+
+        // PV-83: teclado → teclas W y ↑ dibujadas; contador de pasos, ayuda y banner de meta; "¡Bien hecho!" aplaza el siguiente.
+        [UnityTest]
+        public IEnumerator Card_KeyboardStepsCelebrateBeforeTheNextOne()
+        {
+            var card = BuildCard();
+            yield return null;
+            var players = new[] { new Core.PlayerSlot(0, Color.yellow, null, null) };
+            var first = Step(TutorialAction.Fart);
+            card.Show(first, players, 1, 11, "tutorial.crew.bots");
+            yield return null;
+
+            var row = root.transform.Find("Panel/Icons");
+            Assert.IsNotNull(row.Find("Key_W"), "la tecla W se dibuja aunque no haya icono Kenney");
+            Assert.IsNotNull(row.Find("Key_↑"));
+            Assert.AreEqual("W / ↑", card.Buttons.Substring(card.Buttons.LastIndexOf('>') + 2));
+            Assert.IsNotEmpty(card.StepText);
+            Assert.IsNotEmpty(card.HintText);
+            Assert.IsNotEmpty(card.GoalText);
+            var panel = card.Panel;
+            Assert.AreEqual(new Vector2(0.5f, 1f), panel.anchorMin, "el cartel va arriba, fuera del centro de la pantalla");
+
+            card.Celebrate();
+            var second = Step(TutorialAction.SeatMove);
+            second.title = "Segundo";
+            card.Show(second, players, 2, 11, null);
+            Assert.IsTrue(card.IsCelebrating);
+            Assert.AreEqual("Prueba", card.Title, "el siguiente paso espera al ¡Bien hecho!");
+            yield return new WaitForSecondsRealtime(TutorialGuide.CELEBRATE_SECONDS + 0.2f);
+            Assert.IsFalse(card.IsCelebrating);
+            Assert.AreEqual("Segundo", card.Title);
+            Assert.IsTrue(card.IsShowing);
+
+            card.SetIdle(true);
+            Assert.IsTrue(card.IsIdle);
+        }
     }
 }

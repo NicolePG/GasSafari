@@ -1,5 +1,6 @@
 using System.Collections;
 using GasSafari.Characters;
+using GasSafari.Raft;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -84,6 +85,50 @@ namespace GasSafari.Tests
             input.Command.FartHeld = false;
 
             Assert.Greater(raftBody.angularVelocity.y, 0.1f);
+        }
+
+        // PV-83: el empuje de W/↑ entra en el primer paso físico tras pulsar (sin esperar un paso extra de la balsa).
+        [UnityTest]
+        public IEnumerator KeyboardDrive_MovesTheRaftOnTheFirstPhysicsStep()
+        {
+            var seat = input.GetComponent<PlayerSeat>();
+            seat.Leave();
+            seat.Sit(rig.Get<RaftSeats>(), 90f);
+            for (int i = 0; i < 5; i++)
+                yield return new WaitForFixedUpdate();
+            raftBody.velocity = Vector3.zero;
+            input.Command.DriveWithMove = true;
+            input.Command.Swim = Vector2.up;
+            yield return null;
+            Assert.IsTrue(thruster.IsBlasting, "la ráfaga empieza en el mismo frame que se ve la tecla");
+            raftBody.velocity = Vector3.zero;
+            yield return new WaitForFixedUpdate();
+            Assert.Greater(raftBody.velocity.z, 0.05f, "la balsa ya avanza tras un paso físico");
+            input.Command.Swim = Vector2.zero;
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardMovement_UsesGasToPushForwardAndReverse()
+        {
+            var seat = input.GetComponent<PlayerSeat>();
+            seat.Leave();
+            seat.Sit(rig.Get<RaftSeats>(), 90f);
+            input.Command.DriveWithMove = true;
+            input.Command.Swim = Vector2.up;
+            yield return null;
+            Assert.IsTrue(thruster.IsBlasting);
+            for (int i = 0; i < 12; i++)
+                yield return new WaitForFixedUpdate();
+            Assert.Greater(raftBody.velocity.z, 0.5f);
+            Assert.Less(Mathf.Abs(raftBody.velocity.x), 0.15f);
+            Assert.Less(gas.Gas, gas.Capacity);
+
+            input.Command.Swim = Vector2.down;
+            raftBody.velocity = Vector3.zero;
+            yield return null;
+            for (int i = 0; i < 12; i++)
+                yield return new WaitForFixedUpdate();
+            Assert.Less(raftBody.velocity.z, -0.5f);
         }
 
         [UnityTest]

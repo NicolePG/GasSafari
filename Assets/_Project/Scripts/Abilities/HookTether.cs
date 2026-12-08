@@ -12,6 +12,7 @@ namespace GasSafari.Abilities
     {
         private ConfigurableJoint joint;
         private Rigidbody body;
+        private RaftController raft;
         private PlayerAvatar owner;
         private float maxTime;
         private float elapsed;
@@ -27,10 +28,12 @@ namespace GasSafari.Abilities
         public static HookTether Attach(RaftController raft, Anchor anchor, PlayerAvatar owner, float maxTime)
         {
             var tether = raft.gameObject.AddComponent<HookTether>();
+            tether.raft = raft;
             tether.body = raft.Body;
             tether.owner = owner;
             tether.maxTime = maxTime;
             tether.Anchor = anchor;
+            raft.ProtectAbilityMotion(maxTime + 0.8f);
             tether.CreateJoint(anchor.transform.position);
             Attached?.Invoke(tether);
             return tether;
@@ -61,7 +64,8 @@ namespace GasSafari.Abilities
                 return;
             Destroy(joint);
             joint = null;
-            body.velocity *= ReleaseSpeedMultiplier;
+            if (ReleaseSpeedMultiplier != 1f)
+                raft.ApplyAbilityImpulse(body.velocity * (body.mass * (ReleaseSpeedMultiplier - 1f)), body.worldCenterOfMass);
             Released?.Invoke(this);
             Destroy(this);
         }

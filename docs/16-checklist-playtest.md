@@ -7,7 +7,7 @@ Los modos se desbloquean con el progreso (docs/06 §1). Para probar Espejo, Infi
 ## Arranque y local
 
 - [ ] 1. El juego abre en pantalla completa, muestra el título y llega al menú principal sin errores ni pantallas negras.
-- [ ] 2. Un jugador con teclado: Espacio te une, las flechas cambian de animal y Enter confirma. **Jugar solo** llena los asientos libres con bots y avanza al mapa de Historia. Desde allí inicia un nivel.
+- [ ] 2. Un jugador con teclado: Espacio te une, A/D y las flechas cambian de animal y Enter confirma. En carrera, prueba WASD y flechas juntos, Q/E para apuntar, Espacio para empujar, F para la habilidad y R para Súper Pedo. **Jugar solo** llena los asientos libres con bots y avanza al mapa.
 - [ ] 3. Un jugador con mando: A / Cruz te une, el stick izquierdo te mueve por el borde, RT / R2 tira el pedo y Y / Triángulo usa la habilidad.
 - [ ] 4. Dos jugadores (teclado y mando): cada uno controla su animal, los colores son distintos y la cámara encuadra a los dos.
 - [ ] 5. Control doble con un mando (interruptor «Doble: Sí» en la selección): cada mitad del mando mueve un animal.
@@ -57,5 +57,15 @@ Los modos se desbloquean con el progreso (docs/06 §1). Para probar Espejo, Infi
 - [ ] 37. **Empezar** y Start/Options esperan a que todos los humanos confirmen. **Jugar solo** respeta el animal y el asiento de los humanos y los bots agregados. En Historia, el mapa permite cargar el nivel con esa tripulación.
 - [ ] 38. **Cómo jugar** abre la misma guía desde el menú principal y la pausa, en español e inglés. Al salir desde la pausa, se regresa al menú de pausa.
 - [ ] 39. Con un guardado nuevo, el aviso «¿Primera vez?» aparece en la primera entrada al menú principal. Regresa al menú y reinicia el juego para verificar que ya no se muestra.
+- [ ] 40. W1-1 a W1-3 muestran un cartel de control por guardado. Repite los niveles: la leyenda de 4 s aparece y el cartel se omite. Comprueba teclado y mando en 16:9 y 16:10, incluidos los nombres de habilidad y su recarga; abre **Pausa > Cómo jugar** para consultar los controles.
+- [ ] 41. Usa la habilidad de cada animal a máxima velocidad contra paredes, rocas, cajas y orillas en W1-1, W1-2, W2-1, W3-3, W4-1, W5-4 y W6-5. Comprueba que la balsa no atraviesa sólidos ni sale por una orilla y que funcionan los saltos y abismos previstos. Repite con bots y con el anfitrión online.
+- [ ] 42. Mantén ↑ o W para avanzar y ↓ o S para empujar hacia atrás. Comprueba que baja el gas y que las pistas vuelven durante la carrera. Con el medidor lleno, pulsa R cerca de una orilla y otra vez frente a una pared. Comprueba que la balsa saltó y volvió al cauce.
+- [ ] 43. En W1-3, junto al primer mango y antes del primer checkpoint, prueba un salto perpendicular a cada pared y una ráfaga junto a la orilla. Comprueba que el casco queda entre los dos muros.
+- [ ] 44. T-0 con teclado: el paso 1 muestra «W / ↑» y se cumple al pulsar W o ↑. Cada paso dice «Paso N de 11», sale «¡Bien hecho!» en verde con sonido y luego el paso siguiente. La tarjeta no tapa la balsa, los retratos ni «¡SYNC x2!» en 16:9 y 16:10. Quédate 4 s sin tocar nada: la tarjeta parpadea. Repite con mando y en English.
+- [ ] 45. Dos jugadores locales en W1-1: tras la leyenda sale «Cada jugador empuja con su tecla o botón. ¡Coordínense para el SYNC!». En una carrera online sale el aviso con tus teclas.
+- [ ] 46. Sala online: el anfitrión ve los 4 pasos con el contador X/4 y el invitado ve «Esperando al anfitrión…». Al entrar por Unirse se lee «Escribe el código que te dio el anfitrión.».
+- [ ] 47. Al empezar cualquier nivel de Historia aparece 2–3 s el cartel con el nombre y la mecánica, sin tapar la cuenta atrás. Pulsa W en carrera: la balsa responde sin retraso perceptible y el animal se agacha al pulsar Espacio.
 
 **Verificación automática PV-79.** Lobby con teclado y mando simulados, y Cómo jugar desde el menú y la pausa. Capturas de ambos formatos y Smoke del ejecutable final de Historia, Equipos y Contrarreloj aprobados. Las casillas quedan para el playtest manual.
+
+**Verificación automática PV-82.** Los tres Smoke del ejecutable final devolvieron 0, sin excepciones. El guardado aislado de W1-1 conservó 3 estrellas, 1 mango y 90 frijolitos al cerrar. Las capturas de W1-1 muestran la leyenda con teclado y mando simulados en 16:9 y 16:10. El cierre y reapertura con el perfil normal sigue en la casilla 30.

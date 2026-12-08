@@ -20,6 +20,7 @@ namespace GasSafari.Tests
                 AbilityHeld = true,
                 GrabHeld = true,
                 SuperHeld = false,
+                DriveWithMove = true,
                 FartPresses = 250,
                 AbilityPresses = 3,
                 JumpPresses = 7,

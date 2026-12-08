@@ -36,8 +36,9 @@ namespace GasSafari.UI
             {
                 case TutorialAction.Fart:
                 case TutorialAction.Blast:
-                    return Pick(kind, "RT", "R2", "Espacio");
-                case TutorialAction.SeatMove: return Pick(kind, "Stick izq.", "Stick izq.", "A / D");
+                    // En teclado avanza W/↑ (empuje hacia la proa, PV-82); Espacio sigue empujando desde el asiento.
+                    return Pick(kind, "RT", "R2", "W / ↑");
+                case TutorialAction.SeatMove: return Pick(kind, "Stick izq.", "Stick izq.", "A / D · ← / →");
                 case TutorialAction.Aim: return Pick(kind, "Stick der.", "Stick der.", "Q / E");
                 case TutorialAction.Charge: return Pick(kind, "LT + RT", "L2 + R2", "Shift + Espacio");
                 case TutorialAction.Grab: return Pick(kind, "B", "Círculo", "Ctrl");
@@ -55,9 +56,10 @@ namespace GasSafari.UI
             {
                 case TutorialAction.Fart:
                 case TutorialAction.Blast:
-                    return Pick(kind, new[] { "xbox_rt" }, new[] { "playstation_trigger_r2" }, new[] { "keyboard_space" });
+                    return Pick(kind, new[] { "xbox_rt" }, new[] { "playstation_trigger_r2" }, new[] { "keyboard_w", "/", "keyboard_up" });
                 case TutorialAction.SeatMove:
-                    return Pick(kind, new[] { "xbox_stick_l" }, new[] { "playstation_stick_l" }, new[] { "keyboard_a", "/", "keyboard_d" });
+                    return Pick(kind, new[] { "xbox_stick_l" }, new[] { "playstation_stick_l" },
+                        new[] { "keyboard_a", "/", "keyboard_d", "/", "keyboard_left", "/", "keyboard_right" });
                 case TutorialAction.Aim:
                     return Pick(kind, new[] { "xbox_stick_r" }, new[] { "playstation_stick_r" }, new[] { "keyboard_q", "/", "keyboard_e" });
                 case TutorialAction.Charge:
@@ -73,6 +75,19 @@ namespace GasSafari.UI
                 default:
                     return new string[0];
             }
+        }
+
+        // Tecla dibujada como tecla de texto cuando no hay icono Kenney (W y flechas); null si no es una tecla.
+        public static string KeyCap(string token)
+        {
+            switch (token)
+            {
+                case "keyboard_up": return "↑";
+                case "keyboard_down": return "↓";
+                case "keyboard_left": return "←";
+                case "keyboard_right": return "→";
+            }
+            return token != null && token.StartsWith("keyboard_") ? token.Substring(9).ToUpperInvariant() : null;
         }
 
         private static T Pick<T>(InputDeviceKind kind, T xbox, T ps, T keyboard)

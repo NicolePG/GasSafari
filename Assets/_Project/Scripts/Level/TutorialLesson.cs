@@ -199,7 +199,7 @@ namespace GasSafari.Level
         {
             if (!IsActive || !OnOurRaft(who) || IsBot(who))
                 return;
-            if (step.condition == TutorialCondition.Puff && type == FartType.Puff)
+            if (TutorialGuide.CountsAsPush(step.condition, type))
                 Complete();
             else if (step.condition == TutorialCondition.ChargedOnRamp && type == FartType.Charged && raftInZone
                      && who.TryGetComponent<FartCharger>(out var charger) && impulse >= charger.ImpulseFor(step.amount) - 0.01f)

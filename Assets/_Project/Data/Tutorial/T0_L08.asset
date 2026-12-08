@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: T0_L08
   m_EditorClassIdentifier: 
   textKey: tutorial.l08
-  title: "Ag\xE1rrate"
-  text: "Ag\xE1rrate fuerte mientras el chorro empuja."
+  title: "Agárrate"
+  text: "Mantén la tecla 3 segundos mientras el chorro empuja."
   action: 5
   condition: 7
   amount: 3

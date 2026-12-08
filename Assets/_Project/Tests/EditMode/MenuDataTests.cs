@@ -290,7 +290,7 @@ namespace GasSafari.Tests
             Assert.AreEqual(1, OptionsScreen.RebindableIndices(fart, "Keyboard").Count);
             Assert.AreEqual(1, OptionsScreen.RebindableIndices(fart, "Gamepad").Count);
             var move = controls.FindAction("Player/Move");
-            Assert.AreEqual(4, OptionsScreen.RebindableIndices(move, "Keyboard").Count, "WASD son 4 teclas");
+            Assert.AreEqual(8, OptionsScreen.RebindableIndices(move, "Keyboard").Count, "WASD y las cuatro flechas");
             Assert.AreEqual(0, OptionsScreen.RebindableIndices(move, "Gamepad").Count, "la palanca queda fija");
             var ping = controls.FindAction("Player/Ping");
             Assert.AreEqual(4, OptionsScreen.RebindableIndices(ping, "Keyboard").Count);

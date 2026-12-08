@@ -20,7 +20,6 @@ namespace GasSafari.Save
 
         public string FilePath => path;
         public string BackupPath => path + ".bak";
-        private string TempPath => Path.ChangeExtension(path, ".tmp");
 
         // Si el JSON falla, el .bak; si tampoco, datos nuevos.
         public SaveData Load()
@@ -34,16 +33,45 @@ namespace GasSafari.Save
         }
 
         // Archivo temporal → reemplazo atómico → copia .bak del guardado anterior.
-        public void Save(SaveData data)
+        public bool Save(SaveData data)
         {
             string json = JsonUtility.ToJson(data, true);
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(TempPath, json);
-            if (File.Exists(path))
-                File.Replace(TempPath, path, BackupPath);
-            else
-                File.Move(TempPath, path);
+            string target = Path.GetFullPath(path);
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                string temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(target));
+                    File.WriteAllText(temp, json);
+                    if (File.Exists(target))
+                        File.Replace(temp, target, target + ".bak");
+                    else
+                        File.Move(temp, target);
+                    return true;
+                }
+                catch (Exception error) when (IsFileAccessError(error))
+                {
+                    if (attempt == 1)
+                        Debug.LogWarning($"No se pudo guardar la partida en «{target}». Comprueba que la carpeta permita escritura y que el archivo no esté en uso. {error.Message}");
+                }
+                finally
+                {
+                    try
+                    {
+                        File.Delete(temp);
+                    }
+                    catch (Exception error) when (IsFileAccessError(error))
+                    {
+                        // La misma restricción que impidió guardar puede impedir borrar el temporal.
+                    }
+                }
+            }
+            return false;
         }
+
+        private static bool IsFileAccessError(Exception error) =>
+            error is IOException || error is UnauthorizedAccessException;
 
         private static bool TryRead(string file, out SaveData data)
         {
@@ -55,7 +83,7 @@ namespace GasSafari.Save
                 data = JsonUtility.FromJson<SaveData>(File.ReadAllText(file));
                 return data != null;
             }
-            catch (ArgumentException)
+            catch (Exception error) when (error is ArgumentException || IsFileAccessError(error))
             {
                 return false;
             }

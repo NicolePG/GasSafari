@@ -1630,65 +1630,65 @@ MonoBehaviour:
     text: "Remix: un tramo de cada mundo y 2 S\xFAper Pedos."
     en: 'Remix: a stretch of every world, 2 Super Farts.'
   - key: tutorial.l01.title
-    text: "T\xEDrate un pedo"
-    en: Let one rip
+    text: Empuja la balsa
+    en: Push the raft
   - key: tutorial.l01.text
-    text: Un toque mueve la balsa hacia el lado contrario.
-    en: A tap pushes the raft the opposite way.
+    text: Pulsa la tecla de abajo para tirarte un pedo y avanzar.
+    en: Press the key below to fart and move forward.
   - key: tutorial.l02.title
-    text: "Mu\xE9vete por el borde"
-    en: Move around the edge
+    text: Cambia de asiento
+    en: Change seats
   - key: tutorial.l02.text
-    text: "Rodea la balsa: el pedo empuja desde donde est\xE1s sentado."
-    en: 'Shuffle around: the fart pushes from where you sit.'
+    text: "Mu\xE9vete por el borde: el pedo empuja desde donde est\xE1s."
+    en: 'Move around the edge: the fart pushes from where you sit.'
   - key: tutorial.l03.title
-    text: Apunta para girar
-    en: Aim to turn
+    text: Gira la balsa
+    en: Turn the raft
   - key: tutorial.l03.text
-    text: Apunta el pedo y rodea la boya por las tres marcas.
-    en: Aim your fart and circle the buoy through the three marks.
+    text: Apunta el pedo y pasa por las tres marcas de la boya.
+    en: Aim your fart and pass the three buoy marks.
   - key: tutorial.l04.title
     text: "R\xE1faga"
     en: Blast
   - key: tutorial.l04.text
-    text: "Mant\xE9n el pedo para una r\xE1faga larga y cruza la piscina."
-    en: Hold the fart for a long blast and cross the pool.
+    text: "Mant\xE9n pulsada la tecla 1 segundo para cruzar la piscina."
+    en: Hold the key for 1 second to cross the pool.
   - key: tutorial.l05.title
     text: "\xA1Sincron\xEDa!"
     en: Sync!
   - key: tutorial.l05.text
-    text: "T\xEDrense un pedo a la vez para romper la pared de globos."
-    en: Fart at the same time to pop the balloon wall.
+    text: Empujen todos a la vez para romper la pared de globos.
+    en: Everyone push at once to pop the balloon wall.
   - key: tutorial.l06.title
     text: Frijoles
     en: Beans
   - key: tutorial.l06.text
-    text: Recoge frijoles para recargar el gas.
-    en: Grab beans to refill your gas.
+    text: Recoge los frijoles para recargar el gas.
+    en: Grab the beans to refill your gas.
   - key: tutorial.l07.title
-    text: Pings
-    en: Pings
+    text: Avisa al equipo
+    en: Alert your team
   - key: tutorial.l07.text
-    text: "Marca \"\xA1Ahora!\" para avisar a tu equipo."
-    en: Ping "Now!" to alert your team.
+    text: "Marca \xAB\xA1Ahora!\xBB con la tecla del aviso."
+    en: Ping "Now!" with the alert key.
   - key: tutorial.l08.title
     text: "Ag\xE1rrate"
     en: Grab on
   - key: tutorial.l08.text
-    text: "Ag\xE1rrate fuerte mientras el chorro empuja."
-    en: Hold tight while the jet pushes you.
+    text: "Mant\xE9n la tecla 3 segundos mientras el chorro empuja."
+    en: Hold the key for 3 seconds while the jet pushes.
   - key: tutorial.l09.title
     text: Pedo cargado
     en: Charged fart
   - key: tutorial.l09.text
-    text: "Aguanta y suelta un pedo cargado para subir el tobog\xE1n."
-    en: Charge up and release a big fart to climb the slide.
+    text: "Mant\xE9n las dos teclas 1 segundo en la rampa y suelta para saltar."
+    en: Hold both keys for 1 second on the ramp, then release to jump.
   - key: tutorial.l10.title
     text: "\xA1S\xDAPER PEDO!"
     en: SUPER FART!
   - key: tutorial.l10.text
-    text: "El medidor est\xE1 lleno: \xA1todos a la vez para saltar el muro!"
-    en: 'The meter is full: all together to jump the wall!'
+    text: "El medidor est\xE1 lleno: pulsa la tecla para saltar el muro."
+    en: 'The meter is full: press the key to jump the wall.'
   - key: tutorial.step_done
     text: "\xA1Bien hecho!"
     en: Nice one!
@@ -2231,8 +2231,8 @@ MonoBehaviour:
       en la franquicia Madagascar y Gas Safari no est\xE1 afiliado ni respaldado
       por sus titulares."
     en: This is a nonprofit academic project. Its characters are inspired by the
-      Madagascar franchise and Gas Safari is not affiliated with or endorsed by
-      its rights holders.
+      Madagascar franchise and Gas Safari is not affiliated with or endorsed by its
+      rights holders.
   - key: story.intro.1
     text: "Medianoche. Los cinco se escapan del zool\xF3gico en puntitas."
     en: Midnight. All five tiptoe out of the zoo.
@@ -2462,6 +2462,12 @@ MonoBehaviour:
   - key: select.step.choose
     text: "2. Elige tu animal con \u2190 / \u2192. Confirma con {0}"
     en: "2. Choose with \u2190 / \u2192. Confirm with {0}"
+  - key: select.step.choose_keyboard
+    text: 2. Elige con A/D o flechas. Confirma con {0}
+    en: 2. Choose with A/D or arrows. Confirm with {0}
+  - key: select.step.choose_gamepad
+    text: 2. Elige con stick izq. o cruceta. Confirma con {0}
+    en: 2. Choose with the left stick or D-pad. Confirm with {0}
   - key: select.step.crew
     text: "3. A\xF1ade bots o espera a tus amigos"
     en: 3. Add bots or wait for friends
@@ -2549,8 +2555,8 @@ MonoBehaviour:
     text: Moverte por el borde
     en: Move along the edge
   - key: help.controls.seat.keyboard
-    text: A / D
-    en: A / D
+    text: "A / D o \u2190 / \u2192"
+    en: "A / D or \u2190 / \u2192"
   - key: help.controls.seat.gamepad
     text: Stick izquierdo
     en: Left stick
@@ -2567,8 +2573,8 @@ MonoBehaviour:
     text: "Pedo (toque o r\xE1faga)"
     en: Fart (tap or blast)
   - key: help.controls.fart.keyboard
-    text: Espacio
-    en: Space
+    text: "Espacio \xB7 W/\u2191 avanza \xB7 S/\u2193 retrocede"
+    en: "Space \xB7 W/\u2191 forward \xB7 S/\u2193 reverse"
   - key: help.controls.fart.gamepad
     text: RT / R2
     en: RT / R2
@@ -2603,8 +2609,8 @@ MonoBehaviour:
     text: Nadar y subir a la balsa
     en: Swim and climb aboard
   - key: help.controls.jump.keyboard
-    text: WASD + C
-    en: WASD + C
+    text: WASD o flechas + C
+    en: WASD or arrows + C
   - key: help.controls.jump.gamepad
     text: Stick izq. + A / Cruz
     en: Left stick + A / Cross
@@ -2635,3 +2641,101 @@ MonoBehaviour:
   - key: help.controls.pause.gamepad
     text: Start / Options
     en: Start / Options
+  - key: gameplay.controls
+    text: "Mover: {0}  \xB7  Empuje: {1}  \xB7  S\xFAper Pedo: {2}  \xB7  Pausa:
+      {3}"
+    en: "Move: {0}  \xB7  Thrust: {1}  \xB7  Super Fart: {2}  \xB7  Pause: {3}"
+  - key: gameplay.ability
+    text: 'J{0}  {1}: {2}'
+    en: 'P{0}  {1}: {2}'
+  - key: gameplay.cooling
+    text: ' (recargando)'
+    en: ' (recharging)'
+  - key: gameplay.move.keyboard
+    text: WASD o flechas
+    en: WASD or arrows
+  - key: gameplay.move.pad
+    text: stick izq.
+    en: left stick
+  - key: gameplay.move.dual
+    text: stick de cada lado
+    en: stick on each side
+  - key: gameplay.triangle
+    text: "Tri\xE1ngulo"
+    en: Triangle
+  - key: gameplay.dual.ps
+    text: Cuadrado
+    en: Square
+  - key: gameplay.dual.xbox
+    text: X
+    en: X
+  - key: gameplay.tip.W1-1
+    text: 'Mover: {0}. Usa la tecla junto al nombre de tu habilidad.'
+    en: 'Move: {0}. Press the button next to your ability name.'
+  - key: gameplay.tip.W1-2
+    text: "Empuje: {1}  \xB7  S\xFAper Pedo: {2} cuando se llene el medidor."
+    en: "Thrust: {1}  \xB7  Super Fart: {2} when the meter is full."
+  - key: gameplay.tip.W1-3
+    text: Recoge mangos y pasa los checkpoints.
+    en: Collect mangoes and pass through checkpoints.
+  - key: gameplay.tip.steer
+    text: "Mu\xE9vete con {0}, apunta con el stick derecho y empuja con {1}."
+    en: Move with {0}, aim with the right stick and thrust with {1}.
+  - key: gameplay.tip.steer.keyboard
+    text: "\u2191/W avanza \xB7 \u2193/S retrocede \xB7 \u2190/\u2192 cambia de asiento
+      \xB7 Q/E apunta."
+    en: "\u2191/W forward \xB7 \u2193/S reverse \xB7 \u2190/\u2192 change seats \xB7
+      Q/E aim."
+  - key: gameplay.tip.skill
+    text: "Mira el bot\xF3n junto al nombre de tu habilidad. Si est\xE1 recargando,
+      espera un momento."
+    en: Check the button next to your ability. If it's recharging, wait a moment.
+  - key: tutorial.step
+    text: Paso {0} de {1}
+    en: Step {0} of {1}
+  - key: tutorial.goal
+    text: 'Meta: llega al final de la pista'
+    en: 'Goal: reach the end of the track'
+  - key: tutorial.final.title
+    text: Llega a la meta
+    en: Reach the finish
+  - key: tutorial.final.text
+    text: Sigue la corriente hasta el final de la pista.
+    en: Follow the current to the end of the track.
+  - key: tutorial.sync_hint
+    text: Si todos empujan casi a la vez, la balsa avanza el doble.
+    en: If everyone pushes at almost the same time, the raft goes twice as far.
+  - key: tutorial.crew.bots
+    text: "Los bots te ayudan: empujan contigo cuando t\xFA empujas."
+    en: 'The bots help you: they push when you push.'
+  - key: tutorial.crew.humans
+    text: "Cada jugador empuja con su tecla o bot\xF3n."
+    en: Each player pushes with their own key or button.
+  - key: gameplay.push.keyboard
+    text: "\u2191/W (o {0})"
+    en: "\u2191/W (or {0})"
+  - key: gameplay.tip.coop
+    text: "Cada jugador empuja con su tecla o bot\xF3n. \xA1Coord\xEDnense para el
+      SYNC!"
+    en: Each player pushes with their own key or button. Coordinate for the SYNC!
+  - key: gameplay.tip.online
+    text: "Carrera online: empujas con {1} y te mueves con {0}. \xA1Coord\xEDnense
+      para el SYNC!"
+    en: 'Online race: push with {1} and move with {0}. Coordinate for the SYNC!'
+  - key: online.guide.entry
+    text: "Crea una sala y comparte el c\xF3digo, o escribe el c\xF3digo que te dio
+      el anfitri\xF3n."
+    en: Create a room and share the code, or enter the code the host gave you.
+  - key: online.guide.join
+    text: "Escribe el c\xF3digo que te dio el anfitri\xF3n."
+    en: Enter the code the host gave you.
+  - key: online.guide.host
+    text: "1. Comparte este c\xF3digo con tus amigos  2. Espera a que se unan ({0}/{1}) 
+      3. Si faltan, juegan bots  4. Pulsa Iniciar partida"
+    en: 1. Share this code with your friends  2. Wait for them to join ({0}/{1}) 
+      3. Bots fill empty spots  4. Press Start game
+  - key: online.guide.guest
+    text: "Esperando al anfitri\xF3n\u2026 ({0}/{1} jugadores) Elige tu personaje:
+      el anfitri\xF3n elige el nivel y pulsa Iniciar partida."
+    en: "Waiting for the host\u2026 ({0}/{1} players) Choose your character: the
+      host picks the level and presses Start game."

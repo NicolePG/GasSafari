@@ -536,26 +536,26 @@ level.w6_4.name,Lluvia de Cocos,Coconut Rain,Nombre del nivel (docs/04)
 level.w6_4.mechanic,"Remix: cocos del cielo, cocodrilos y pinchos.","Remix: sky coconuts, crocs and spikes.","Mecánica nueva en una frase para la ficha del nivel. Reescrita para el jugador; los docs la dan con ids de obstáculos | Unity: LevelData.mechanicText (texto de diseño, no apto para el jugador)"
 level.w6_5.name,La Corona del Rey,The King's Crown,Nombre del nivel (docs/04)
 level.w6_5.mechanic,Remix: un tramo de cada mundo y 2 Súper Pedos.,"Remix: a stretch of every world, 2 Super Farts.","Mecánica nueva en una frase para la ficha del nivel. Reescrita para el jugador; los docs la dan con ids de obstáculos | Unity: LevelData.mechanicText (texto de diseño, no apto para el jugador)"
-tutorial.l01.title,Tírate un pedo,Let one rip,Lección 1 de T-0: título del cartel. En Unity: TutorialStep T0_L01 | Unity: TutorialStep T0_Lxx
-tutorial.l01.text,Un toque mueve la balsa hacia el lado contrario.,A tap pushes the raft the opposite way.,Lección 1 de T-0: texto del cartel. En Unity: TutorialStep T0_L01 | Unity: TutorialStep T0_Lxx
-tutorial.l02.title,Muévete por el borde,Move around the edge,Lección 2 de T-0: título del cartel. En Unity: TutorialStep T0_L02 | Unity: TutorialStep T0_Lxx
-tutorial.l02.text,Rodea la balsa: el pedo empuja desde donde estás sentado.,Shuffle around: the fart pushes from where you sit.,Lección 2 de T-0: texto del cartel. En Unity: TutorialStep T0_L02 | Unity: TutorialStep T0_Lxx
-tutorial.l03.title,Apunta para girar,Aim to turn,Lección 3 de T-0: título del cartel. En Unity: TutorialStep T0_L03 | Unity: TutorialStep T0_Lxx
-tutorial.l03.text,Apunta el pedo y rodea la boya por las tres marcas.,Aim your fart and circle the buoy through the three marks.,Lección 3 de T-0: texto del cartel. En Unity: TutorialStep T0_L03 | Unity: TutorialStep T0_Lxx
+tutorial.l01.title,Empuja la balsa,Push the raft,Lección 1 de T-0: título del cartel. En Unity: TutorialStep T0_L01 | Unity: TutorialStep T0_Lxx
+tutorial.l01.text,Pulsa la tecla de abajo para tirarte un pedo y avanzar.,Press the key below to fart and move forward.,Lección 1 de T-0: texto del cartel. En Unity: TutorialStep T0_L01 | Unity: TutorialStep T0_Lxx
+tutorial.l02.title,Cambia de asiento,Change seats,Lección 2 de T-0: título del cartel. En Unity: TutorialStep T0_L02 | Unity: TutorialStep T0_Lxx
+tutorial.l02.text,Muévete por el borde: el pedo empuja desde donde estás.,Move around the edge: the fart pushes from where you sit.,Lección 2 de T-0: texto del cartel. En Unity: TutorialStep T0_L02 | Unity: TutorialStep T0_Lxx
+tutorial.l03.title,Gira la balsa,Turn the raft,Lección 3 de T-0: título del cartel. En Unity: TutorialStep T0_L03 | Unity: TutorialStep T0_Lxx
+tutorial.l03.text,Apunta el pedo y pasa por las tres marcas de la boya.,Aim your fart and pass the three buoy marks.,Lección 3 de T-0: texto del cartel. En Unity: TutorialStep T0_L03 | Unity: TutorialStep T0_Lxx
 tutorial.l04.title,Ráfaga,Blast,Lección 4 de T-0: título del cartel. En Unity: TutorialStep T0_L04 | Unity: TutorialStep T0_Lxx
-tutorial.l04.text,Mantén el pedo para una ráfaga larga y cruza la piscina.,Hold the fart for a long blast and cross the pool.,Lección 4 de T-0: texto del cartel. En Unity: TutorialStep T0_L04 | Unity: TutorialStep T0_Lxx
+tutorial.l04.text,Mantén pulsada la tecla 1 segundo para cruzar la piscina.,Hold the key for 1 second to cross the pool.,Lección 4 de T-0: texto del cartel. En Unity: TutorialStep T0_L04 | Unity: TutorialStep T0_Lxx
 tutorial.l05.title,¡Sincronía!,Sync!,Lección 5 de T-0: título del cartel. En Unity: TutorialStep T0_L05 | Unity: TutorialStep T0_Lxx
-tutorial.l05.text,Tírense un pedo a la vez para romper la pared de globos.,Fart at the same time to pop the balloon wall.,Lección 5 de T-0: texto del cartel. En Unity: TutorialStep T0_L05 | Unity: TutorialStep T0_Lxx
+tutorial.l05.text,Empujen todos a la vez para romper la pared de globos.,Everyone push at once to pop the balloon wall.,Lección 5 de T-0: texto del cartel. En Unity: TutorialStep T0_L05 | Unity: TutorialStep T0_Lxx
 tutorial.l06.title,Frijoles,Beans,Lección 6 de T-0: título del cartel. En Unity: TutorialStep T0_L06 | Unity: TutorialStep T0_Lxx
-tutorial.l06.text,Recoge frijoles para recargar el gas.,Grab beans to refill your gas.,Lección 6 de T-0: texto del cartel. En Unity: TutorialStep T0_L06 | Unity: TutorialStep T0_Lxx
-tutorial.l07.title,Pings,Pings,Lección 7 de T-0: título del cartel. En Unity: TutorialStep T0_L07 | Unity: TutorialStep T0_Lxx
-tutorial.l07.text,"Marca ""¡Ahora!"" para avisar a tu equipo.","Ping ""Now!"" to alert your team.",Lección 7 de T-0: texto del cartel. En Unity: TutorialStep T0_L07 | Unity: TutorialStep T0_Lxx
+tutorial.l06.text,Recoge los frijoles para recargar el gas.,Grab the beans to refill your gas.,Lección 6 de T-0: texto del cartel. En Unity: TutorialStep T0_L06 | Unity: TutorialStep T0_Lxx
+tutorial.l07.title,Avisa al equipo,Alert your team,Lección 7 de T-0: título del cartel. En Unity: TutorialStep T0_L07 | Unity: TutorialStep T0_Lxx
+tutorial.l07.text,Marca «¡Ahora!» con la tecla del aviso.,"Ping ""Now!"" with the alert key.",Lección 7 de T-0: texto del cartel. En Unity: TutorialStep T0_L07 | Unity: TutorialStep T0_Lxx
 tutorial.l08.title,Agárrate,Grab on,Lección 8 de T-0: título del cartel. En Unity: TutorialStep T0_L08 | Unity: TutorialStep T0_Lxx
-tutorial.l08.text,Agárrate fuerte mientras el chorro empuja.,Hold tight while the jet pushes you.,Lección 8 de T-0: texto del cartel. En Unity: TutorialStep T0_L08 | Unity: TutorialStep T0_Lxx
+tutorial.l08.text,Mantén la tecla 3 segundos mientras el chorro empuja.,Hold the key for 3 seconds while the jet pushes.,Lección 8 de T-0: texto del cartel. En Unity: TutorialStep T0_L08 | Unity: TutorialStep T0_Lxx
 tutorial.l09.title,Pedo cargado,Charged fart,Lección 9 de T-0: título del cartel. En Unity: TutorialStep T0_L09 | Unity: TutorialStep T0_Lxx
-tutorial.l09.text,Aguanta y suelta un pedo cargado para subir el tobogán.,Charge up and release a big fart to climb the slide.,Lección 9 de T-0: texto del cartel. En Unity: TutorialStep T0_L09 | Unity: TutorialStep T0_Lxx
+tutorial.l09.text,Mantén las dos teclas 1 segundo en la rampa y suelta para saltar.,"Hold both keys for 1 second on the ramp, then release to jump.",Lección 9 de T-0: texto del cartel. En Unity: TutorialStep T0_L09 | Unity: TutorialStep T0_Lxx
 tutorial.l10.title,¡SÚPER PEDO!,SUPER FART!,Lección 10 de T-0: título del cartel. En Unity: TutorialStep T0_L10 | Unity: TutorialStep T0_Lxx
-tutorial.l10.text,El medidor está lleno: ¡todos a la vez para saltar el muro!,The meter is full: all together to jump the wall!,Lección 10 de T-0: texto del cartel. En Unity: TutorialStep T0_L10 | Unity: TutorialStep T0_Lxx
+tutorial.l10.text,El medidor está lleno: pulsa la tecla para saltar el muro.,The meter is full: press the key to jump the wall.,Lección 10 de T-0: texto del cartel. En Unity: TutorialStep T0_L10 | Unity: TutorialStep T0_Lxx
 tutorial.step_done,¡Bien hecho!,Nice one!,Opcional: aviso al cumplir una lección (suena 'checkpoint')
 tutorial.press,Pulsa {0},Press {0},Opcional: texto junto al icono del botón ({0} = nombre si no hay icono)
 ctrl.title,Controles,Controls,Pantalla de controles / Opciones
@@ -811,6 +811,8 @@ input.join_both,"A / Cruz (mando) o Espacio (teclado)","A / Cross (gamepad) or S
 select.step.join,"1. Pulsa {0} para unirte","1. Press {0} to join","PV-79"
 select.step.join_more,"1. Conecta otro mando para unirte","1. Connect another gamepad to join","PV-79"
 select.step.choose,"2. Elige tu animal con ← / →. Confirma con {0}","2. Choose with ← / →. Confirm with {0}","PV-79"
+select.step.choose_keyboard,"2. Elige con A/D o flechas. Confirma con {0}","2. Choose with A/D or arrows. Confirm with {0}","PV-82"
+select.step.choose_gamepad,"2. Elige con stick izq. o cruceta. Confirma con {0}","2. Choose with the left stick or D-pad. Confirm with {0}","PV-82"
 select.step.crew,"3. Añade bots o espera a tus amigos","3. Add bots or wait for friends","PV-79"
 select.step.start,"4. Pulsa Empezar","4. Select Start game","PV-79"
 select.step.start_gamepad,"4. Pulsa Empezar o Start","4. Select Start game or press Start","PV-79"
@@ -837,13 +839,13 @@ help.controls.header.action,"Acción","Action","PV-79"
 help.controls.header.keyboard,"Teclado","Keyboard","PV-79"
 help.controls.header.gamepad,"Mando (Xbox / PlayStation)","Gamepad (Xbox / PlayStation)","PV-79"
 help.controls.seat.action,"Moverte por el borde","Move along the edge","PV-79"
-help.controls.seat.keyboard,"A / D","A / D","PV-79"
+help.controls.seat.keyboard,"A / D o ← / →","A / D or ← / →","PV-82"
 help.controls.seat.gamepad,"Stick izquierdo","Left stick","PV-79"
 help.controls.aim.action,"Apuntar el pedo","Aim your fart","PV-79"
 help.controls.aim.keyboard,"Q / E","Q / E","PV-79"
 help.controls.aim.gamepad,"Stick derecho","Right stick","PV-79"
 help.controls.fart.action,"Pedo (toque o ráfaga)","Fart (tap or blast)","PV-79"
-help.controls.fart.keyboard,"Espacio","Space","PV-79"
+help.controls.fart.keyboard,"Espacio · W/↑ avanza · S/↓ retrocede","Space · W/↑ forward · S/↓ reverse","Controles de balsa"
 help.controls.fart.gamepad,"RT / R2","RT / R2","PV-79"
 help.controls.charge.action,"Cargar el pedo","Charge your fart","PV-79"
 help.controls.charge.keyboard,"Shift izq. + Espacio","Left Shift + Space","PV-79"
@@ -855,7 +857,7 @@ help.controls.grab.action,"Agarrarte","Grab on","PV-79"
 help.controls.grab.keyboard,"Ctrl izquierdo","Left Ctrl","PV-79"
 help.controls.grab.gamepad,"B / Círculo","B / Circle","PV-79"
 help.controls.jump.action,"Nadar y subir a la balsa","Swim and climb aboard","PV-79"
-help.controls.jump.keyboard,"WASD + C","WASD + C","PV-79"
+help.controls.jump.keyboard,"WASD o flechas + C","WASD or arrows + C","PV-82"
 help.controls.jump.gamepad,"Stick izq. + A / Cruz","Left stick + A / Cross","PV-79"
 help.controls.super.action,"Súper Pedo","Super Fart","PV-79"
 help.controls.super.keyboard,"R","R","PV-79"
@@ -866,3 +868,32 @@ help.controls.ping.gamepad,"Cruceta","D-pad","PV-79"
 help.controls.pause.action,"Pausa","Pause","PV-79"
 help.controls.pause.keyboard,"Esc","Esc","PV-79"
 help.controls.pause.gamepad,"Start / Options","Start / Options","PV-79"
+gameplay.controls,"Mover: {0}  ·  Empuje: {1}  ·  Súper Pedo: {2}  ·  Pausa: {3}","Move: {0}  ·  Thrust: {1}  ·  Super Fart: {2}  ·  Pause: {3}","PV-82"
+gameplay.ability,"J{0}  {1}: {2}","P{0}  {1}: {2}","PV-82"
+gameplay.cooling," (recargando)"," (recharging)","PV-82"
+gameplay.move.keyboard,"WASD o flechas","WASD or arrows","PV-82"
+gameplay.move.pad,"stick izq.","left stick","PV-82"
+gameplay.move.dual,"stick de cada lado","stick on each side","PV-82"
+gameplay.triangle,"Triángulo","Triangle","PV-82"
+gameplay.dual.ps,"Cuadrado","Square","PV-82"
+gameplay.dual.xbox,"X","X","PV-82"
+gameplay.tip.W1-1,"Mover: {0}. Usa la tecla junto al nombre de tu habilidad.","Move: {0}. Press the button next to your ability name.","PV-82"
+gameplay.tip.W1-2,"Empuje: {1}  ·  Súper Pedo: {2} cuando se llene el medidor.","Thrust: {1}  ·  Super Fart: {2} when the meter is full.","PV-82"
+gameplay.tip.W1-3,"Recoge mangos y pasa los checkpoints.","Collect mangoes and pass through checkpoints.","PV-82"
+gameplay.tip.steer,"Muévete con {0}, apunta con el stick derecho y empuja con {1}.","Move with {0}, aim with the right stick and thrust with {1}.","Pistas durante la carrera"
+gameplay.tip.steer.keyboard,"↑/W avanza · ↓/S retrocede · ←/→ cambia de asiento · Q/E apunta.","↑/W forward · ↓/S reverse · ←/→ change seats · Q/E aim.","Pistas durante la carrera"
+gameplay.tip.skill,"Mira el botón junto al nombre de tu habilidad. Si está recargando, espera un momento.","Check the button next to your ability. If it's recharging, wait a moment.","Pistas durante la carrera"
+tutorial.step,Paso {0} de {1},Step {0} of {1},PV-83: contador del cartel del tutorial
+tutorial.goal,Meta: llega al final de la pista,Goal: reach the end of the track,PV-83: banner fijo del tutorial
+tutorial.final.title,Llega a la meta,Reach the finish,PV-83: último paso del tutorial
+tutorial.final.text,Sigue la corriente hasta el final de la pista.,Follow the current to the end of the track.,PV-83: último paso del tutorial
+tutorial.sync_hint,"Si todos empujan casi a la vez, la balsa avanza el doble.","If everyone pushes at almost the same time, the raft goes twice as far.",PV-83: explicación de SYNC
+tutorial.crew.bots,Los bots te ayudan: empujan contigo cuando tú empujas.,The bots help you: they push when you push.,PV-83: solo con bots
+tutorial.crew.humans,Cada jugador empuja con su tecla o botón.,Each player pushes with their own key or button.,PV-83: varios humanos
+gameplay.push.keyboard,↑/W (o {0}),↑/W (or {0}),PV-83: tecla que avanza en teclado
+gameplay.tip.coop,Cada jugador empuja con su tecla o botón. ¡Coordínense para el SYNC!,Each player pushes with their own key or button. Coordinate for the SYNC!,PV-83: aviso al empezar con varios jugadores
+gameplay.tip.online,Carrera online: empujas con {1} y te mueves con {0}. ¡Coordínense para el SYNC!,Online race: push with {1} and move with {0}. Coordinate for the SYNC!,PV-83: aviso al empezar una carrera online
+online.guide.entry,"Crea una sala y comparte el código, o escribe el código que te dio el anfitrión.","Create a room and share the code, or enter the code the host gave you.",PV-83: sala online sin unirse
+online.guide.join,Escribe el código que te dio el anfitrión.,Enter the code the host gave you.,PV-83: sala online (invitado)
+online.guide.host,"1. Comparte este código con tus amigos  2. Espera a que se unan ({0}/{1})  3. Si faltan, juegan bots  4. Pulsa Iniciar partida",1. Share this code with your friends  2. Wait for them to join ({0}/{1})  3. Bots fill empty spots  4. Press Start game,PV-83: pasos del anfitrión
+online.guide.guest,Esperando al anfitrión… ({0}/{1} jugadores) Elige tu personaje: el anfitrión elige el nivel y pulsa Iniciar partida.,Waiting for the host… ({0}/{1} players) Choose your character: the host picks the level and presses Start game.,PV-83: invitado dentro de la sala

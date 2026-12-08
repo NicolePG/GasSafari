@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: T0_L03
   m_EditorClassIdentifier: 
   textKey: tutorial.l03
-  title: Apunta para girar
-  text: Apunta el pedo y rodea la boya por las tres marcas.
+  title: "Gira la balsa"
+  text: "Apunta el pedo y pasa por las tres marcas de la boya."
   action: 2
   condition: 2
   amount: 0

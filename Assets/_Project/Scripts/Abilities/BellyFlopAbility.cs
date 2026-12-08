@@ -28,7 +28,7 @@ namespace GasSafari.Abilities
 
             var direction = context.Flow.CurrentDirection;
             if (direction.sqrMagnitude > 0f)
-                raft.ApplyThrust(direction * currentImpulse, raft.Body.worldCenterOfMass, ForceMode.Impulse);
+                raft.ApplyAbilityImpulse(direction * currentImpulse, raft.Body.worldCenterOfMass);
         }
     }
 }

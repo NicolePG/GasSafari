@@ -30,12 +30,21 @@ namespace GasSafari.Raft
         {
             if (flow == null)
                 flow = FindFirstObjectByType<FlowSpline>();
+            ConfigureChannelBounds();
         }
 
         public void SetFlow(FlowSpline newFlow)
         {
             flow = newFlow;
             flowHint = 0;
+            ConfigureChannelBounds();
+        }
+
+        private void ConfigureChannelBounds()
+        {
+            var manager = LevelManager.Current;
+            var data = manager != null && flow != null && manager.gameObject.scene == flow.gameObject.scene ? manager.Data : null;
+            raft.SetChannelBounds(flow, data);
         }
 
         private void FixedUpdate()

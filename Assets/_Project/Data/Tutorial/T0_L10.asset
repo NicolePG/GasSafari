@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: T0_L10
   m_EditorClassIdentifier: 
   textKey: tutorial.l10
-  title: "\xA1S\xDAPER PEDO!"
-  text: "El medidor est\xE1 lleno: \xA1todos a la vez para saltar el muro!"
+  title: "¡SÚPER PEDO!"
+  text: "El medidor está lleno: pulsa la tecla para saltar el muro."
   action: 7
   condition: 9
   amount: 0

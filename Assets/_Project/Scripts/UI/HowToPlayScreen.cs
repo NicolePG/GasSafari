@@ -19,9 +19,31 @@ namespace GasSafari.UI
         };
 
         private Button back;
+        private LocalizedText runControls;
+        private LocalizedText runAbilities;
         public override Selectable FirstSelected => back;
 
-        public override void OnShow() => App.Select(back);
+        public override void OnShow()
+        {
+            App.Select(back);
+            RefreshRunControls();
+        }
+
+        private void OnEnable() => Core.Localization.Changed += RefreshRunControls;
+        private void OnDisable() => Core.Localization.Changed -= RefreshRunControls;
+
+        private void RefreshRunControls()
+        {
+            if (runControls == null)
+                return;
+            var player = GameplayControlHints.FirstLocal();
+            if (player == null)
+                return;
+            runControls.SetLiteral(GameplayControlHints.Legend(player));
+            var names = new System.Text.StringBuilder();
+            GameplayControlHints.AppendAbilities(names);
+            runAbilities.SetLiteral(names.ToString());
+        }
 
         protected override void Build()
         {
@@ -29,7 +51,15 @@ namespace GasSafari.UI
             UiFactory.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1620f, 990f), Vector2.zero);
             var body = panel.transform;
             Label(body, "Title", "help.title", 64f, UiFactory.Gold, 55f, 28f, 1510f, 80f).Outlined();
-            Label(body, "Goal", "help.goal", 32f, UiFactory.Cream, 75f, 109f, 1470f, 70f);
+            if (Level.LevelManager.Current != null && GameplayControlHints.FirstLocal() != null)
+            {
+                runControls = Label(body, "RunControls", null, 29f, UiFactory.Cream, 75f, 105f, 1470f, 37f);
+                runAbilities = Label(body, "RunAbilities", null, 24f, UiFactory.Gold, 75f, 143f, 1470f, 36f);
+            }
+            else
+            {
+                Label(body, "Goal", "help.goal", 32f, UiFactory.Cream, 75f, 109f, 1470f, 70f);
+            }
 
             var table = UiFactory.Rect("Controls", body);
             UiFactory.Place(table, new Vector2(0f, 1f), new Vector2(1470f, 470f), new Vector2(75f, -186f));

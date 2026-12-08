@@ -44,6 +44,10 @@ namespace GasSafari.Level
             return HasBaseLevel;
         }
 
+        // Consulta la malla del cauce, sin extender el nivel base fuera de sus bordes.
+        internal static bool HasChannelWater(Vector3 point) =>
+            Probe(point + Vector3.up * PROBE_UP, PROBE_UP + 8f, out _);
+
         private static bool Probe(Vector3 origin, float distance, out float height)
         {
             if (Physics.Raycast(origin, Vector3.down, out var hit, distance, GameLayers.WaterMask, QueryTriggerInteraction.Collide))

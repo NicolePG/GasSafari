@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: T0_L04
   m_EditorClassIdentifier: 
   textKey: tutorial.l04
-  title: "R\xE1faga"
-  text: "Mant\xE9n el pedo para una r\xE1faga larga y cruza la piscina."
+  title: "Ráfaga"
+  text: "Mantén pulsada la tecla 1 segundo para cruzar la piscina."
   action: 3
   condition: 3
   amount: 1

@@ -41,7 +41,7 @@ namespace GasSafari.Progression
             GameSettings.Apply(Data.settings);
         }
 
-        public void Save() => system.Save(Data);
+        public bool Save() => system.Save(Data);
 
         public int BestStars(string levelId)
         {

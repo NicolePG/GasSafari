@@ -304,7 +304,8 @@ namespace GasSafari.UI
 
         private void CountErrors(string message, string stack, LogType type)
         {
-            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert ||
+                (type == LogType.Warning && message.StartsWith("No se pudo guardar")))
                 errors++;
         }
     }

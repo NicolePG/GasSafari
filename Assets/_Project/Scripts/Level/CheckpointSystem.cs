@@ -323,6 +323,7 @@ namespace GasSafari.Level
         {
             RespawnPose(racer, out var position, out var rotation);
             var body = racer.Raft.Body;
+            racer.Raft.ResetProtectedMotion();
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.position = position;

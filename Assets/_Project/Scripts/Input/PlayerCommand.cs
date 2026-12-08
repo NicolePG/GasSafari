@@ -10,6 +10,7 @@ namespace GasSafari.Input
         public float SeatMove;
         public float Aim;
         public bool FartHeld, HoldHeld, AbilityHeld, GrabHeld, SuperHeld;
+        public bool DriveWithMove;
         public byte FartPresses, AbilityPresses, JumpPresses;
         public PingType Ping;
         public Vector2 Swim;
@@ -34,6 +35,7 @@ namespace GasSafari.Input
             serializer.SerializeValue(ref JumpPresses);
             serializer.SerializeValue(ref Ping);
             serializer.SerializeValue(ref Swim);
+            serializer.SerializeValue(ref DriveWithMove);
         }
     }
 }

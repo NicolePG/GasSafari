@@ -24,6 +24,9 @@ namespace GasSafari.VFX
         private Vector3 headPosition;
         private float puffTime = -1f;
         private float megaTime = -1f;
+        private float pressAge;
+        // PV-83: aplastado de anticipación al pulsar, antes de que el toque salga al soltar.
+        private const float PRESS_SQUASH_TIME = 0.06f;
 
         private void Awake()
         {
@@ -84,6 +87,10 @@ namespace GasSafari.VFX
         {
             float scaleY = 1f;
             var offset = Vector3.zero;
+
+            pressAge = thruster.IsPressing ? pressAge + dt : 0f;
+            if (thruster.IsPressing && puffTime < 0f)
+                scaleY = Mathf.Lerp(1f, config.puffSquash, Mathf.Clamp01(pressAge / PRESS_SQUASH_TIME));
 
             if (puffTime >= 0f)
             {

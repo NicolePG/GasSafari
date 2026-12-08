@@ -58,6 +58,7 @@ namespace GasSafari.Abilities
             if (!Ability.CanActivate(context))
                 return false;
 
+            context.Raft?.ProtectAbilityMotion(0.8f);
             Ability.Activate(context);
             cooldown.Start(Ability.cooldown);
             Services.Audio.Play(Ability.sound, transform.position);

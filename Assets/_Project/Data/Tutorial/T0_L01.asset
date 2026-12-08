@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: T0_L01
   m_EditorClassIdentifier: 
   textKey: tutorial.l01
-  title: "T\xEDrate un pedo"
-  text: Un toque mueve la balsa hacia el lado contrario.
+  title: "Empuja la balsa"
+  text: "Pulsa la tecla de abajo para tirarte un pedo y avanzar."
   action: 0
   condition: 0
   amount: 0

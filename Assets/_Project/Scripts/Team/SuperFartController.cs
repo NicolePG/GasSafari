@@ -132,8 +132,7 @@ namespace GasSafari.Team
             forward.y = 0f;
             forward.Normalize();
             var target = (forward * balance.superFartForward + Vector3.up * balance.superFartUp) * power;
-            var body = raft.Body;
-            raft.ApplyThrust(target - body.velocity, body.worldCenterOfMass, ForceMode.VelocityChange);
+            raft.LaunchWithWaterGuard(target);
 
             Services.TimeController.SlowMotion(balance.superFartSlowMoScale, balance.superFartSlowMoDuration);
             GameEvents.RaiseSuperFart(power);

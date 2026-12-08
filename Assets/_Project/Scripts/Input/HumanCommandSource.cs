@@ -9,6 +9,7 @@ namespace GasSafari.Input
         private const float PING_THRESHOLD = 0.5f;
 
         private InputAction move, aim, fart, hold, ability, grab, superLeft, superRight, ping, jump;
+        private PlayerInput playerInput;
         private byte fartPresses, abilityPresses, jumpPresses;
         // Opción "Pulsar" de Aguantar y Agarrarse: se alterna con cada pulsación.
         private bool holdToggled, grabToggled;
@@ -32,14 +33,16 @@ namespace GasSafari.Input
                     AbilityPresses = abilityPresses,
                     JumpPresses = jumpPresses,
                     Ping = ToPing(ping.ReadValue<Vector2>()),
-                    Swim = moveValue
+                    Swim = moveValue,
+                    DriveWithMove = playerInput.currentControlScheme == "Keyboard"
                 });
             }
         }
 
         private void Awake()
         {
-            var map = GetComponent<PlayerInput>().actions.FindActionMap("Player", true);
+            playerInput = GetComponent<PlayerInput>();
+            var map = playerInput.actions.FindActionMap("Player", true);
             move = map.FindAction("Move", true);
             aim = map.FindAction("Aim", true);
             fart = map.FindAction("Fart", true);

@@ -76,6 +76,9 @@ namespace GasSafari.UI
                 level.StateChanged += OnStateChanged;
             }
             BuildPlayers(level);
+            gameObject.AddComponent<GameplayControlHints>().Bind(level);
+            if (level.State == LevelState.Intro || level.State == LevelState.Countdown)
+                LevelIntroBanner.Show(transform, level.Data);
 
             level.CountdownTick += OnCountdownTick;
             GameEvents.OnSync += OnSync;

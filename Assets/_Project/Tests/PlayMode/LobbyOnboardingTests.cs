@@ -23,6 +23,7 @@ namespace GasSafari.Tests
     {
         private Keyboard keyboard;
         private Gamepad pad;
+        public static readonly int[] Heights = { 1080, 1200 };
 
         [UnityTearDown]
         public IEnumerator RemoveDevices()
@@ -45,6 +46,106 @@ namespace GasSafari.Tests
 
         [UnityTest]
         public IEnumerator KeyboardSolo_At16By10() => SoloWithKeyboard(1200);
+
+        [UnityTest]
+        public IEnumerator W1_1_ShowsKeyboardControls([ValueSource(nameof(Heights))] int height) =>
+            CaptureGameplayControls(height, false);
+
+        [UnityTest]
+        public IEnumerator W1_1_ShowsGamepadControls([ValueSource(nameof(Heights))] int height) =>
+            CaptureGameplayControls(height, true);
+
+        [UnityTest]
+        public IEnumerator W1_1_KeyboardRemindersPauseAndRepeat() => CaptureGameplayControls(1080, false, false);
+
+        private IEnumerator CaptureGameplayControls(int height, bool gamepad, bool capture = true)
+        {
+            SetGameViewSize(height);
+            yield return LoadTitleScene();
+            Localization.Set(Localization.SPANISH);
+            Data.settings.tips = true;
+            Data.settings.seenLevelControlTips = 0;
+            Data.seenStoryMoments.Add(StoryMoments.Intro);
+            Give("T-0", 1);
+            Services.Session.ModeId = ProgressionRules.MODE_STORY;
+            Services.Session.RunMode = ProgressionRules.MODE_STORY;
+            Services.InputHub.EnableJoining();
+            if (gamepad)
+            {
+                pad = InputSystem.AddDevice<Gamepad>();
+                yield return PadPress(GamepadButton.South);
+            }
+            else
+            {
+                keyboard = InputSystem.AddDevice<Keyboard>();
+                yield return KeyPress(Key.Space);
+            }
+            Assert.AreEqual(1, Services.Session.Players.Count);
+            var characters = GameCatalog.Instance.characters;
+            Services.Session.Players[0].Character = characters[0];
+            for (int i = 1; i < 4; i++)
+                Services.Session.AddPlayer(new PlayerSlot(i, Color.white, null, null) { Character = characters[i], IsBot = true });
+            Services.InputHub.DisableJoining();
+            SceneLoader.LoadLevel(GameCatalog.Instance.FindLevel("W1-1"));
+
+            float deadline = Time.realtimeSinceStartup + 25f;
+            while ((SceneLoader.IsLoading || LevelManager.Current == null) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            var level = LevelManager.Current;
+            Assert.IsNotNull(level);
+            level.SkipIntro();
+            while (level.State != LevelState.Running && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.AreEqual(LevelState.Running, level.State);
+            var hints = Object.FindFirstObjectByType<GameplayControlHints>();
+            Assert.IsNotNull(hints);
+            var legend = hints.transform.Find("GameplayControls/Controls").GetComponent<LocalizedText>();
+            var ability = hints.transform.Find("GameplayControls/Abilities").GetComponent<LocalizedText>();
+            StringAssert.Contains(gamepad ? "stick izq." : "WASD o flechas", legend.Label.text);
+            // PV-83: la leyenda muestra la tecla que de verdad avanza la balsa.
+            StringAssert.Contains(gamepad ? "Empuje: RT" : "Empuje: ↑/W (o Espacio)", legend.Label.text);
+            StringAssert.Contains(gamepad ? "Y:" : "F:", ability.Label.text);
+            StringAssert.Contains(LocalizedText.Table.Get(characters[0].KeyBase + ".ability_name"), ability.Label.text);
+            Assert.AreEqual(0, Data.settings.seenLevelControlTips);
+            if (capture)
+                yield return Capture(gamepad ? "W1-1-mando" : "W1-1-teclado", height == 1080 ? "16x9" : "16x10", height, "PV-82");
+            float tipDeadline = Time.realtimeSinceStartup + 8f;
+            while (Data.settings.seenLevelControlTips == 0 && Time.realtimeSinceStartup < tipDeadline)
+                yield return null;
+            Assert.AreEqual(1, Data.settings.seenLevelControlTips);
+            StringAssert.Contains("habilidad", legend.Label.text);
+            if (!capture)
+            {
+                const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                var remaining = typeof(GameplayControlHints).GetField("remaining", Fields);
+                var reminder = typeof(GameplayControlHints).GetField("reminderIn", Fields);
+                remaining.SetValue(hints, 0f);
+                yield return null;
+                Assert.IsFalse(legend.transform.parent.gameObject.activeSelf);
+
+                reminder.SetValue(hints, 0f);
+                level.SetPaused(true);
+                yield return null;
+                Assert.IsFalse(legend.transform.parent.gameObject.activeSelf);
+                level.SetPaused(false);
+                yield return null;
+                Assert.IsTrue(legend.transform.parent.gameObject.activeSelf);
+                StringAssert.Contains("↑/W avanza", legend.Label.text);
+                Assert.Greater((float)remaining.GetValue(hints), 9f, "la pista debe durar 10 segundos");
+
+                remaining.SetValue(hints, 0f);
+                yield return null;
+                Data.settings.tips = false;
+                reminder.SetValue(hints, 0f);
+                yield return null;
+                Assert.IsFalse(legend.transform.parent.gameObject.activeSelf);
+                Data.settings.tips = true;
+                yield return null;
+                StringAssert.Contains("Súper Pedo", legend.Label.text);
+            }
+            yield return SceneManager.LoadSceneAsync(SceneLoader.MENU_SCENE);
+            App = MenuApp.Current;
+        }
 
         private IEnumerator SoloWithKeyboard(int height)
         {
@@ -211,7 +312,7 @@ namespace GasSafari.Tests
 #endif
         }
 
-        private static IEnumerator Capture(string name, string ratio, int height)
+        private static IEnumerator Capture(string name, string ratio, int height, string revision = "PV-79")
         {
 #if UNITY_EDITOR
             if (Application.isBatchMode)
@@ -221,9 +322,9 @@ namespace GasSafari.Tests
             try
             {
                 Assert.AreEqual(new Vector2Int(1920, height), new Vector2Int(texture.width, texture.height));
-                const string directory = "Screenshots/PV-79";
+                string directory = "Screenshots/" + revision;
                 Directory.CreateDirectory(directory);
-                File.WriteAllBytes(Path.Combine(directory, $"PV-79-{name}-{ratio}.png"), texture.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(directory, $"{revision}-{name}-{ratio}.png"), texture.EncodeToPNG());
             }
             finally
             {

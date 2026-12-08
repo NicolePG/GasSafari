@@ -32,14 +32,21 @@ namespace GasSafari.Characters
             return sync != null ? sync.Register(member, type, baseImpulse, SyncDelay?.Invoke() ?? 0f) : 1f;
         }
 
-        public void Push(Vector3 direction, float magnitude, ForceMode mode)
+        public void Push(Vector3 direction, float magnitude, ForceMode mode, bool centered = false)
         {
             Refresh();
             var raft = seat.Raft.Controller;
             float factor = Multiplier * (raft.Buoyancy.IsAirborne ? balance.airControlFactor : 1f);
             if (effects != null)
                 factor *= effects.FartForceMultiplier * effects.FartSign;
-            raft.ApplyThrust(direction * (magnitude * factor), raft.SeatThrustPoint(seat.WorldPoint), mode);
+            var force = direction * (magnitude * factor);
+            if (centered)
+            {
+                var impulse = mode == ForceMode.Force ? force * Time.fixedDeltaTime : force;
+                raft.ApplyAbilityImpulse(impulse, raft.Body.worldCenterOfMass);
+                return;
+            }
+            raft.ApplyThrust(force, raft.SeatThrustPoint(seat.WorldPoint), mode);
         }
 
         private void Refresh()

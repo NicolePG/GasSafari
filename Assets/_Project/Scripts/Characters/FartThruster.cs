@@ -22,10 +22,14 @@ namespace GasSafari.Characters
         private float coughTimer;
         // Tras recuperar CanFart con el botón aún pulsado, no empezar una ráfaga hasta soltarlo.
         private bool waitForRelease;
+        private bool drivePress;
+        private bool centeredThrust;
         public FartDelivery Delivery { get; private set; }
         private BlastBonus blastBonus;
 
         public bool IsBlasting { get; private set; }
+        // Botón de pedo pulsado que aún no es ráfaga (el toque sale al soltar): FartJuice lo anticipa al instante.
+        public bool IsPressing => pressing && !IsBlasting;
         public bool IsCoughing => coughTimer > 0f;
         // La máquina de estados lo apaga mientras carga, se agarra o está fuera de la balsa.
         public bool CanFart { get; set; } = true;
@@ -64,7 +68,10 @@ namespace GasSafari.Characters
                 return;
             }
 
-            UpdateAim(cmd.Aim);
+            float drive = cmd.DriveWithMove && !cmd.FartHeld && newPresses == 0 ? cmd.Swim.y : 0f;
+            centeredThrust = Mathf.Abs(drive) > 0.1f && !cmd.HoldHeld;
+            bool held = cmd.FartHeld || centeredThrust;
+            UpdateAim(cmd.Aim, centeredThrust ? drive : 0f);
 
             if (coughTimer > 0f)
             {
@@ -80,16 +87,19 @@ namespace GasSafari.Characters
             }
             if (waitForRelease)
             {
-                waitForRelease = cmd.FartHeld;
+                waitForRelease = held;
                 return;
             }
 
             if (!pressing)
             {
-                if (cmd.FartHeld)
+                if (held)
                 {
                     pressing = true;
                     pressTime = 0f;
+                    drivePress = centeredThrust;
+                    if (drivePress)
+                        StartBlast();
                 }
                 else if (newPresses > 0)
                 {
@@ -103,10 +113,10 @@ namespace GasSafari.Characters
             if (!IsBlasting && pressTime >= balance.puffMaxPressTime)
                 StartBlast();
 
-            if (cmd.FartHeld)
+            if (held)
                 return;
 
-            bool wasBlasting = IsBlasting;
+            bool wasBlasting = IsBlasting || drivePress;
             CancelPress();
             if (!wasBlasting)
                 Puff();
@@ -133,7 +143,7 @@ namespace GasSafari.Characters
             }
 
             float multiplier = blastBonus.Consume(Time.fixedDeltaTime);
-            Delivery.Push(ThrustDirection, avatar.Character.blastForce * multiplier * (used / needed), ForceMode.Force);
+            Delivery.Push(ThrustDirection, avatar.Character.blastForce * multiplier * (used / needed), ForceMode.Force, centeredThrust);
         }
 
         // Un grupo de sync creció después de este pedo.
@@ -147,15 +157,18 @@ namespace GasSafari.Characters
                     blastBonus.Start(to, balance.syncBlastBonusTime);
                 return;
             }
-            Delivery.Push(ThrustDirection, (to - from) * baseImpulse, ForceMode.Impulse);
+            Delivery.Push(ThrustDirection, (to - from) * baseImpulse, ForceMode.Impulse, centeredThrust);
         }
 
-        private void UpdateAim(float aim)
+        private void UpdateAim(float aim, float drive)
         {
             // Aim positivo gira la balsa a la derecha desde cualquier asiento.
             float yaw = -Mathf.Clamp(aim, -1f, 1f) * balance.maxAimAngle;
             seat.AimOffset = yaw;
-            ThrustDirection = Quaternion.AngleAxis(yaw, Vector3.up) * seat.InwardDirection;
+            var direction = seat.InwardDirection;
+            if (drive != 0f)
+                direction = Vector3.ProjectOnPlane(seat.Raft.transform.forward, Vector3.up).normalized * Mathf.Sign(drive);
+            ThrustDirection = Quaternion.AngleAxis(yaw, Vector3.up) * direction;
         }
 
         // Pedo instantáneo (toque o cargado). Sin gas suficiente, tose.
@@ -209,6 +222,7 @@ namespace GasSafari.Characters
         private void CancelPress()
         {
             pressing = false;
+            drivePress = false;
             IsBlasting = false;
             blastBonus.Clear();
         }

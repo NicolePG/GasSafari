@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GasSafari.Core;
+using GasSafari.Level;
 using UnityEngine;
 
 namespace GasSafari.Raft
@@ -21,6 +22,7 @@ namespace GasSafari.Raft
 
         private readonly List<WeightPoint> weights = new List<WeightPoint>();
         private Rigidbody rb;
+        private RaftAbilityMotion abilityMotion;
         private float radiusOverride;
 
         // Balsas activas (una, o varias en Carrera por Equipos): las leen los avisos por cercanía de los obstáculos.
@@ -42,6 +44,7 @@ namespace GasSafari.Raft
         {
             rb = GetComponent<Rigidbody>();
             Buoyancy = GetComponent<RaftBuoyancy>();
+            abilityMotion = new RaftAbilityMotion(rb, Buoyancy);
             Effects = GetComponent<RaftEffects>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
@@ -50,12 +53,34 @@ namespace GasSafari.Raft
         }
 
         private void OnEnable() => ActiveRafts.Add(this);
-        private void OnDisable() => ActiveRafts.Remove(this);
+        private void OnDisable()
+        {
+            ActiveRafts.Remove(this);
+            abilityMotion.Reset();
+        }
 
         public void ApplyThrust(Vector3 force, Vector3 point, ForceMode mode)
         {
             rb.AddForceAtPosition(force, point, mode);
             ThrustApplied?.Invoke(force, point, mode);
+        }
+
+        internal void ProtectAbilityMotion(float duration) => abilityMotion.Protect(duration);
+
+        internal void ApplyAbilityImpulse(Vector3 impulse, Vector3 point) => abilityMotion.Queue(impulse, point);
+
+        internal void LaunchWithWaterGuard(Vector3 velocity)
+        {
+            abilityMotion.QueueLaunch(velocity);
+            ThrustApplied?.Invoke(velocity - rb.velocity, rb.worldCenterOfMass, ForceMode.VelocityChange);
+        }
+
+        internal void ResetProtectedMotion() => abilityMotion.Reset();
+
+        internal void SetChannelBounds(FlowSpline flow, LevelData level)
+        {
+            abilityMotion.Channel = flow != null && level != null && level.RaftBanksNarrowWidth > 0f
+                ? new RaftChannelBounds(flow, level, Radius) : null;
         }
 
         // Punto de empuje de un pedo: el asiento proyectado en el plano horizontal del centro de masa.
@@ -100,6 +125,7 @@ namespace GasSafari.Raft
 
         private void FixedUpdate()
         {
+            abilityMotion.Tick(Time.fixedDeltaTime, balance.maxWaterSpeed);
             // En el aire el peso de los animales cae junto con la balsa: no hay par que inclinarla
             // (si no, una balsa con todos en la popa giraba en cada salto y caía de proa).
             float tilt = Physics.gravity.magnitude * balance.seatTiltFactor * WeightTiltScale;

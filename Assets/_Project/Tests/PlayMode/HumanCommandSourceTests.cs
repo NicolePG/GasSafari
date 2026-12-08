@@ -59,6 +59,24 @@ namespace GasSafari.Tests
         }
 
         [UnityTest]
+        public IEnumerator Keyboard_ArrowsAndWasdCanBeMixed()
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.LeftArrow, Key.Q, Key.F, Key.LeftShift));
+            yield return null;
+            var cmd = source.Current;
+            Assert.AreEqual(new Vector2(-1f, 1f), cmd.Swim);
+            Assert.IsTrue(cmd.DriveWithMove);
+            Assert.AreEqual(-1f, cmd.SeatMove);
+            Assert.AreEqual(-1f, cmd.Aim, 0.001f);
+            Assert.IsTrue(cmd.HoldHeld);
+            Assert.AreEqual(1, cmd.AbilityPresses);
+
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.DownArrow, Key.D));
+            yield return null;
+            Assert.AreEqual(new Vector2(1f, -1f), source.Current.Swim);
+        }
+
+        [UnityTest]
         public IEnumerator Presses_AreCountedPerPress()
         {
             for (int i = 0; i < 3; i++)

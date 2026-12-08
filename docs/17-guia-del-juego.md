@@ -225,7 +225,7 @@ La **sincronía** (sync) se calcula en el anfitrión con la hora de recepción m
 - **Solo el anfitrión guarda** progreso, estrellas, récords, mangos y premios de Historia. Los invitados ven el mismo resultado pero no lo guardan.
 - La sesión usa la **dificultad del anfitrión**. Los reinicios desde la pausa están desactivados y la pausa no detiene el juego (solo abre el menú en esa ventana). Las viñetas de historia se omiten.
 - **Límite:** 4 jugadores por sala (el anfitrión y 3 conexiones de Relay). **Carrera por Equipos online es 2 vs 2** con la misma sala; cada ventana ve solo la cámara de su balsa, sin pantalla dividida.
-- **Qué se necesita:** Internet en todas las computadoras (para Authentication, Lobby y Relay de Unity), el **mismo build** en todas (el protocolo de sala es la versión 5; versiones distintas no se entienden) y que el proyecto siga vinculado a Unity Gaming Services. No hace falta abrir puertos.
+- **Qué se necesita:** Internet en todas las computadoras para Authentication, Lobby y Relay de Unity, el **mismo build** en todas (protocolo 6) y que el proyecto siga vinculado a Unity Gaming Services. Relay se encarga de la conexión entre jugadores.
 
 ### Diagrama
 

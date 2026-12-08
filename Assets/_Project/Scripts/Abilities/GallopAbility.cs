@@ -18,7 +18,8 @@ namespace GasSafari.Abilities
         public override void Activate(AbilityContext context)
         {
             var push = context.Thruster.ThrustDirection * impulse;
-            context.Raft.ApplyThrust(push, context.Raft.SeatThrustPoint(context.Seat.WorldPoint), ForceMode.Impulse);
+            context.Raft.ApplyAbilityImpulse(push, context.Raft.SeatThrustPoint(context.Seat.WorldPoint));
+            context.Raft.ProtectAbilityMotion(duration);
             context.Effects.ScaleWaterDrag(waterDragMultiplier, duration);
             PlayWake(context.Raft);
         }

@@ -77,6 +77,21 @@ namespace GasSafari.Tests
             Assert.IsTrue(barrier.IsOpen);
         }
 
+        // PV-83: en teclado W/↑ es la tecla que avanza (ráfaga centrada); también cumple el paso 1.
+        [UnityTest]
+        public IEnumerator KeyboardDrive_CompletesLesson1()
+        {
+            var input = rig.AddAvatar(180f);
+            yield return null;
+            var lesson = MakeLesson(TutorialCondition.Puff, 0f, out var barrier, new[] { input.GetComponent<PlayerAvatar>() });
+            input.Command.DriveWithMove = true;
+            input.Command.Swim = Vector2.up;
+            yield return null;
+            yield return null;
+            Assert.IsTrue(lesson.IsComplete);
+            Assert.IsTrue(barrier.IsOpen);
+        }
+
         [UnityTest]
         public IEnumerator MoveSeat90_CompletesLesson2()
         {
