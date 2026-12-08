@@ -51,7 +51,7 @@ Los modos se desbloquean con el progreso (docs/06 §1). Para probar Espejo, Infi
 - [ ] 31. Idioma: en Opciones cambia a English; menús, HUD y avisos cambian sin textos cortados. Vuelve a Español.
 - [ ] 32. Opciones de audio y video: los volúmenes cambian al momento y se conservan al reiniciar el juego.
 - [ ] 33. Tienda y galería: comprar un sombrero con frijolitos lo muestra en la balsa; la galería abre lo desbloqueado.
-- [ ] 34. Créditos: aparecen Fernando y Nicole, las licencias y el aviso legal; se desplazan con mando y teclado.
+- [ ] 34. Créditos: aparecen «Un juego de Nicole», las licencias y el aviso legal; se desplazan con mando y teclado.
 - [ ] 35. Rendimiento a ojo: sin tirones visibles en W1-1 con 4 jugadores ni en W4-1 (el nivel más pesado medido).
 - [ ] 36. Selección en 16:9 y 16:10: los cuatro pasos y los colores de J1 a J4 se distinguen. Las tarjetas cambian de vacío a «Eligiendo…», «Listo» o «BOT» y muestran el animal asignado.
 - [ ] 37. **Empezar** y Start/Options esperan a que todos los humanos confirmen. **Jugar solo** respeta el animal y el asiento de los humanos y los bots agregados. En Historia, el mapa permite cargar el nivel con esa tripulación.

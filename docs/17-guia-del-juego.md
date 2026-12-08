@@ -280,7 +280,7 @@ Usa `Builds/GasSafari_Final.zip` (descomprímelo en una carpeta sin acentos) o `
 | 2-5 | Jugar → Historia → Local. Pulsa **Espacio** para unirte, elige con las flechas, **Enter** para confirmar y **Jugar solo**. | Tres bots ocupan los asientos libres. Viñeta de introducción (sáltala) y mapa de mundos. |
 | 5-10 | Entra a **W1-1 Fuentes del Zoo**. Espacio = pedo, mantener = ráfaga, A/D = borde, Q/E = apuntar, F = habilidad, R = Súper Pedo cuando el medidor esté lleno. | Syncs con los bots ("¡SYNC x2!"), barra de progreso, checkpoints, la fuente que lanza la balsa y, en la meta, "¡Nivel superado!" y resultados con estrellas y premios. |
 | 10-12 | Menú principal → Jugar → **Fiesta** → Local → Jugar solo → **Balsa-Gol** o **Tiro al Coco**. | Minijuego con bots, puntaje y resultados. (Si la Fiesta está bloqueada, usa un guardado avanzado.) |
-| 12-13 | Opciones → Juego → idioma **English** y vuelve a Español. Mira **Créditos**. | Todo cambia de idioma al instante; créditos con Fernando, Nicole, licencias y aviso legal. |
+| 12-13 | Opciones → Juego → idioma **English** y vuelve a Español. Mira **Créditos**. | Todo cambia de idioma al instante; créditos con la autoría de Nicole, licencias y aviso legal. |
 | 13-20 | **Prueba online en la misma PC con dos ventanas** (abajo). | Sala con código, mismo nivel en ambas ventanas, pedos del invitado que mueven la balsa del anfitrión. |
 
 ### Dos ventanas en la misma computadora

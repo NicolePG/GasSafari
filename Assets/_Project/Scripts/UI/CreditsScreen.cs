@@ -32,7 +32,7 @@ namespace GasSafari.UI
         }
     }
 
-    // Créditos (docs/07 §2): el equipo y los recursos vienen de CREDITS.md.
+    // Créditos (docs/07 §2): la autoría y los recursos vienen de CREDITS.md.
     public class CreditsScreen : MenuScreen
     {
         private ScrollPad pad;
@@ -124,7 +124,9 @@ namespace GasSafari.UI
         // Convierte CREDITS.md en texto de pantalla: las secciones propias (herramientas) y los packs externos (assets y licencias).
         public static string Compose(string markdown)
         {
-            var team = new StringBuilder();
+            var table = Core.Localization.Language == Core.Localization.ENGLISH ? "en" : "es";
+            var strings = LocalizedText.Table;
+            var author = new StringBuilder();
             var tools = new StringBuilder();
             var assets = new StringBuilder();
             StringBuilder current = tools;
@@ -137,13 +139,13 @@ namespace GasSafari.UI
                 if (line.StartsWith("## "))
                 {
                     heading = Clean(line.Substring(3));
-                    if (heading == "Equipo")
-                        current = team;
+                    if (heading == "Autoría")
+                        current = author;
                     else if (heading.IndexOf("externos", System.StringComparison.OrdinalIgnoreCase) >= 0)
                         current = assets;
                     else
                         current = tools;
-                    if (current != team)
+                    if (current != author)
                         current.Append("\n<b>").Append(heading).Append("</b>\n");
                     headerRowSeen = false;
                     continue;
@@ -160,14 +162,15 @@ namespace GasSafari.UI
                 var cells = new List<string>();
                 foreach (var cell in line.Trim('|').Split('|'))
                     cells.Add(Clean(cell));
-                current.Append("• ").Append(string.Join(" · ", cells)).Append('\n');
+                if (current == author)
+                    current.AppendFormat(strings != null ? strings.Get("credits.author_by", table) : "{0}", cells[0]).Append('\n');
+                else
+                    current.Append("• ").Append(string.Join(" · ", cells)).Append('\n');
             }
 
-            var table = Core.Localization.Language == Core.Localization.ENGLISH ? "en" : "es";
-            var strings = LocalizedText.Table;
             var builder = new StringBuilder();
-            if (team.Length > 0)
-                AppendSection("credits.team", team);
+            if (author.Length > 0)
+                AppendSection("credits.authorship", author);
             if (strings != null)
                 builder.Append(strings.Get("credits.legal", table)).Append("\n\n");
             AppendSection("credits.tools", tools);

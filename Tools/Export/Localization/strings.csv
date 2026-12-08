@@ -731,10 +731,11 @@ stats.distance,Distancia recorrida,Distance traveled,
 stats.play_time,Tiempo de juego,Play time,
 stats.fav_character,Personaje más usado,Most used animal,
 credits.title,Créditos,Credits,Texto del cuerpo viene de CREDITS.md
-credits.team,Equipo,Team,Sección
+credits.authorship,Autoría,Authorship,Sección
+credits.author_by,Un juego de {0},A game by {0},{0}=nombre de la autora
 credits.tools,Herramientas,Tools,Sección
 credits.assets,Assets y licencias,Assets & licenses,Sección
-credits.legal,Proyecto académico sin fines de lucro. Los personajes están inspirados en la franquicia Madagascar y este proyecto no está afiliado ni respaldado por sus titulares.,This is a nonprofit academic project. Its characters are inspired by the Madagascar franchise and the project is not affiliated with or endorsed by its rights holders.,Aviso legal de Créditos
+credits.legal,Proyecto académico sin fines de lucro. Los personajes están inspirados en la franquicia Madagascar y Gas Safari no está afiliado ni respaldado por sus titulares.,This is a nonprofit academic project. Its characters are inspired by the Madagascar franchise and Gas Safari is not affiliated with or endorsed by its rights holders.,Aviso legal de Créditos
 story.intro.1,Medianoche. Los cinco se escapan del zoológico en puntitas.,Midnight. All five tiptoe out of the zoo.,"Pie de la viñeta 1 de 5 (Tools/Export/Story/Intro/Intro_01.png): Los cinco esquivan un reflector frente a la reja del zoológico, de noche"
 story.intro.2,"En el muelle: una balsa inflable, ningún remo y un barril de frijoles.","At the dock: one inflatable raft, no oars, and a barrel of beans.","Pie de la viñeta 2 de 5 (Tools/Export/Story/Intro/Intro_02.png): Muelle con la ciudad de fondo, el barril de frijoles, una lata y la balsa en el agua"
 story.intro.3,"Un frijol, un pedo y ¡descubren el método!","One bean, one fart, and the method is born!",Pie de la viñeta 3 de 5 (Tools/Export/Story/Intro/Intro_03.png): Gloria con los brazos arriba junto a una nube verde; la lata de frijoles sale volando

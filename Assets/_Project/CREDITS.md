@@ -3,12 +3,11 @@
 Registrar TODO asset externo antes de usarlo en el juego. Pasado desde `Tools/Export/CREDITS_pendiente.md` (M2-02, M2-12, M2-13).
 Los efectos y pistas descartados en la selección (`Tools/Export/Audio/ELEGIR.md`) ya no están en el proyecto, aunque sus packs sigan listados. CC0 no exige atribución, pero se anota igual (docs/08 §6).
 
-## Equipo
+## Autoría
 
-| Nombre | Rol |
-|---|---|
-| Fernando | — |
-| Nicole | Desarrollo y diseño |
+| Nombre |
+|---|
+| Nicole |
 
 ## Herramientas de producción
 

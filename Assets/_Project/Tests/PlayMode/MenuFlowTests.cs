@@ -203,6 +203,13 @@ namespace GasSafari.Tests
             {
                 button.onClick.Invoke();
                 Assert.AreEqual(screen, App.Top.GetType());
+                if (App.Top is CreditsScreen credits)
+                {
+                    StringAssert.Contains("Un juego de Nicole", credits.BodyText);
+                    Localization.Set(Localization.ENGLISH);
+                    StringAssert.Contains("A game by Nicole", credits.BodyText);
+                    Localization.Set(Localization.SPANISH);
+                }
                 App.Top.HandleCancel();
                 yield return null;
                 Assert.AreSame(menu, App.Top, "Cancelar vuelve al menú principal desde " + screen.Name);

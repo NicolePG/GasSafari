@@ -336,22 +336,20 @@ namespace GasSafari.Tests
         }
 
         [Test]
-        public void Credits_ComposeTeamAndLegalNotice_InBothLanguages()
+        public void Credits_ComposeAuthorAndLegalNotice_InBothLanguages()
         {
-            const string markdown = "## Equipo\n| Nombre | Rol |\n|---|---|\n| Miembro de prueba | Desarrollo |";
+            string markdown = File.ReadAllText("Assets/_Project/CREDITS.md");
             string previous = Localization.Language;
             try
             {
                 Localization.Set(Localization.SPANISH);
                 string spanish = CreditsScreen.Compose(markdown);
-                StringAssert.Contains("<b>Equipo</b>", spanish);
-                StringAssert.Contains("Miembro de prueba · Desarrollo", spanish);
+                StringAssert.Contains("<b>Autoría</b></size>\nUn juego de Nicole\n\n", spanish);
                 StringAssert.Contains("Proyecto académico sin fines de lucro.", spanish);
 
                 Localization.Set(Localization.ENGLISH);
                 string english = CreditsScreen.Compose(markdown);
-                StringAssert.Contains("<b>Team</b>", english);
-                StringAssert.Contains("Miembro de prueba · Desarrollo", english);
+                StringAssert.Contains("<b>Authorship</b></size>\nA game by Nicole\n\n", english);
                 StringAssert.Contains("This is a nonprofit academic project.", english);
             }
             finally

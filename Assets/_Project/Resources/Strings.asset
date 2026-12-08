@@ -2214,9 +2214,12 @@ MonoBehaviour:
   - key: credits.title
     text: "Cr\xE9ditos"
     en: Credits
-  - key: credits.team
-    text: Equipo
-    en: Team
+  - key: credits.authorship
+    text: "Autor\xEDa"
+    en: Authorship
+  - key: credits.author_by
+    text: Un juego de {0}
+    en: A game by {0}
   - key: credits.tools
     text: Herramientas
     en: Tools
@@ -2225,10 +2228,10 @@ MonoBehaviour:
     en: Assets & licenses
   - key: credits.legal
     text: "Proyecto acad\xE9mico sin fines de lucro. Los personajes est\xE1n inspirados
-      en la franquicia Madagascar y este proyecto no est\xE1 afiliado ni respaldado
+      en la franquicia Madagascar y Gas Safari no est\xE1 afiliado ni respaldado
       por sus titulares."
     en: This is a nonprofit academic project. Its characters are inspired by the
-      Madagascar franchise and the project is not affiliated with or endorsed by
+      Madagascar franchise and Gas Safari is not affiliated with or endorsed by
       its rights holders.
   - key: story.intro.1
     text: "Medianoche. Los cinco se escapan del zool\xF3gico en puntitas."

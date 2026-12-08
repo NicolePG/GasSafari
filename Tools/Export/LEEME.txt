@@ -1,0 +1,138 @@
+GAS SAFARI - versión 1.0.0
+==========================
+
+Juego cooperativo en 3D: de 1 a 4 animales (Alex, Marty, Melman, Gloria y Rey Julien)
+mueven UNA sola balsa a punta de pedos. Si no hay suficientes personas, los bots
+completan la tripulación.
+
+
+1. REQUISITOS
+-------------
+- Windows 10 u 11 de 64 bits.
+- Tarjeta gráfica compatible con DirectX 11. Recomendada: GTX 1050 Ti / RX 560 o mejor.
+- 8 GB de memoria RAM.
+- 1 GB libres en el disco.
+- Un mando de Xbox o PlayStation es opcional (también se juega con teclado).
+- Conexión a internet solo para jugar en línea.
+- En portátiles, conviene jugar con el cargador conectado.
+
+
+2. CÓMO EJECUTAR
+----------------
+1. Descomprime GasSafari_Final.zip en una carpeta (por ejemplo, en el Escritorio).
+   No lo abras desde dentro del zip.
+2. Haz doble clic en GasSafari.exe.
+3. Si Windows muestra "Windows protegió su PC", pulsa "Más información" y luego
+   "Ejecutar de todas formas". Pasa porque el juego no tiene firma digital.
+4. Para salir: menú principal > Salir, o Alt + F4.
+
+La partida se guarda sola en:
+  %USERPROFILE%\AppData\LocalLow\DefaultCompany\GasSafari\
+
+
+3. CONTROLES
+------------
+Acción                      Teclado              Mando (Xbox / PlayStation)
+--------------------------  -------------------  ---------------------------
+Moverte por el borde        A / D                Stick izquierdo
+Apuntar el pedo             Q / E                Stick derecho
+Pedo (toque o ráfaga)       Espacio              RT / R2
+Aguantar (cargar el pedo)   Shift izquierdo      LT / L2
+Habilidad del animal        F                    Y / Triángulo
+Agarrarte                   Ctrl izquierdo       B / Círculo (mantener)
+Súper Pedo                  R                    LB + RB / L1 + R1
+Avisos (pings)              1, 2, 3, 4           Cruceta
+Nadar / subir / salto       WASD + C             Stick izquierdo + A / Cruz
+Pausa                       Esc                  Start / Options
+
+- En Elige tu animal, pulsa A / Cruz (mando) o Espacio (teclado) para unirte.
+  Cambia tu animal con izquierda/derecha y confirma con A / Cruz o Enter.
+- Jugar solo llena los puestos libres con bots en la dificultad elegida y continúa.
+  Empezar (Start / Options) se habilita cuando todos los humanos confirman.
+- Cómo jugar está en el menú principal y en la pausa.
+- Toque corto = empujón pequeño. Mantener = ráfaga. Aguantar y soltar = pedo cargado.
+- Si tiran pedos a la vez, la balsa va más rápido y se llena el medidor del equipo.
+  Con el medidor lleno, todos juntos pueden lanzar el Súper Pedo.
+- Puedes cambiar los controles en Opciones > Controles.
+- Control doble: con un solo mando puedes manejar dos animales (activa "Doble: Sí"
+  en la selección de personajes).
+
+
+4. MODOS DE JUEGO
+-----------------
+- Historia: 31 niveles en 6 mundos, con estrellas, mangos dorados y jefes.
+- Contrarreloj: repite un nivel contra el fantasma de tu mejor intento.
+- Espejo: los niveles al revés (se abre al terminar W5-5).
+- Modificadores (Caos): reglas locas que se pueden combinar (se abre con 30 estrellas).
+- Fiesta: 8 minijuegos para 2 a 4 jugadores (se abre al terminar W1-5).
+- Infinito: un río sin fin; llega lo más lejos posible (se abre al terminar W2-5).
+- Desafío Diario: un río nuevo cada día con un modificador (se abre al terminar W2-5).
+- Carrera por Equipos: dos balsas compiten en la misma pista (se abre al terminar W1-5).
+
+Además hay tienda de sombreros, logros, estadísticas, galería de extras y modo foto
+(desde la pausa).
+
+
+5. CÓMO JUGAR EN LÍNEA
+----------------------
+Se necesita internet en los dos equipos y la misma versión del juego.
+
+Crear sala:
+1. Jugar > Historia > Crear sala online. Vuelve a pulsar "Crear sala online".
+2. Aparece un código de 6 caracteres. Pulsa "Copiar código" y compártelo.
+3. Elige tu personaje, el nivel (o el modo Carrera por Equipos) y pulsa
+   "Iniciar partida" cuando los demás estén en la sala.
+
+Unirse a una sala:
+1. Jugar > Historia > Unirse con código.
+2. Escribe o pega el código y pulsa "Unirse con código".
+3. Elige un personaje distinto y espera a que quien creó la sala empiece.
+
+- Caben hasta 4 jugadores. Los puestos libres los ocupan bots.
+- Si se corta tu conexión, un bot toma tu animal. Vuelve a unirte con el mismo
+  código para recuperarlo.
+- Si quien creó la sala se va, la partida termina para todos.
+- Solo se guarda el progreso de quien creó la sala.
+
+
+6. PROBLEMAS CONOCIDOS
+----------------------
+- El juego no se probó en el equipo mínimo recomendado (GTX 1050 Ti / RX 560).
+  En una GTX 1650 corre a más de 180 cuadros por segundo.
+- Juego en línea: el invitado puede ver la balsa con un pequeño retraso o un
+  salto corto en rebotes y caídas grandes. La partida la decide quien creó la sala.
+- Juego en línea: si al crear o unirte aparece un aviso de red, el juego vuelve a
+  intentarlo solo una vez. Si sigue fallando, revisa tu conexión y prueba de nuevo.
+- Algunos animales vecinos (por ejemplo Alex y Gloria) pueden atravesarse un poco
+  durante la voltereta de celebración o la habilidad de Gloria. Es solo visual.
+- En las zonas muy oscuras (Cueva de Cristal y Noche sin Luz) la balsa puede
+  verse poco por momentos.
+- Las voces de los animales son voces del sistema Windows modificadas; no son
+  voces grabadas para el juego.
+
+
+7. CRÉDITOS
+-----------
+Un juego de Nicole.
+
+Herramientas: Unity 2022.3 LTS (URP y TextMesh Pro), Blender 4.5 y Pillow.
+Modelos, animaciones, escenarios, viñetas y la mayoría de los sonidos se hicieron
+para este juego.
+Música y efectos externos: packs CC0 de Kenney (kenney.nl) y de autores de
+OpenGameArt (rubberduck, mintodog, lushogames, cynicmusic, joth, zane-little-music,
+loyalty-freak-music, subspaceaudio, igor-gundarev, section31, spring-spring,
+hydrogene, thimras, artisticdude y antumdeluge).
+Fuente: Liberation Sans (SIL Open Font License 1.1).
+Voces de los personajes: voces del sistema Windows (Microsoft David y Zira) con
+tono y velocidad modificados. Se usan en esta entrega no comercial; no se
+confirmaron las condiciones de redistribución de Microsoft.
+
+La lista completa está en el juego, en Créditos.
+
+
+8. AVISO LEGAL
+--------------
+Proyecto académico sin fines de lucro. Los personajes están inspirados en la
+franquicia Madagascar y Gas Safari no está afiliado ni respaldado por sus
+titulares. No se usaron modelos, audio ni frases de las películas.
+Prohibida su venta.
