@@ -16,6 +16,8 @@ Unidades: metros, segundos, kilogramos, newtons. Todos los valores viven en `Bal
 - Volcar: si la balsa supera 70° de inclinación durante 1.5 s, el equipo reaparece en el checkpoint.
 - Punto de empuje de los pedos (toque, ráfaga, cargado y Galope): el asiento proyectado en el plano horizontal del centro de masa. Así el pedo gira la balsa (par en Y) pero no la hace cabecear; empujar a la altura del asiento volcaba la balsa por la proa con 4 ráfagas en sync (medido: 830 N → 1140 N·m de cabeceo, vuelta completa en 0.3 s a 10 m/s).
 - Estabilidad en el agua (`RaftStabilizer`, nunca en el aire): par de enderezado suave cuando la inclinación supera `rightingStartAngle`, proporcional a lo que la supera (`rightingStrength` rad/s² por radián, `ForceMode.Acceleration`), y velocidad horizontal limitada a `maxWaterSpeed`.
+- PV-85 · El casco convexo usa detección continua especulativa. Los barridos de PV-82 siguen limitando el empuje centrado, las habilidades y el Súper Pedo. En recorrido normal se comprueba la malla del agua antes de avanzar y se conserva el límite lateral propio de W1-3.
+- PV-85 · Medición en W1-1 con Alex, sin corriente y con gas disponible: aceleración media durante los primeros 0,5 s de empuje, de 7,505 a 9,006 m/s². Velocidad a los 3,5 s, de 8,329 a 9,994 m/s. El tope en agua se mantiene en 12 m/s.
 
 ## 2. Asientos y puntería
 
@@ -117,7 +119,7 @@ Unidades: metros, segundos, kilogramos, newtons. Todos los valores viven en `Bal
 | Moverse por el borde | Stick izquierdo | A / D o ← / → |
 | Apuntar (±40°) | Stick derecho | Q / E |
 | Pedo (toque / ráfaga) | RT / R2 | Espacio |
-| Empuje con el teclado | | W o ↑ avanza, S o ↓ retrocede |
+| Empuje con el teclado | | W o ↑ avanza con un 20 % más de fuerza, S o ↓ retrocede |
 | Aguantar (cargar) | LT / L2 | Shift izquierdo |
 | Habilidad | Y / Triángulo | F |
 | Agarrarse | B / Círculo (mantener) | Ctrl izquierdo |
@@ -161,6 +163,9 @@ Solo existe con mando, no con teclado. Para jugar solo con 2 animales o con otro
 | rightingStartAngle | 25° | desde aquí actúa el enderezado (solo en el agua) |
 | rightingStrength | 8 | rad/s² por radián de inclinación sobre 25° |
 | maxWaterSpeed | 12 m/s | velocidad horizontal máxima en el agua (en el aire no se limita) |
+| keyboardForwardMultiplier | 1,20 | Solo W/↑ con gas. Decisión provisional, pendiente de playtest. |
+| crocodileSwimSpeed / crocodileChaseTime | 5,2 m/s / 9 s | Persecución del primer checkpoint de Historia. Decisión provisional, pendiente de playtest. |
+| crocodileBiteWarning / crocodileBiteBrake | 0,7 s / 2,2 m/s | Anticipación del mordisco y pérdida máxima de velocidad. Decisión provisional, pendiente de playtest. |
 | puffMaxPressTime | 0.15 s | |
 | puffCost / blastCostPerSecond / chargedCost | 5 / 25 / 35 | |
 | chargedImpulseMin / Max | 50 / 100 | |

@@ -2315,6 +2315,20 @@ MonoBehaviour:
   - key: story.skip
     text: "Pulsa cualquier bot\xF3n para saltar"
     en: Press any button to skip
+  - key: story.race_skip
+    text: "OMITIR \xB7 Enter / A / Cruz"
+    en: "SKIP \xB7 Enter / A / Cross"
+  - key: story.hazards
+    text: "En el camino habr\xE1 cocodrilos, un pulpo gigante y otros obst\xE1culos.
+      \xA1Trabajen juntos y usen sus pedos!"
+    en: Watch for crocodiles, a giant octopus, and other obstacles. Work together
+      and use your farts!
+  - key: gameplay.tip.crocodiles
+    text: "\xA1Cocodrilos! \xA1T\xEDrate un pedo [{0}] para escapar!"
+    en: Crocodiles! Fart [{0}] to get away!
+  - key: gameplay.tip.forward_boost
+    text: "W / \u2191 te dan m\xE1s impulso hacia adelante."
+    en: "W / \u2191 give you a stronger forward boost."
   - key: ui.soon
     text: "Pr\xF3ximamente"
     en: Coming soon

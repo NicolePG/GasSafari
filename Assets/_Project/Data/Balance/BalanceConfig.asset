@@ -31,6 +31,7 @@ MonoBehaviour:
   puffMaxPressTime: 0.15
   puffCost: 5
   blastCostPerSecond: 25
+  keyboardForwardMultiplier: 1.2
   chargedCost: 35
   chargedImpulseMin: 50
   chargedImpulseMax: 100
@@ -83,6 +84,11 @@ MonoBehaviour:
   autoRespawnTime: 6
   respawnGasFraction: 0.5
   respawnFade: 0.4
+  crocodileSwimSpeed: 5.2
+  crocodileChaseTime: 9
+  crocodileBiteWarning: 0.7
+  crocodileBiteBrake: 2.2
+  onlineCheckpointCrocodiles: 1
   airControlFactor: 0.5
   pingNowWindow: 2
   pingCountdownStep: 0.5

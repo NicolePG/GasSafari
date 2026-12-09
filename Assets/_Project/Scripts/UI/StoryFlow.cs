@@ -9,6 +9,19 @@ namespace GasSafari.UI
 {
     public static class StoryFlow
     {
+        internal const float StartDeadline = 20f;
+
+        internal static bool StartsWithIntro(LevelData level) =>
+            level != null && level.id == "W1-1" && Services.Session?.RunMode == ProgressionRules.MODE_STORY;
+
+        internal static StoryPlayer PlayStart(Action onFinished, bool online)
+        {
+            var library = Resources.Load<StoryLibrary>(StoryLibrary.ResourcePath);
+            var intro = library != null ? library.Get(StoryMoments.Intro) : null;
+            return StoryPlayer.Play(intro, onFinished, modal: true, raceIntro: true,
+                durationLimit: online ? StartDeadline - 1f : 0f);
+        }
+
         public static void OnResults(LevelData level, Action showResults)
         {
             string bossMoment = Services.Session?.RunMode == ProgressionRules.MODE_STORY

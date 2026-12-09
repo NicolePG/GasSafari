@@ -27,6 +27,7 @@ namespace GasSafari.Raft
         private bool hasLastWet;
 
         public RaftChannelBounds Channel { get; set; }
+        public bool GuardCourseWater { get; set; }
 
         public RaftAbilityMotion(Rigidbody body, RaftBuoyancy buoyancy)
         {
@@ -84,6 +85,8 @@ namespace GasSafari.Raft
             {
                 if (Channel != null)
                     LimitChannelVelocity(origin, dt);
+                if (GuardCourseWater && buoyancy != null && !buoyancy.IsAirborne)
+                    LimitNormalWaterVelocity(origin, dt);
                 Reset();
                 return;
             }
@@ -159,6 +162,20 @@ namespace GasSafari.Raft
                 body.velocity = confined;
         }
 
+        private void LimitNormalWaterVelocity(Vector3 origin, float dt)
+        {
+            var velocity = body.velocity;
+            var horizontal = Flat(velocity);
+            float speed = horizontal.magnitude;
+            if (speed <= 0.001f || !WaterSurface.HasChannelWater(origin))
+                return;
+            var direction = horizontal / speed;
+            float distance = speed * dt;
+            float free = WaterClearance(origin, direction, distance, WaterMargin);
+            if (free < distance)
+                body.velocity = direction * (free / dt) + Vector3.up * velocity.y;
+        }
+
         private void SetVelocity(Vector3 velocity, bool launching)
         {
             if (launching)
@@ -184,8 +201,11 @@ namespace GasSafari.Raft
                 Vector3.Dot(direction, hit.normal) < -0.15f)
                 distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - Skin));
 
-            if (!wet || distance <= 0f)
-                return distance;
+            return wet && distance > 0f ? WaterClearance(origin, direction, distance, waterMargin) : distance;
+        }
+
+        private float WaterClearance(Vector3 origin, Vector3 direction, float distance, float waterMargin)
+        {
 
             int samples = Mathf.CeilToInt((distance + waterMargin) / WaterStep);
             float valid = 0f;

@@ -10,6 +10,7 @@ namespace GasSafari.Online
     {
         private const string StateMessage = "gas.story.state";
         private const string ResultsMessage = "gas.story.results";
+        private const string IntroReadyMessage = "gas.story.intro.ready";
         private const int StateSamplesPerSecond = 10;
 
         private void AttachRoundMessages()
@@ -17,6 +18,7 @@ namespace GasSafari.Online
             var messaging = manager.CustomMessagingManager;
             messaging.RegisterNamedMessageHandler(StateMessage, ReceiveRoundState);
             messaging.RegisterNamedMessageHandler(ResultsMessage, ReceiveResults);
+            messaging.RegisterNamedMessageHandler(IntroReadyMessage, ReceiveIntroReady);
             manager.NetworkTickSystem.Tick += SendRoundState;
         }
 
@@ -27,6 +29,26 @@ namespace GasSafari.Online
             var messaging = manager.CustomMessagingManager;
             messaging?.UnregisterNamedMessageHandler(StateMessage);
             messaging?.UnregisterNamedMessageHandler(ResultsMessage);
+            messaging?.UnregisterNamedMessageHandler(IntroReadyMessage);
+        }
+
+        internal void SendIntroReady(int scene, int token)
+        {
+            using var writer = new FastBufferWriter(8, Allocator.Temp);
+            writer.WriteValueSafe(scene);
+            writer.WriteValueSafe(token);
+            manager.CustomMessagingManager.SendNamedMessage(IntroReadyMessage, NetworkManager.ServerClientId, writer,
+                NetworkDelivery.ReliableSequenced);
+        }
+
+        private void ReceiveIntroReady(ulong sender, FastBufferReader reader)
+        {
+            if (!IsHost || returning || round == null || !reader.TryBeginRead(8))
+                return;
+            reader.ReadValueSafe(out int scene);
+            reader.ReadValueSafe(out int token);
+            if (scene == round.SceneIndex)
+                round.AcceptIntroReady(sender, token);
         }
 
         private void SendRoundState()

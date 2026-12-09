@@ -69,3 +69,11 @@ Los modos se desbloquean con el progreso (docs/06 §1). Para probar Espejo, Infi
 **Verificación automática PV-79.** Lobby con teclado y mando simulados, y Cómo jugar desde el menú y la pausa. Capturas de ambos formatos y Smoke del ejecutable final de Historia, Equipos y Contrarreloj aprobados. Las casillas quedan para el playtest manual.
 
 **Verificación automática PV-82.** Los tres Smoke del ejecutable final devolvieron 0, sin excepciones. El guardado aislado de W1-1 conservó 3 estrellas, 1 mango y 90 frijolitos al cerrar. Las capturas de W1-1 muestran la leyenda con teclado y mando simulados en 16:9 y 16:10. El cierre y reapertura con el perfil normal sigue en la casilla 30.
+
+## v1.1 · Historia, controles y cocodrilos
+
+- [ ] Iniciar y repetir W1-1 en Historia. Dejar que termine la viñeta una vez y omitirla con Enter o A/Cruz en el siguiente intento. Ver el aviso de obstáculos y confirmar que el cronómetro empieza con la carrera.
+- [ ] En W1-1, W1-2 y W1-3, llegar a la primera marca con icono de cocodrilo. Leer la pista durante 7 s, probar la mordida a baja velocidad y luego usar los pedos para alejarse. Mirar los avisos y las barras en 16:9 y 16:10 con teclado y mando.
+- [ ] Probar W/↑ y el empuje normal cerca de paredes, rocas, cajas y bordes con Alex, Marty, Melman, Gloria y Rey Julien en W1-1, W1-2, W1-3, W2-1 y W4-1. Revisar que la balsa conserva el control y el cauce.
+- [x] En dos clientes v1.1 por Relay, omitir en el anfitrión y dejar la viñeta en el invitado. La cuenta empezó dentro del plazo y el invitado recibió los estados de los dos cocodrilos del primer checkpoint.
+- [x] Ejecutar los tres Smoke de v1.1 en Windows x64 Mono. Historia, Carrera por Equipos y Contrarreloj devolvieron código 0 sin excepciones. Historia volvió a leer 3 estrellas del guardado aislado.

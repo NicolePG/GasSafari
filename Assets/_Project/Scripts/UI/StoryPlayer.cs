@@ -23,6 +23,8 @@ namespace GasSafari.UI
 
         private float startedAt;
         private bool finished;
+        private bool raceIntro;
+        private double manualSpeed;
         private BaseInputModule blockedInput;
 
         public bool IsPlaying { get; private set; }
@@ -35,7 +37,8 @@ namespace GasSafari.UI
         public event Action Finished;
 
         // Abre la viñeta: instancia su lienzo, pone los pies de texto y la reproduce. 'onFinished' se llama al terminar o saltar.
-        public static StoryPlayer Play(StoryVignetteData data, Action onFinished = null, bool modal = false)
+        public static StoryPlayer Play(StoryVignetteData data, Action onFinished = null, bool modal = false,
+            bool raceIntro = false, float durationLimit = 0f)
         {
             if (data == null || data.prefab == null)
             {
@@ -45,6 +48,7 @@ namespace GasSafari.UI
             var go = Instantiate(data.prefab);
             go.name = data.prefab.name;
             var player = go.GetComponent<StoryPlayer>();
+            player.raceIntro = raceIntro;
             if (modal && EventSystem.current != null)
             {
                 player.blockedInput = EventSystem.current.GetComponent<BaseInputModule>();
@@ -55,11 +59,11 @@ namespace GasSafari.UI
             }
             if (onFinished != null)
                 player.Finished += onFinished;
-            player.Begin(data);
+            player.Begin(data, durationLimit);
             return player;
         }
 
-        private void Begin(StoryVignetteData data)
+        private void Begin(StoryVignetteData data, float durationLimit)
         {
             for (int i = 0; captions != null && i < captions.Length; i++)
             {
@@ -70,11 +74,13 @@ namespace GasSafari.UI
                 captions[i].transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(text));
             }
             if (skipHint != null && skipHint.TryGetComponent<TMP_Text>(out var hintLabel))
-                LocalizedText.Bind(hintLabel, "story.skip");
+                LocalizedText.Bind(hintLabel, raceIntro ? "story.race_skip" : "story.skip");
             startedAt = Time.unscaledTime;
             IsPlaying = true;
             director.stopped += OnStopped;
-            director.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
+            if (durationLimit > 0f && director.duration > durationLimit)
+                manualSpeed = director.duration / durationLimit;
+            director.timeUpdateMode = manualSpeed > 0 ? DirectorUpdateMode.Manual : DirectorUpdateMode.UnscaledGameTime;
             director.Play();
         }
 
@@ -137,6 +143,19 @@ namespace GasSafari.UI
             if (!IsPlaying)
                 return;
 
+            if (manualSpeed > 0)
+            {
+                double next = director.time + Time.unscaledDeltaTime * manualSpeed;
+                if (next >= director.duration)
+                {
+                    director.Stop();
+                    Finish();
+                    return;
+                }
+                director.time = next;
+                director.Evaluate();
+            }
+
             PanelIndex = -1;
             for (int i = 0; panels != null && i < panels.Length; i++)
             {
@@ -147,8 +166,19 @@ namespace GasSafari.UI
                 panels[i].alpha = Mathf.MoveTowards(panels[i].alpha, 1f, Time.unscaledDeltaTime / FADE_IN);
             }
 
-            if (Time.unscaledTime - startedAt >= SKIP_GRACE && AnyButtonPressed())
+            if (Time.unscaledTime - startedAt >= SKIP_GRACE && (raceIntro ? RaceSkipPressed() : AnyButtonPressed()))
                 Skip();
+        }
+
+        private static bool RaceSkipPressed()
+        {
+            if (Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame ||
+                Keyboard.current.numpadEnterKey.wasPressedThisFrame))
+                return true;
+            foreach (var pad in Gamepad.all)
+                if (pad.buttonSouth.wasPressedThisFrame)
+                    return true;
+            return false;
         }
 
         private static bool AnyButtonPressed()

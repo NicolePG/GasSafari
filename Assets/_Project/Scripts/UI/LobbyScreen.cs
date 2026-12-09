@@ -1025,10 +1025,7 @@ namespace GasSafari.UI
             // Infinito y Desafío Diario (docs/06 §1): de la sala directo al río.
             if (Services.IsReady && EndlessLauncher.Play(Services.Session.ModeId))
                 return;
-            if (Services.IsReady && Services.Session.ModeId == Progression.ProgressionRules.MODE_STORY)
-                StoryFlow.PlayUnseen(StoryMoments.Intro, OpenWorldMap);
-            else
-                OpenWorldMap();
+            OpenWorldMap();
         }
 
         private void OpenWorldMap() => App.Push<WorldMapScreen>();

@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using GasSafari.Characters;
 using GasSafari.Core;
+using GasSafari.Hazards;
+using GasSafari.Progression;
 using GasSafari.Raft;
+using GasSafari.UI;
 using UnityEngine;
 
 namespace GasSafari.Level
@@ -43,6 +46,8 @@ namespace GasSafari.Level
         private bool online;
         private bool replica;
         private int replicaCountdown = -1;
+        private StoryPlayer narrative;
+        private Func<bool> waitForNarrative;
 
         public static LevelManager Current { get; private set; }
 
@@ -61,6 +66,8 @@ namespace GasSafari.Level
         // 3, 2, 1 y 0 = ¡YA!; -1 fuera de la cuenta.
         public int CountdownValue => replica ? replicaCountdown : countdown.Value;
         public bool IsReplica => replica;
+        internal bool HasNarrative { get; private set; }
+        internal CrocodileEncounter Crocodiles { get; private set; }
         internal event Action Began;
         public IReadOnlyList<PlayerAvatar> Avatars => spawner.Avatars;
 
@@ -129,8 +136,30 @@ namespace GasSafari.Level
             SetFrozen(true);
             stateTimer = introDuration;
             SetState(LevelState.Intro);
+            if (!online && LevelFlow.InGameFlow && StoryFlow.StartsWithIntro(data))
+                PlayNarrative(null, false);
+            BindCrocodiles();
             Began?.Invoke();
         }
+
+        internal void BindCrocodiles()
+        {
+            if (Crocodiles != null || data == null || data.FirstCheckpointCrocodiles < 2 ||
+                Services.Session?.RunMode != ProgressionRules.MODE_STORY || (online && !balance.onlineCheckpointCrocodiles))
+                return;
+            Crocodiles = gameObject.AddComponent<CrocodileEncounter>();
+            Crocodiles.Bind(this, balance, data.FirstCheckpointCrocodiles);
+        }
+
+        internal void HoldCountdown(Func<bool> shouldWait) => waitForNarrative = shouldWait;
+
+        internal void PlayNarrative(Action finished, bool inNetworkRound)
+        {
+            HasNarrative = true;
+            narrative = StoryFlow.PlayStart(finished, inNetworkRound);
+        }
+
+        internal void CloseNarrative() => narrative?.Skip();
 
         internal void ApplyReplicaState(LevelState state, float total, int countdownValue)
         {
@@ -189,7 +218,8 @@ namespace GasSafari.Level
             {
                 case LevelState.Intro:
                     stateTimer -= Time.deltaTime;
-                    if (stateTimer <= 0f)
+                    if (stateTimer <= 0f && !(waitForNarrative?.Invoke() ?? false) &&
+                        (narrative == null || !narrative.IsPlaying))
                         StartCountdown();
                     break;
                 case LevelState.Countdown:

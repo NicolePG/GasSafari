@@ -23,9 +23,12 @@ namespace GasSafari.Level
         [SerializeField] private float raftBanksNarrowAfter;
         [Tooltip("Ancho tras el estrechamiento. Cero deja el límite físico de este nivel desactivado")]
         [SerializeField] private float raftBanksNarrowWidth;
+        [Tooltip("Número de cocodrilos del primer checkpoint de Historia")]
+        [SerializeField, Range(0, 3)] private int firstCheckpointCrocodiles;
 
         internal float RaftBanksNarrowAfter => raftBanksNarrowAfter;
         internal float RaftBanksNarrowWidth => raftBanksNarrowWidth;
+        internal int FirstCheckpointCrocodiles => firstCheckpointCrocodiles;
 
         // Claves de la tabla de textos (strings.csv): level.w1_1.name / level.w1_1.mechanic. Los campos de texto de arriba
         // quedan solo como nota de diseño; la interfaz lee siempre por clave.

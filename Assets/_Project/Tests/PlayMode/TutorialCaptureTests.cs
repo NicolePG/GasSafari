@@ -96,7 +96,7 @@ namespace GasSafari.Tests
                     continue;
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = camera;
-                canvas.planeDistance = camera.nearClipPlane + 0.05f + 0.001f * (100 - canvas.sortingOrder);
+                canvas.planeDistance = camera.nearClipPlane + 0.15f + 0.0001f * (100 - canvas.sortingOrder);
                 changed.Add(canvas);
             }
             camera.targetTexture = target;

@@ -144,7 +144,7 @@ namespace GasSafari.Tests
             Object.Destroy(anchorObject);
         }
 
-        private static bool FindBank(FlowSpline flow, Vector3 from, out Vector3 start, out RaycastHit wall, out Vector3 outward)
+        internal static bool FindBank(FlowSpline flow, Vector3 from, out Vector3 start, out RaycastHit wall, out Vector3 outward)
         {
             int hint = 0;
             int mask = (1 << GameLayers.Environment) | (1 << GameLayers.Hazard);

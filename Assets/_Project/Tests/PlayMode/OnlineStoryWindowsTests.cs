@@ -33,14 +33,18 @@ namespace GasSafari.Tests
         [UnityTest, Explicit("Requires the current Windows development build and a UGS project."), Timeout(200000)]
         public IEnumerator MeasureRaftPresentationInW1_1() => Run(false, measureRaft: true);
 
-        private static IEnumerator Run(bool relayOnly, bool smokeOnly = false, bool measureRaft = false)
+        [UnityTest, Explicit("Requires the PV-85 development player and Unity Relay."), Timeout(170000)]
+        public IEnumerator IntroAndCheckpointCrocodilesReachRelayGuest() => Run(true, checkpointCrocodiles: true);
+
+        private static IEnumerator Run(bool relayOnly, bool smokeOnly = false, bool measureRaft = false,
+            bool checkpointCrocodiles = false)
         {
-            var root = Path.GetFullPath(DevelopmentBuildDirectory);
+            var root = Path.GetFullPath(checkpointCrocodiles ? "Builds/GasSafari_v1.1/OnlineQA" : DevelopmentBuildDirectory);
             var exe = Path.Combine(root, "GasSafari.exe");
             Assert.IsTrue(File.Exists(exe), exe);
             var folder = Path.Combine(root, "trial-" + System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
             Directory.CreateDirectory(folder);
-            float deadline = Time.realtimeSinceStartup + (smokeOnly || measureRaft ? 180f : OnlineStoryProbe.Timeout);
+            float deadline = Time.realtimeSinceStartup + (smokeOnly || measureRaft || checkpointCrocodiles ? 150f : OnlineStoryProbe.Timeout);
             Process guest = null;
             NetSession session = null;
             try
@@ -63,25 +67,39 @@ namespace GasSafari.Tests
                 var create = OnlineStoryProbe.OpenTestRoom(session, relayOnly);
                 yield return OnlineStoryProbe.WaitUntil(() => create.IsCompleted, deadline);
                 Assert.That(session.RoomCode, Is.Not.Null.And.Not.Empty, session.StatusKey);
-                OnlineStoryProbe.Click("ChooseCharacter");
+                if (checkpointCrocodiles)
+                    session.Match.SelectCharacter(5);
+                else
+                    OnlineStoryProbe.Click("ChooseCharacter");
 
                 string outcome = Path.Combine(folder, "guest.outcome");
                 string guestStage = Path.Combine(folder, "guest.stage");
                 string relayOption = relayOnly ? OnlineStoryProbe.RelayOnlyArgument : string.Empty;
                 string measurementOption = measureRaft ? OnlineStoryProbe.RaftMeasurementArgument : string.Empty;
+                string checkpointOption = checkpointCrocodiles ? "-batchmode " + OnlineStoryProbe.CheckpointCrocodilesArgument : string.Empty;
                 guest = Process.Start(new ProcessStartInfo(exe)
                 {
                     UseShellExecute = false,
-                    Arguments = $"{relayOption} {measurementOption} -gasSafariProfile m804-trial {OnlineStoryProbe.GuestArgument} {session.RoomCode} \"{folder}\" " +
+                    Arguments = $"{relayOption} {measurementOption} {checkpointOption} -gasSafariProfile m804-trial {OnlineStoryProbe.GuestArgument} {session.RoomCode} \"{folder}\" " +
                         $"-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile \"{Path.Combine(folder, "guest.log")}\""
                 });
-                bool GuestIsReady() => File.Exists(guestStage) &&
-                    GameObject.Find("Start")?.GetComponent<UnityEngine.UI.Button>()?.interactable == true &&
-                    (relayOnly || session.PlayerCount == 2);
+                bool GuestIsReady() => File.Exists(guestStage) && (checkpointCrocodiles
+                    ? session.Match.Roster.CharacterAt(1) != 0 && session.Match.CanStart
+                    : GameObject.Find("Start")?.GetComponent<UnityEngine.UI.Button>()?.interactable == true &&
+                        (relayOnly || session.PlayerCount == 2));
                 yield return OnlineStoryProbe.WaitUntil(() => GuestIsReady() || File.Exists(outcome) || guest.HasExited,
                     Mathf.Min(deadline, Time.realtimeSinceStartup + 60f));
                 Assert.IsTrue(GuestIsReady(), File.Exists(outcome) ? File.ReadAllText(outcome) :
                     (guest.HasExited ? $"El invitado salió con código {guest.ExitCode}." : "La sala sigue esperando al invitado."));
+                if (checkpointCrocodiles)
+                {
+                    Assert.IsTrue(session.Match.CanStart, session.StatusKey);
+                    Assert.AreEqual("W1-1", session.Match.Levels[session.Match.LevelIndex].id);
+                    session.Match.StartLevel();
+                    Assert.IsFalse(session.Match.IsInRoom, session.StatusKey);
+                    yield return CheckCheckpointCrocodiles(session, folder, outcome, deadline);
+                    yield break;
+                }
                 OnlineStoryProbe.Click("Start");
                 yield return OnlineStoryProbe.WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running,
                     Mathf.Min(deadline, Time.realtimeSinceStartup + 45f));
@@ -133,6 +151,31 @@ namespace GasSafari.Tests
                     guest.Dispose();
                 }
             }
+        }
+
+        private static IEnumerator CheckCheckpointCrocodiles(NetSession session, string folder, string outcome, float deadline)
+        {
+            string guestIntro = Path.Combine(folder, "guest.intro");
+            yield return OnlineStoryProbe.WaitUntil(() => Object.FindFirstObjectByType<StoryPlayer>() != null,
+                Mathf.Min(deadline, Time.realtimeSinceStartup + 45f));
+            var intro = Object.FindFirstObjectByType<StoryPlayer>();
+            var level = LevelManager.Current;
+            Assert.IsNotNull(intro, $"Estado de sala: {session.StatusKey}, en sala={session.Match.IsInRoom}, " +
+                $"escena={SceneManager.GetActiveScene().name}, nivel={level?.Data?.id}, estado={level?.State}, inició={level?.HasBegun}");
+            float introStarted = Time.realtimeSinceStartup;
+            intro.Skip();
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreEqual(LevelState.Intro, level.State, "el anfitrión espera a quien sigue viendo la viñeta");
+            yield return OnlineStoryProbe.WaitUntil(() => level.State != LevelState.Intro, Mathf.Min(deadline, introStarted + 21f));
+            Assert.AreEqual(LevelState.Countdown, level.State, "la espera de la intro tiene un máximo de 20 s");
+            Assert.IsTrue(File.Exists(guestIntro), "el invitado vio la historia");
+            yield return OnlineStoryProbe.WaitUntil(() => level.State == LevelState.Running, deadline);
+            Assert.AreEqual(LevelState.Running, level.State);
+            StoryCheckpointTests.ReachFirstCheckpoint(level);
+            Assert.AreEqual(2, level.Crocodiles.VisibleCount);
+            yield return OnlineStoryProbe.WaitUntil(() => File.Exists(outcome), Mathf.Min(deadline, Time.realtimeSinceStartup + 12f));
+            Assert.IsTrue(File.Exists(outcome), "el invitado recibió la aparición");
+            Assert.AreEqual("crocodiles=2", File.ReadAllText(outcome));
         }
     }
 }

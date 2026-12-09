@@ -25,7 +25,7 @@ namespace GasSafari.Online
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = 6,
+                ProtocolVersion = 7,
                 TickRate = 50,
                 ClientConnectionBufferTimeout = ConnectTimeoutSeconds,
                 ConnectionApproval = true,

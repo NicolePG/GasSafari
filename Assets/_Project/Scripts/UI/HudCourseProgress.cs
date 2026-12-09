@@ -22,6 +22,7 @@ namespace GasSafari.UI
         private RectTransform track;
         private RectTransform fill;
         private RectTransform marker;
+        private RectTransform crocodile;
         private LocalizedText percentage;
         private CourseProgress course;
         private int checkpointCount = -1;
@@ -44,6 +45,8 @@ namespace GasSafari.UI
             view.finish = level.FinishGate;
             view.raft = boat;
             view.Build(root, color, showPercent);
+            if (level.Crocodiles != null)
+                view.crocodile = CrocodileIcon.Create(view.track);
             view.Refresh();
             return view;
         }
@@ -154,6 +157,15 @@ namespace GasSafari.UI
             }
             for (int i = course.Markers.Count; i < ticks.Count; i++)
                 ticks[i].gameObject.SetActive(false);
+            if (crocodile != null)
+            {
+                crocodile.gameObject.SetActive(course.Markers.Count > 0);
+                if (course.Markers.Count > 0)
+                {
+                    UiFactory.Place(crocodile, new Vector2(course.Markers[0], 0.5f), new Vector2(45f, 24f), new Vector2(0f, 19f));
+                    crocodile.pivot = new Vector2(0.5f, 0.5f);
+                }
+            }
         }
 
         private void Show(float progress)

@@ -47,7 +47,8 @@ namespace GasSafari.Raft
             abilityMotion = new RaftAbilityMotion(rb, Buoyancy);
             Effects = GetComponent<RaftEffects>();
             rb.interpolation = RigidbodyInterpolation.Interpolate;
-            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            // El casco convexo necesita CCD especulativo. El CCD por barrido de Unity solo admite formas primitivas.
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             rb.centerOfMass = balance.centerOfMassOffset;
             UpdateMass();
         }
@@ -79,6 +80,7 @@ namespace GasSafari.Raft
 
         internal void SetChannelBounds(FlowSpline flow, LevelData level)
         {
+            abilityMotion.GuardCourseWater = flow != null && level != null;
             abilityMotion.Channel = flow != null && level != null && level.RaftBanksNarrowWidth > 0f
                 ? new RaftChannelBounds(flow, level, Radius) : null;
         }

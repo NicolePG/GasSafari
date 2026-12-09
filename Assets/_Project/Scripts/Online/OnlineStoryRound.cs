@@ -1,5 +1,6 @@
 using System;
 using GasSafari.Core;
+using GasSafari.Hazards;
 using GasSafari.Level;
 using GasSafari.UI;
 using GasSafari.VFX;
@@ -97,6 +98,7 @@ namespace GasSafari.Online
 
             BindPresentation();
             level.BeginPrepared();
+            BeginHostIntro();
         }
 
         private void OnRaftRespawned(Raft.RaftController target)
@@ -131,6 +133,7 @@ namespace GasSafari.Online
         {
             level.Spawner.SetOnlineRaft(raft);
             level.Spawner.SetOnlineCrew(crew);
+            level.BindCrocodiles();
             cameraRig?.Bind(raft.Raft);
             hud?.Bind(level);
             crew.CrewChanged += RefreshCrew;
@@ -162,11 +165,13 @@ namespace GasSafari.Online
             writer.WriteValueSafe((byte)level.State);
             writer.WriteValueSafe(level.Timer.Total);
             writer.WriteValueSafe((sbyte)level.CountdownValue);
+            writer.WriteValueSafe(level.State == LevelState.Intro ? introToken : 0);
             writer.WriteValueSafe(checkpoints != null ? checkpoints.CurrentIndex : 0);
             writer.WriteValueSafe(checkpoints != null ? checkpoints.Active.Count - 1 : 0);
             writer.WriteValueSafe(hud != null ? hud.Progress.Mangos : 0);
             if (teamMode != null)
                 WriteTeam(ref writer);
+            CrocodileEncounter.WriteSnapshot(level.Crocodiles, ref writer);
             world.WriteChanges(ref writer, sendWorldSnapshot);
             sendWorldSnapshot = false;
             feedback.Write(ref writer);
@@ -177,14 +182,17 @@ namespace GasSafari.Online
             reader.ReadValueSafe(out byte state);
             reader.ReadValueSafe(out float time);
             reader.ReadValueSafe(out sbyte countdown);
+            reader.ReadValueSafe(out int narrativeToken);
             reader.ReadValueSafe(out int checkpoint);
             reader.ReadValueSafe(out int checkpointCount);
             reader.ReadValueSafe(out int mangos);
             if (teamMode != null)
                 ReadTeam(ref reader);
+            ApplyIntroState(narrativeToken, (LevelState)state);
             level.ApplyReplicaState((LevelState)state, time, countdown);
             if (HasRaft)
                 hud?.Progress.ApplyReplicaProgress(checkpoint, checkpointCount, mangos);
+            CrocodileEncounter.ReadSnapshot(level.Crocodiles, ref reader);
             world.ApplyChanges(ref reader);
             feedback.Apply(ref reader);
         }

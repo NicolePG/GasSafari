@@ -35,6 +35,7 @@ namespace GasSafari.Core
         public float puffMaxPressTime;
         public float puffCost;
         public float blastCostPerSecond;
+        [Min(1f)] public float keyboardForwardMultiplier = 1f;
         public float chargedCost;
         public float chargedImpulseMin;
         public float chargedImpulseMax;
@@ -74,6 +75,13 @@ namespace GasSafari.Core
         public float autoRespawnTime;
         [Tooltip("Gas al reaparecer solo tras caer (docs/02 §9)")] public float respawnGasFraction;
         public float respawnFade;
+
+        [Header("Cocodrilos del primer checkpoint")]
+        [Min(0f)] public float crocodileSwimSpeed = 5.2f;
+        [Min(0f)] public float crocodileChaseTime = 9f;
+        [Min(0.5f)] public float crocodileBiteWarning = 0.7f;
+        [Min(0f)] public float crocodileBiteBrake = 2.2f;
+        public bool onlineCheckpointCrocodiles = true;
 
         [Header("Aire y pings")]
         public float airControlFactor;

@@ -48,6 +48,9 @@ namespace GasSafari.Level
         internal static bool HasChannelWater(Vector3 point) =>
             Probe(point + Vector3.up * PROBE_UP, PROBE_UP + 8f, out _);
 
+        internal static bool TryGetChannelHeight(Vector3 point, out float height) =>
+            Probe(point + Vector3.up * PROBE_UP, PROBE_UP + 8f, out height);
+
         private static bool Probe(Vector3 origin, float distance, out float height)
         {
             if (Physics.Raycast(origin, Vector3.down, out var hit, distance, GameLayers.WaterMask, QueryTriggerInteraction.Collide))

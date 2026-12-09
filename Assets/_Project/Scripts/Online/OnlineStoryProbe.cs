@@ -22,6 +22,7 @@ namespace GasSafari.Online
         public const string ReconnectArgument = "-gasSafariReconnectTrial";
         public const string VisualArgument = "-gasSafariVisualTrial";
         public const string RaftMeasurementArgument = "-gasSafariRaftMeasurement";
+        public const string CheckpointCrocodilesArgument = "-gasSafariCheckpointCrocodiles";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -129,6 +130,11 @@ namespace GasSafari.Online
                 yield return OnlineReconnectProbe.WatchGuest(session, code, folder, deadline);
                 yield break;
             }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), CheckpointCrocodilesArgument) >= 0)
+            {
+                yield return WatchCheckpointCrocodiles(session, folder, outcome, deadline);
+                yield break;
+            }
             yield return WaitUntil(() => LevelManager.Current != null && LevelManager.Current.State == LevelState.Running, deadline);
             var level = LevelManager.Current;
             if (level == null || level.Data.id != "W1-1" || level.State != LevelState.Running)
@@ -151,6 +157,24 @@ namespace GasSafari.Online
             File.WriteAllText(outcome, "results=" + signature + ";saved=" + saved + ";returned=" + returned);
             yield return session.LeaveAsync();
             Application.Quit(saved || !returned ? 1 : 0);
+        }
+
+        private static IEnumerator WatchCheckpointCrocodiles(NetSession session, string folder, string outcome, float deadline)
+        {
+            yield return WaitUntil(() => FindFirstObjectByType<StoryPlayer>() != null, deadline);
+            var intro = FindFirstObjectByType<StoryPlayer>();
+            if (intro == null || LevelManager.Current.State != LevelState.Intro)
+            {
+                Finish(outcome, "guest did not play the vignette before the countdown");
+                yield break;
+            }
+            File.WriteAllText(Path.Combine(folder, "guest.intro"), "shown");
+            yield return WaitUntil(() => LevelManager.Current.Crocodiles?.VisibleCount > 0, deadline);
+            var pack = LevelManager.Current.Crocodiles;
+            var count = pack != null ? pack.VisibleCount : 0;
+            File.WriteAllText(outcome, "crocodiles=" + count);
+            yield return session.LeaveAsync();
+            Application.Quit(count == 2 ? 0 : 1);
         }
 
         private static void Finish(string path, string error)

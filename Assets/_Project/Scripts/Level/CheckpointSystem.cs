@@ -70,6 +70,7 @@ namespace GasSafari.Level
         public event Action RespawnStarted;
         // Cualquier balsa que terminó de reaparecer (la del nivel y las de AddRacer).
         public event Action<RaftController> RaftRespawned;
+        internal event Action<int> MainCheckpointTouched;
 
         private void Awake()
         {
@@ -238,7 +239,10 @@ namespace GasSafari.Level
             racer.RespawnsAtCurrent = 0;
             racer.SavedChambers = racer.Chambers.IntactMask;
             if (racer == main)
+            {
                 GameEvents.RaiseCheckpoint(index);
+                MainCheckpointTouched?.Invoke(index);
+            }
         }
 
         // Ayuda Real: un checkpoint extra a 'fraction' del camino hacia el siguiente. Pasa a ser el actual y el equipo reaparece ahí.

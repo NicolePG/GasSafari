@@ -1,4 +1,4 @@
-GAS SAFARI - versión 1.0.0
+GAS SAFARI - versión 1.1.0
 ==========================
 
 Juego cooperativo en 3D: de 1 a 4 animales (Alex, Marty, Melman, Gloria y Rey Julien)
@@ -19,7 +19,7 @@ completan la tripulación.
 
 2. CÓMO EJECUTAR
 ----------------
-1. Descomprime GasSafari_Final.zip en una carpeta (por ejemplo, en el Escritorio).
+1. Descomprime GasSafari_v1_1.zip en una carpeta (por ejemplo, en el Escritorio).
    No lo abras desde dentro del zip.
 2. Haz doble clic en GasSafari.exe.
 3. Si Windows muestra "Windows protegió su PC", pulsa "Más información" y luego
@@ -51,7 +51,8 @@ Pausa                       Esc                        Start / Options
 - Jugar solo llena los puestos libres con bots en la dificultad elegida y continúa.
   Empezar (Start / Options) se habilita cuando todos los humanos confirman.
 - Mantén arriba o W para avanzar y abajo o S para empujar hacia atrás.
-  Los dos empujes consumen gas. Izquierda/derecha cambia de asiento.
+  Arriba y W dan más impulso en la versión 1.1. Los dos empujes consumen gas.
+  Izquierda/derecha cambia de asiento.
 - Para orientar el empuje, usa Q / E. Espacio mantiene el control desde tu asiento.
 - Tutorial (T-0): cada paso dice qué hacer y qué tecla pulsar. Al cumplirlo sale
   "¡Bien hecho!" y empieza el siguiente. La meta es llegar al final de la pista.
@@ -72,6 +73,10 @@ Pausa                       Esc                        Start / Options
 4. MODOS DE JUEGO
 -----------------
 - Historia: 31 niveles en 6 mundos, con estrellas, mangos dorados y jefes.
+  Cada vez que arranques W1-1, puedes ver la historia o pulsar Enter, A o Cruz
+  cuando aparezca OMITIR. En las tres primeras pistas de Historia el icono de
+  cocodrilo marca el primer checkpoint. Al llegar, usa el botón de pedo que
+  aparece en la pista para acelerar y escapar.
 - Contrarreloj: repite un nivel contra el fantasma de tu mejor intento.
 - Espejo: los niveles al revés (se abre al terminar W5-5).
 - Modificadores (Caos): reglas locas que se pueden combinar (se abre con 30 estrellas).
@@ -89,6 +94,8 @@ Además hay tienda de sombreros, logros, estadísticas, galería de extras y mod
 Compartan el enlace de descarga y extraigan el mismo ZIP en cada PC con Windows.
 Se necesita internet en todas las computadoras. Una sala admite hasta cuatro
 personas, contando al anfitrión.
+En Historia W1-1, cada persona puede omitir la viñeta por su cuenta. El
+anfitrión inicia la cuenta regresiva cuando todos terminan o pasan 20 segundos.
 
 Crear sala:
 1. Jugar > Historia > Crear sala online. Vuelve a pulsar "Crear sala online".

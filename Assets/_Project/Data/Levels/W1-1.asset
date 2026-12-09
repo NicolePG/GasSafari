@@ -25,3 +25,4 @@ MonoBehaviour:
   raceCompatible: 0
   musicId: mus_w1
   mechanicText: "giros con punter\xEDa en curvas cerradas."
+  firstCheckpointCrocodiles: 2

@@ -24,6 +24,7 @@ namespace GasSafari.Characters
         private bool waitForRelease;
         private bool drivePress;
         private bool centeredThrust;
+        private float driveMultiplier = 1f;
         public FartDelivery Delivery { get; private set; }
         private BlastBonus blastBonus;
 
@@ -70,6 +71,7 @@ namespace GasSafari.Characters
 
             float drive = cmd.DriveWithMove && !cmd.FartHeld && newPresses == 0 ? cmd.Swim.y : 0f;
             centeredThrust = Mathf.Abs(drive) > 0.1f && !cmd.HoldHeld;
+            driveMultiplier = centeredThrust && drive > 0f ? balance.keyboardForwardMultiplier : 1f;
             bool held = cmd.FartHeld || centeredThrust;
             UpdateAim(cmd.Aim, centeredThrust ? drive : 0f);
 
@@ -143,7 +145,8 @@ namespace GasSafari.Characters
             }
 
             float multiplier = blastBonus.Consume(Time.fixedDeltaTime);
-            Delivery.Push(ThrustDirection, avatar.Character.blastForce * multiplier * (used / needed), ForceMode.Force, centeredThrust);
+            Delivery.Push(ThrustDirection, avatar.Character.blastForce * driveMultiplier * multiplier * (used / needed),
+                ForceMode.Force, centeredThrust);
         }
 
         // Un grupo de sync creció después de este pedo.
@@ -199,7 +202,7 @@ namespace GasSafari.Characters
                 return;
             }
             IsBlasting = true;
-            float force = avatar.Character.blastForce;
+            float force = avatar.Character.blastForce * driveMultiplier;
             float multiplier = Delivery.RegisterSync(this, FartType.Blast, force);
             if (multiplier > 1f)
                 blastBonus.Start(multiplier, balance.syncBlastBonusTime);

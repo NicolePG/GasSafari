@@ -381,27 +381,8 @@ namespace GasSafari.Tests
             lobby.ToggleReady(lobby.Columns[1]);
             lobby.StartButton.onClick.Invoke();
             yield return new WaitForSecondsRealtime(1.3f);
-            var intro = Object.FindFirstObjectByType<StoryPlayer>();
-            Assert.IsNotNull(intro, "Historia muestra la intro antes del mapa");
-            Assert.AreEqual("Story_Intro", intro.name);
-            Assert.IsInstanceOf<LobbyScreen>(App.Top);
-            var module = EventSystem.current.GetComponent<InputSystemUIInputModule>();
-            Assert.IsFalse(module.enabled, "la entrada no llega a la sala durante la viñeta");
-
-            yield return new WaitForSecondsRealtime(0.6f);
-            yield return new WaitForEndOfFrame();
-            var shot = ScreenCapture.CaptureScreenshotAsTexture();
-            var folder = Path.Combine(Application.dataPath, "..", "Screenshots");
-            Directory.CreateDirectory(folder);
-            File.WriteAllBytes(Path.Combine(folder, "PRE-02.png"), shot.EncodeToPNG());
-            Object.Destroy(shot);
-
-            intro.Skip();
-            yield return null;
-            yield return null;
             Assert.IsInstanceOf<WorldMapScreen>(App.Top);
-            Assert.Contains(StoryMoments.Intro, Data.seenStoryMoments);
-            Assert.IsTrue(module.enabled);
+            Assert.IsNull(Object.FindFirstObjectByType<StoryPlayer>(), "la historia empieza al cargar W1-1");
             Assert.AreEqual(3, Services.Session.Players.Count, "los bots se quedan para el nivel");
             Assert.AreEqual("Gloria", Services.Session.Players[0].Character.id);
             Assert.AreEqual("hat_zoo_cap", Services.Session.Players[0].Hat);

@@ -17,6 +17,9 @@ namespace GasSafari.UI
         private const float TipSeconds = 10f;
         private const float CoopSeconds = 6f;
         private const float ReminderInterval = 30f;
+        private const float CrocodileSeconds = 7f;
+        private static bool warnedAboutCrocodiles;
+        private static bool explainedForward;
         private static readonly string[] Reminders =
         {
             "gameplay.tip.steer", "gameplay.tip.W1-2", "gameplay.tip.skill"
@@ -38,12 +41,24 @@ namespace GasSafari.UI
         private bool started;
         private bool introTipChecked;
         private bool coopTipChecked;
+        private bool wasShowingBeforeCrocodiles;
+        private bool showForwardBoost;
+        private float crocodileHintRemaining;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSession()
+        {
+            warnedAboutCrocodiles = false;
+            explainedForward = false;
+        }
 
         public void Bind(LevelManager manager)
         {
             level = manager;
             pause = FindFirstObjectByType<PauseController>();
             level.StateChanged += OnState;
+            if (level.Crocodiles != null)
+                level.Crocodiles.Appeared += OnCrocodiles;
             Localization.Changed += Refresh;
             OnState(level.State);
         }
@@ -51,7 +66,11 @@ namespace GasSafari.UI
         private void OnDestroy()
         {
             if (level != null)
+            {
                 level.StateChanged -= OnState;
+                if (level.Crocodiles != null)
+                    level.Crocodiles.Appeared -= OnCrocodiles;
+            }
             Localization.Changed -= Refresh;
         }
 
@@ -96,6 +115,8 @@ namespace GasSafari.UI
             }
             Build();
             remaining = LegendSeconds;
+            if (!explainedForward && InputGlyphs.KindOf(FirstLocal().Input) == InputDeviceKind.Keyboard)
+                showForwardBoost = explainedForward = true;
             Refresh();
         }
 
@@ -109,7 +130,7 @@ namespace GasSafari.UI
 
         private void Build()
         {
-            var panel = UiFactory.Picture(transform, "GameplayControls", (Sprite)null, new Color(0.06f, 0.1f, 0.15f, 0.91f));
+            var panel = UiFactory.Picture(transform, "GameplayControls", (Sprite)null, new Color(0.06f, 0.1f, 0.15f, 0.91f), false);
             UiFactory.Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(1010f, 86f), new Vector2(0f, 35f));
             box = panel.gameObject;
             controls = UiFactory.Label(panel.transform, "Controls", null, 25f, color: UiFactory.Cream);
@@ -123,6 +144,16 @@ namespace GasSafari.UI
             if (box == null || level.State != LevelState.Running || level.IsPaused ||
                 (pause != null && pause.IsOpen) || OptionsOverlay.IsOpen)
                 return;
+            if (crocodileHintRemaining > 0f)
+            {
+                crocodileHintRemaining = Mathf.Max(0f, crocodileHintRemaining - Time.unscaledDeltaTime);
+                if (crocodileHintRemaining <= 0f)
+                {
+                    box.SetActive(wasShowingBeforeCrocodiles);
+                    Refresh();
+                }
+                return;
+            }
             bool tipsEnabled = Services.Progression.Data.settings.tips;
             if (introTipChecked && tipsEnabled)
                 reminderIn -= Time.unscaledDeltaTime;
@@ -139,6 +170,7 @@ namespace GasSafari.UI
             remaining -= Time.unscaledDeltaTime;
             if (remaining <= 0f)
             {
+                showForwardBoost = false;
                 if (!coopTipChecked)
                 {
                     coopTipChecked = true;
@@ -166,6 +198,17 @@ namespace GasSafari.UI
             int mask = CoolingMask();
             if (mask != cooling)
                 Refresh();
+        }
+
+        private void OnCrocodiles()
+        {
+            if (box == null || warnedAboutCrocodiles)
+                return;
+            warnedAboutCrocodiles = true;
+            wasShowingBeforeCrocodiles = box.activeSelf;
+            crocodileHintRemaining = CrocodileSeconds;
+            box.SetActive(true);
+            Refresh();
         }
 
         private void ShowTip(string key) => ShowTip(key, TipSeconds, true);
@@ -196,11 +239,28 @@ namespace GasSafari.UI
                 return;
             cooling = CoolingMask();
             var table = LocalizedText.Table;
+            if (crocodileHintRemaining > 0f)
+            {
+                names.Clear();
+                foreach (var player in Services.Session.Players)
+                {
+                    if (player.Input == null)
+                        continue;
+                    if (names.Length > 0)
+                        names.Append(" · ");
+                    names.Append(Binding(player, "Fart"));
+                }
+                controls.SetLiteral(table.Format("gameplay.tip.crocodiles", names.ToString()));
+                abilities.SetLiteral("");
+                return;
+            }
             controls.SetLiteral(showTip
                 ? table.Format(tip == "gameplay.tip.steer" && InputGlyphs.KindOf(slot.Input) == InputDeviceKind.Keyboard
                     ? "gameplay.tip.steer.keyboard" : tip, Move(slot), Push(slot), Super(slot))
                 : Legend(slot));
             names.Clear();
+            if (showForwardBoost)
+                names.Append(table.Get("gameplay.tip.forward_boost"));
             AppendAbilities(names, runners, cooling);
             abilities.SetLiteral(names.ToString());
         }

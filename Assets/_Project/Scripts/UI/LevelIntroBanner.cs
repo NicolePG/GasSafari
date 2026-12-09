@@ -13,10 +13,15 @@ namespace GasSafari.UI
         private const float FADE = 0.4f;
         private const float DROP = 90f;
         private static readonly Vector2 Target = new Vector2(0f, -222f);
+        private static bool storyWarningShown;
 
         private RectTransform panel;
         private CanvasGroup group;
         private float age;
+        private float duration = DURATION;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSession() => storyWarningShown = false;
 
         public static bool ShowsFor(LevelData data) =>
             data != null && !string.IsNullOrEmpty(data.id) && !data.id.StartsWith("T") && !EndlessLauncher.IsEndlessLevel(data) &&
@@ -31,6 +36,29 @@ namespace GasSafari.UI
             UiFactory.Stretch((RectTransform)banner.transform);
             banner.Build(data);
             return banner;
+        }
+
+        internal static bool ShowStoryWarning(Transform parent, LevelData data)
+        {
+            if (storyWarningShown)
+                return false;
+            storyWarningShown = true;
+            var banner = new GameObject("StoryHazardsWarning", typeof(RectTransform)).AddComponent<LevelIntroBanner>();
+            banner.transform.SetParent(parent, false);
+            UiFactory.Stretch((RectTransform)banner.transform);
+            banner.duration = 7f;
+            var background = UiFactory.Picture(banner.transform, "Panel", (Sprite)null,
+                new Color(0.06f, 0.1f, 0.15f, 0.92f), false);
+            banner.panel = background.rectTransform;
+            UiFactory.Place(banner.panel, new Vector2(0.5f, 1f), new Vector2(930f, 112f), Target);
+            banner.group = background.gameObject.AddComponent<CanvasGroup>();
+            banner.group.blocksRaycasts = false;
+            var title = UiFactory.Label(banner.panel, "Name", data.NameKey, 32f, color: UiFactory.Gold, style: FontStyles.Bold);
+            UiFactory.Region(title.Label.rectTransform, new Vector2(0f, 0.61f), Vector2.one, new Vector4(14f, 14f, 4f, 3f));
+            var label = UiFactory.Label(banner.panel, "Warning", "story.hazards", 26f, color: UiFactory.Cream);
+            UiFactory.Region(label.Label.rectTransform, Vector2.zero, new Vector2(1f, 0.61f), new Vector4(14f, 14f, 3f, 5f));
+            banner.Apply();
+            return true;
         }
 
         private void Build(LevelData data)
@@ -51,7 +79,7 @@ namespace GasSafari.UI
         private void Update()
         {
             age += Time.unscaledDeltaTime;
-            if (age >= DURATION)
+            if (age >= duration)
             {
                 Destroy(gameObject);
                 return;
@@ -65,7 +93,7 @@ namespace GasSafari.UI
             float ease = 1f - (1f - enter) * (1f - enter);
             panel.anchoredPosition = Target + new Vector2(0f, DROP * (1f - ease));
             panel.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, ease);
-            group.alpha = Mathf.Min(ease, Mathf.Clamp01((DURATION - age) / FADE));
+            group.alpha = Mathf.Min(ease, Mathf.Clamp01((duration - age) / FADE));
         }
     }
 }

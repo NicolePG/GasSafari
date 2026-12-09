@@ -27,6 +27,7 @@ namespace GasSafari.UI
         private readonly System.Collections.Generic.List<GameObject> playerWidgets = new System.Collections.Generic.List<GameObject>();
         private LevelManager level;
         private HudCourseProgress course;
+        private bool introBannerShown;
 
         public HudEventText EventText => eventText;
         public HudProgress Progress => progress;
@@ -77,8 +78,8 @@ namespace GasSafari.UI
             }
             BuildPlayers(level);
             gameObject.AddComponent<GameplayControlHints>().Bind(level);
-            if (level.State == LevelState.Intro || level.State == LevelState.Countdown)
-                LevelIntroBanner.Show(transform, level.Data);
+            if ((level.State == LevelState.Intro || level.State == LevelState.Countdown) && !StoryFlow.StartsWithIntro(level.Data))
+                introBannerShown = LevelIntroBanner.Show(transform, level.Data) != null;
 
             level.CountdownTick += OnCountdownTick;
             GameEvents.OnSync += OnSync;
@@ -156,6 +157,12 @@ namespace GasSafari.UI
         // 3, 2, 1 y 0 = ¡YA!
         private void OnCountdownTick(int value)
         {
+            if (value > 0 && !introBannerShown && StoryFlow.StartsWithIntro(level.Data))
+            {
+                introBannerShown = true;
+                if (!level.HasNarrative || !LevelIntroBanner.ShowStoryWarning(transform, level.Data))
+                    LevelIntroBanner.Show(transform, level.Data);
+            }
             eventText.Show(value > 0 && value < countdownTexts.Length ? countdownTexts[value] : strings.Get("hud.go"), true);
         }
 
