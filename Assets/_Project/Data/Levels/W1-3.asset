@@ -28,3 +28,5 @@ MonoBehaviour:
   raftBanksNarrowAfter: 300
   raftBanksNarrowWidth: 14
   firstCheckpointCrocodiles: 3
+  storyBoss: 1
+  storyBossHealth: 150

@@ -64,7 +64,8 @@ Pausa                       Esc                        Start / Options
   Puedes consultar los controles en Pausa > Cómo jugar.
 - Toque corto = empujón pequeño. Mantener = ráfaga. Aguantar y soltar = pedo cargado.
 - Si tiran pedos a la vez, la balsa va más rápido y se llena el medidor del equipo.
-  Con el medidor lleno, todos juntos pueden lanzar el Súper Pedo.
+  Con el medidor lleno, todos juntos pueden lanzar el Súper Pedo. La balsa salta
+  y nadie se cae por su propio Súper Pedo, ni al aterrizar ni al chocar.
 - Puedes cambiar los controles en Opciones > Controles.
 - Control doble: con un solo mando puedes manejar dos animales (activa "Doble: Sí"
   en la selección de personajes).
@@ -77,6 +78,20 @@ Pausa                       Esc                        Start / Options
   cuando aparezca OMITIR. En las tres primeras pistas de Historia el icono de
   cocodrilo marca el primer checkpoint. Al llegar, usa el botón de pedo que
   aparece en la pista para acelerar y escapar.
+  Jefes nuevos: en W1-1, W1-2 y W1-3 un pulpo gigante sale del agua y cierra
+  el canal en la antepenúltima marca. Recojan los mangos que flotan y
+  láncenselos con la habilidad (F / Y / Triángulo); dos animales que aciertan
+  seguidos hacen daño extra, y chocarlo con velocidad también le quita vida.
+  En W1-4 un dragón llega volando y se posa sobre el agua delante de la balsa:
+  le hacen daño los pedos (más si se sincronizan y mucho con el Súper Pedo) y
+  chocarlo con velocidad. Al aparecer rugen y durante 2-3 segundos no reciben
+  daño. En cada aparición sale un aviso con la tecla, y bajo la barra del jefe
+  queda un recordatorio corto. Esquiven las zonas rojas: ahí cae el tentáculo,
+  la bola de fuego o la picada. Si pasan 120 segundos, el jefe se va y el canal
+  se abre. Funcionan solo, con bots, en local y en línea.
+  Si todos caen al agua y nadie puede volver, sale el cartel "¡Perdiste!" y
+  el juego vuelve al menú a los 6 segundos (o antes con Enter, Espacio, A o
+  Start). En línea lo decide quien creó la sala y lo ven todos.
 - Contrarreloj: repite un nivel contra el fantasma de tu mejor intento.
 - Espejo: los niveles al revés (se abre al terminar W5-5).
 - Modificadores (Caos): reglas locas que se pueden combinar (se abre con 30 estrellas).
@@ -84,6 +99,8 @@ Pausa                       Esc                        Start / Options
 - Infinito: un río sin fin; llega lo más lejos posible (se abre al terminar W2-5).
 - Desafío Diario: un río nuevo cada día con un modificador (se abre al terminar W2-5).
 - Carrera por Equipos: dos balsas compiten en la misma pista (se abre al terminar W1-5).
+  Cada balsa lleva los colores de su equipo (Azul o Naranja) en los tubos,
+  el banderín y la guirnalda.
 
 Además hay tienda de sombreros, logros, estadísticas, galería de extras y modo foto
 (desde la pausa).

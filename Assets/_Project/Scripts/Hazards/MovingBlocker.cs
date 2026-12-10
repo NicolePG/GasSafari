@@ -20,6 +20,14 @@ namespace GasSafari.Hazards
         private bool warnedThisStop;
 
         public float Length => travel.magnitude;
+
+        internal override void GetReach(out Vector3 from, out Vector3 to)
+        {
+            var start = body != null ? origin : transform.position;
+            var rotation = body != null ? originRotation : transform.rotation;
+            from = start - transform.position;
+            to = start + rotation * travel - transform.position;
+        }
         public float Speed => Config.Get("speed", 2f);
         public float Dwell => Config.Get("dwell", 1f);
         public float Hit => Config.Get("hit", 30f);

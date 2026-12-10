@@ -213,7 +213,7 @@ namespace GasSafari.Editor
             }
         }
 
-        private static List<Vector3> ChannelSamples(Scene scene, out float reach)
+        internal static List<Vector3> ChannelSamples(Scene scene, out float reach)
         {
             reach = 0f;
             var samples = new List<Vector3>();

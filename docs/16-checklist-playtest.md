@@ -77,3 +77,14 @@ Los modos se desbloquean con el progreso (docs/06 §1). Para probar Espejo, Infi
 - [ ] Probar W/↑ y el empuje normal cerca de paredes, rocas, cajas y bordes con Alex, Marty, Melman, Gloria y Rey Julien en W1-1, W1-2, W1-3, W2-1 y W4-1. Revisar que la balsa conserva el control y el cauce.
 - [x] En dos clientes v1.1 por Relay, omitir en el anfitrión y dejar la viñeta en el invitado. La cuenta empezó dentro del plazo y el invitado recibió los estados de los dos cocodrilos del primer checkpoint.
 - [x] Ejecutar los tres Smoke de v1.1 en Windows x64 Mono. Historia, Carrera por Equipos y Contrarreloj devolvieron código 0 sin excepciones. Historia volvió a leer 3 estrellas del guardado aislado.
+
+## v1.1 · Jefes, derrota, puentes, Súper Pedo y balsa (PV-86)
+
+- [ ] W1-1, W1-2 y W1-3 con humanos: el pulpo sube del agua con un rugido y no recibe daño 2-3 s. Medir que la pelea dure 45-90 s con mangos y choques. Ningún obstáculo atraviesa ni empuja al pulpo.
+- [ ] W1-4: el dragón llega volando con aleteo, sombra y rugido, se posa sobre el agua delante de la balsa y se ve entero con la cámara normal. Le dañan los pedos y embestirlo a velocidad.
+- [ ] En cada aparición del jefe sale durante 7 s el aviso con tu tecla real (teclado y mando), queda la línea de recordatorio bajo la barra y, al salir los primeros mangos, la pista corta. Revisar en 16:9 y 16:10 que no tapen la balsa. Repetir en inglés.
+- [ ] Dejar caer a todos sin volver: a los 5 s sale «¡Perdiste!», con regreso al menú a los 6 s o con Enter, Espacio, A o Start. Una caída normal con reaparición no debe mostrarlo. En línea lo ven anfitrión e invitado y los dos vuelven al menú.
+- [ ] Carrera por Equipos en W1-3: los tres puentes cruzan el canal, se pasa por debajo por el centro y la balsa choca contra los estribos de las orillas sin atravesarlos. Repetir con bots.
+- [ ] Súper Pedo con los 5 animales sin agarrarse: nadie sale despedido, ni recto ni girado hacia la orilla. Un animal muy lejos o hundido vuelve a su asiento en ~1,5 s.
+- [ ] La balsa lleva tubos de colores, mástil, banderín y guirnalda. En Carrera por Equipos cada balsa luce Azul o Naranja (local, online y con bots). Comprobar que los FPS no bajan de forma notable.
+

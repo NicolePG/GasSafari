@@ -27,6 +27,7 @@ namespace GasSafari.UI
         private readonly System.Collections.Generic.List<GameObject> playerWidgets = new System.Collections.Generic.List<GameObject>();
         private LevelManager level;
         private HudCourseProgress course;
+        private Hazards.StoryBossEncounter boss;
         private bool introBannerShown;
 
         public HudEventText EventText => eventText;
@@ -54,6 +55,12 @@ namespace GasSafari.UI
             GameEvents.OnSynergy -= OnSynergy;
             GameEvents.OnCheckpoint -= OnCheckpoint;
             GameEvents.OnHazardWarning -= OnHazardWarning;
+            if (boss != null)
+            {
+                boss.Defeated -= OnBossDefeated;
+                boss.Retreated -= OnBossRetreated;
+                boss.TeamHit -= OnBossTeamHit;
+            }
             if (level != null)
             {
                 level.CountdownTick -= OnCountdownTick;
@@ -77,6 +84,9 @@ namespace GasSafari.UI
                 level.StateChanged += OnStateChanged;
             }
             BuildPlayers(level);
+            BindStoryBoss();
+            if (defeatScreen == null)
+                defeatScreen = DefeatScreen.Create(transform, level);
             gameObject.AddComponent<GameplayControlHints>().Bind(level);
             if ((level.State == LevelState.Intro || level.State == LevelState.Countdown) && !StoryFlow.StartsWithIntro(level.Data))
                 introBannerShown = LevelIntroBanner.Show(transform, level.Data) != null;
@@ -87,6 +97,29 @@ namespace GasSafari.UI
             GameEvents.OnCheckpoint += OnCheckpoint;
             GameEvents.OnHazardWarning += OnHazardWarning;
         }
+
+        private DefeatScreen defeatScreen;
+
+        // PV-86: barra grande del pulpo o del dragón y sus textos de evento.
+        private void BindStoryBoss()
+        {
+            if (level.StoryBoss == null || boss != null)
+                return;
+            boss = level.StoryBoss;
+            BossHealthBar.Create(transform, boss);
+            boss.Defeated += OnBossDefeated;
+            boss.Retreated += OnBossRetreated;
+            boss.TeamHit += OnBossTeamHit;
+        }
+
+        private string BossKey(string suffix) =>
+            (boss.State.Kind == StoryBossKind.Octopus ? "boss.octopus." : "boss.dragon.") + suffix;
+
+        private void OnBossDefeated() => eventText.Show(LocalizedText.Table.Get(BossKey("defeated")), true);
+
+        private void OnBossRetreated() => eventText.Show(LocalizedText.Table.Get(BossKey("retreated")), true);
+
+        private void OnBossTeamHit() => eventText.Show(LocalizedText.Table.Get(BossKey("team")));
 
         private void BuildPlayers(LevelManager manager)
         {

@@ -25,4 +25,8 @@ MonoBehaviour:
   raceCompatible: 0
   musicId: mus_w1
   mechanicText: "giros con punter\xEDa en curvas cerradas."
+  raftBanksNarrowAfter: 0
+  raftBanksNarrowWidth: 0
   firstCheckpointCrocodiles: 2
+  storyBoss: 1
+  storyBossHealth: 90

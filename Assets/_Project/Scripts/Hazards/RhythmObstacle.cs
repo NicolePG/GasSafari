@@ -22,6 +22,13 @@ namespace GasSafari.Hazards
         public float Hit => Config.Get("hit", 20f);
         public float Displacement { get; private set; }
 
+        internal override void GetReach(out Vector3 from, out Vector3 to)
+        {
+            var start = body != null ? origin : transform.position;
+            from = start - transform.position;
+            to = start + transform.TransformDirection(axis.normalized) * travel - transform.position;
+        }
+
         public void Configure(Vector3 localAxis, float distance, float cycleBeats, int lowerAtBeat)
         {
             axis = localAxis;

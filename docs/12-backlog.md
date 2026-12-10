@@ -379,3 +379,28 @@ Suite en el editor: EditMode 176/176 (24 nov). PlayMode 448 pruebas: 439 pasan, 
 - Verificación: 257/257 en EditMode. Pasaron la repetición de la intro sin cambiar estrellas ni mangos, la aparición y retirada en los tres niveles y los casos de choque de `JuiceEffectsTests`. Los cinco animales pasaron contra paredes de escena en W1-1, W1-2, W1-3, W2-1 y W4-1, contra caja y roca de prueba en W1-1 y en un borde sin pared con empuje normal. Pasaron ambos casos de la acera de W1-3. Se guardaron capturas de Historia y del encuentro en 16:9 y 16:10, más un recorte de la barra.
 - Relay: el anfitrión omitió la intro y esperó a que el invitado la viera. La cuenta empezó dentro del plazo y el invitado recibió los dos cocodrilos del primer checkpoint. `onlineCheckpointCrocodiles` queda activada.
 - El build Windows x64 Mono 1.1.0 de lanzamiento registró 0 errores y 1 advertencia. Los Smoke de Historia W1-1, Carrera por Equipos y Contrarreloj devolvieron código 0, sin excepciones. Historia reabrió el guardado aislado con 3 estrellas y 256,9 s. `Builds/GasSafari_v1_1.zip` contiene 319 entradas, incluye el LEEME y pesa 242 113 757 bytes.
+
+## PV-86 · Jefes sin empujes, dragón posado, avisos, derrota, puentes, Súper Pedo seguro y balsa colorida (v1.1)
+
+- [x] **PV-86** Cerrar los reportes del playtest de v1.1 sobre jefes, avisos, derrota, puentes, Súper Pedo y balsa · hecho 2026-12-09. Todos los valores nuevos son decisión provisional, pendiente de playtest.
+- **T1 · Pulpo** (docs/06 «Jefes de Historia»). El cierre invisible de los jefes va en la capa `Boss`, que solo choca con la balsa y los animales. Paredes, pistones, cajas y peligros lo ignoran, así que nada aplasta ni empuja a los jefes. La arena se busca en un tramo libre de piezas sólidas o móviles (W1-1 a 29 m, W1-2 a 26 m, W1-3 a 17 m) y lo que la invada se oculta durante la pelea. El pulpo sube desde el agua con un rugido y es invulnerable 2–3 s. Tiene +50 % de vida (90, 120 y 150) y se rinde a los 120 s.
+- **T2 · Dragón** (W1-4, 270 de vida, 1,8× el pulpo de W1-3). Llega volando, con aleteo, sombra y rugido, y se posa sobre el agua delante de la balsa, entero en la cámara normal. Tiene la misma entrada invulnerable. Le hacen daño los pedos, el extra por SYNC, el Súper Pedo y el choque de la balsa a 6 m/s o más (4 de daño).
+- **T3 · Avisos** (docs/07 §11). Aviso de 7 s con la tecla real del dispositivo en cada aparición, recordatorio fijo bajo la barra del jefe y pista de 4 s sobre los mangos. Textos en `strings.csv` (es/en).
+- **T4 · Derrota** (docs/07 §12). `DefeatWatch` declara la derrota cuando pasan 5 s sin nadie a bordo y sin ninguna reaparición pendiente. Una caída normal nunca cuenta. Muestra «¡Perdiste!» con «Volver al menú» y vuelve al menú solo a los 6 s. En línea decide el anfitrión, y el invitado sale sin el aviso de desconexión. Pruebas: `DefeatTests` y `OnlineStoryWindowsTests.DefeatReachesRelayGuest` (docs/13).
+- **T5 · Puentes y muros** (docs/15). El «duelo» del reporte es la Carrera por Equipos en W1-3 (decisión provisional, pendiente de playtest). Los tres puentes estaban girados 90° y sin collider. Ahora cruzan de orilla a orilla con un `MeshCollider` exacto y dejan 4,8 m de hueco en el centro. Una auditoría nueva de mallas sólidas sin collider recorre todas las escenas y deja 87 avisos, todos por diseño o pendientes de playtest. `TeamRaceBotTests.W1_3_BothRaftsHitBridgesAndWallsAtFullSpeed` lanza 42 choques a 14 m/s: ninguna balsa cruza ni queda incrustada.
+- **T6 · Súper Pedo** (docs/02). El impulso va siempre a la balsa. La tripulación queda protegida desde el despegue hasta 1,5 s después de aterrizar, y un «aterrizaje» en los primeros 0,3 s no cuenta. La guarda de agua busca el cauce hasta 30 m por debajo mientras la balsa está en el aire. Antes, a más de 8 m de altura la congelaba y el equipo caía al amerizar con un cabeceo de ~70°. Si alguien cae igual, una red de seguridad lo devuelve a su asiento. `SuperFartCrewTests` prueba a los 5 animales en W1-1, W2-1, W3-1 y W4-1.
+- **T7 · Balsa colorida** (docs/09 §7). La balsa lleva mástil, banderín y guirnalda (`RaftDecor`), con acento azul o naranja en la Carrera por Equipos. No pierde FPS.
+- **W/↑** sube de ×1,2 a ×1,35 (docs/02), con el mismo tope en agua de 12 m/s.
+- **Rendimiento** (docs/14), conectado a la corriente. Con el jefe en pantalla, W1-1 a W1-4 corren a 274–282 FPS de media, con p95 de 4,5–4,8 ms y 0 % de cuadros lentos. El jefe cuesta 0,1–0,16 ms de CPU.
+- **Verificación**:
+  - EditMode: 268/268.
+  - PlayMode con el código final: 29/29 en `StoryBossTests`, `DefeatTests` y `SuperFartCrewTests`. Antes pasaron 43/43 en el grupo del Súper Pedo (tripulación, habilidades, sinergias y empuje de teclado) y 22/22 en efectos, vuelco, caídas, puentes de Equipos y colores.
+  - Relay (docs/13): pasaron el pulpo de W1-1, el dragón de W1-4 y la derrota.
+  - Build Windows x64 Mono 1.1.0, sin Development: 0 errores, 0 advertencias y 550,88 MB.
+  - Smoke con código 0 y 0 excepciones:
+    - Historia W1-1: 278,0 s y 3 estrellas en el guardado reabierto.
+    - Carrera por Equipos: serie 2-1 entre W2-2 y W4-1.
+    - Contrarreloj W1-1: 358,4 s.
+  - `Builds/GasSafari_v1_1.zip`: 320 entradas en la carpeta `GasSafari_v1.1/`, con el LEEME, y 230 761 430 bytes.
+  - Capturas en `Screenshots/PV-86` (no se suben).
+- **Pendiente de playtest**: los valores de vida, daño, munición y tiempos de los jefes; los 5 s de la derrota; la protección de 1,5 s del Súper Pedo; ×1,35 en W/↑; y los avisos de la auditoría de mallas (`PuenteRoto` de W5-2, `ArcoTunel` de W5-5, el barco de W1-5 y el `GranMastil` de W2-3).

@@ -26,3 +26,8 @@ MonoBehaviour:
   musicId: mus_w1
   mechanicText: "power-ups especiales Locoto (P02) y Coco escudo (P04), y cadenas
     de toldos trampol\xEDn (H27)."
+  raftBanksNarrowAfter: 0
+  raftBanksNarrowWidth: 0
+  firstCheckpointCrocodiles: 0
+  storyBoss: 2
+  storyBossHealth: 270

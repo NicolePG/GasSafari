@@ -2753,3 +2753,62 @@ MonoBehaviour:
       el anfitri\xF3n elige el nivel y pulsa Iniciar partida."
     en: "Waiting for the host\u2026 ({0}/{1} players) Choose your character: the
       host picks the level and presses Start game."
+  - key: boss.octopus.name
+    text: Pulpo gigante
+    en: Giant octopus
+  - key: boss.dragon.name
+    text: "Drag\xF3n"
+    en: Dragon
+  - key: gameplay.tip.octopus
+    text: "Recojan mangos y l\xE1ncenselos [{0}]. \xA1Choca contra \xE9l con velocidad!
+      \xA1Trabajen juntos!"
+    en: Grab mangos and throw them at it [{0}]. Ram it at full speed! Work together!
+  - key: gameplay.tip.octopus_ram
+    text: "\xA1Choca contra \xE9l con velocidad!"
+    en: Ram it at full speed!
+  - key: gameplay.tip.dragon
+    text: "Disp\xE1renle pedos [{0}], sincron\xEDcense para m\xE1s da\xF1o y choca
+      contra \xE9l con velocidad. \xA1Esquiven el fuego!"
+    en: Fire farts at it [{0}], sync up for more damage and ram it at full speed.
+      Dodge the fire!
+  - key: boss.octopus.defeated
+    text: "\xA1Pulpo derrotado!"
+    en: Octopus defeated!
+  - key: boss.dragon.defeated
+    text: "\xA1Drag\xF3n derrotado!"
+    en: Dragon defeated!
+  - key: boss.octopus.retreated
+    text: "El pulpo se hundi\xF3\u2026 \xA1el canal est\xE1 libre!"
+    en: "The octopus sank away\u2026 the channel is clear!"
+  - key: boss.dragon.retreated
+    text: "El drag\xF3n se fue volando\u2026 \xA1sigan!"
+    en: "The dragon flew away\u2026 keep going!"
+  - key: boss.octopus.team
+    text: "\xA1Mangos en equipo! Da\xF1o extra"
+    en: Team mangos! Bonus damage
+  - key: boss.dragon.team
+    text: "\xA1Pedos en equipo! Da\xF1o extra"
+    en: Team farts! Bonus damage
+  - key: gameplay.tip.boss_mangos
+    text: "\xA1Mangos de munici\xF3n! Pasa sobre ellos y l\xE1nzalos [{0}]."
+    en: Ammo mangos! Sail over them and throw them [{0}].
+  - key: boss.octopus.reminder
+    text: "Munici\xF3n {0} \xB7 Lanza mangos [{1}] \xB7 Choca con velocidad"
+    en: "Ammo {0} \xB7 Throw mangos [{1}] \xB7 Ram at speed"
+  - key: boss.dragon.reminder
+    text: "Pedos [{0}] \xB7 SYNC = m\xE1s da\xF1o \xB7 Choca con velocidad \xB7 Esquiva
+      el fuego"
+    en: "Farts [{0}] \xB7 SYNC = more damage \xB7 Ram at speed \xB7 Dodge the fire"
+  - key: defeat.title
+    text: "\xA1Perdiste!"
+    en: You lost!
+  - key: defeat.body
+    text: "Todos cayeron de la balsa y nadie puede volver. \xA1Int\xE9ntenlo otra
+      vez!"
+    en: Everyone fell off the raft and nobody can get back. Try again!
+  - key: defeat.menu
+    text: "Volver al men\xFA"
+    en: Back to menu
+  - key: defeat.auto
+    text: "Volviendo al men\xFA en {0} s\u2026 (Pulsa {1})"
+    en: "Back to the menu in {0} s\u2026 (Press {1})"

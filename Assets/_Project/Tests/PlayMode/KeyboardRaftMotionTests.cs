@@ -15,6 +15,7 @@ namespace GasSafari.Tests
     public class KeyboardRaftMotionTests
     {
         private static readonly string[] Levels = { "W1-1", "W1-2", "W1-3", "W2-1", "W4-1" };
+        private const float Pv85ForwardMultiplier = 1.2f;
         private GameObject crew;
         private GameObject obstacle;
         private RaftSeats seats;
@@ -32,11 +33,14 @@ namespace GasSafari.Tests
             var rotation = raft.Body.rotation;
             float multiplier = raft.Balance.keyboardForwardMultiplier;
             var baseline = new Vector2();
+            var pv85 = new Vector2();
             var v11 = new Vector2();
             try
             {
                 raft.Balance.keyboardForwardMultiplier = 1f;
                 yield return Measure(raft, command, tank, origin, rotation, value => baseline = value);
+                raft.Balance.keyboardForwardMultiplier = Pv85ForwardMultiplier;
+                yield return Measure(raft, command, tank, origin, rotation, value => pv85 = value);
                 raft.Balance.keyboardForwardMultiplier = multiplier;
                 yield return Measure(raft, command, tank, origin, rotation, value => v11 = value);
             }
@@ -44,9 +48,12 @@ namespace GasSafari.Tests
             {
                 raft.Balance.keyboardForwardMultiplier = multiplier;
             }
-            Debug.Log($"PV-85 W1-1 Alex W: base {baseline.x:F3} m/s² y {baseline.y:F3} m/s; v1.1 {v11.x:F3} m/s² y {v11.y:F3} m/s; tope {raft.Balance.maxWaterSpeed:F1} m/s");
-            Assert.That(v11.x / baseline.x, Is.InRange(1.15f, 1.25f));
-            Assert.That(v11.y / baseline.y, Is.InRange(1.15f, 1.25f));
+            Debug.Log($"PV-86 W1-1 Alex W: base {baseline.x:F3} m/s² y {baseline.y:F3} m/s; PV-85 {pv85.x:F3} m/s² y {pv85.y:F3} m/s; " +
+                $"v1.1 x{multiplier:F2} {v11.x:F3} m/s² y {v11.y:F3} m/s; tope {raft.Balance.maxWaterSpeed:F1} m/s");
+            Assert.That(pv85.y / baseline.y, Is.InRange(1.15f, 1.25f));
+            // PV-86: otro 10 a 15 % sobre la velocidad de PV-85 (decisión provisional, pendiente de playtest).
+            Assert.That(v11.y / pv85.y, Is.InRange(1.08f, 1.17f));
+            Assert.That(v11.x / pv85.x, Is.InRange(1.06f, 1.2f));
             Assert.That(v11.y, Is.LessThanOrEqualTo(raft.Balance.maxWaterSpeed + 0.05f));
         }
 

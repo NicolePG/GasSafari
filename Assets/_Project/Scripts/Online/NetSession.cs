@@ -219,7 +219,8 @@ namespace GasSafari.Online
         private void OnTransportFailed()
         {
             if (!IsBusy && RoomCode != null)
-                _ = LeaveAsync(hosting ? "online.error.disconnected" : HostConnectionLostKey);
+                // PV-86: tras el cartel de derrota el anfitrión cierra la sala; el invitado vuelve al menú sin error.
+                _ = LeaveAsync(Level.DefeatWatch.Showing ? null : hosting ? "online.error.disconnected" : HostConnectionLostKey);
         }
 
         private void SetStatus(string key)

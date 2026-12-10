@@ -129,6 +129,7 @@ namespace GasSafari.Modes
             orangeAvatars.Clear();
             rafts[ORANGE] = level.Spawner.SpawnExtra(orangePose.position, orangePose.rotation, orangeCrew, orangeAvatars);
             orangeFlow = rafts[ORANGE].GetComponent<RaftFlowReceiver>();
+            DressTeams();
             SetOrangeFrozen(true);
 
             checkpoints = FindFirstObjectByType<CheckpointSystem>();
@@ -199,11 +200,20 @@ namespace GasSafari.Modes
 
         // Online: el anfitrión pasa las dos NetworkRaft recién creadas (con sus salidas) y la tripulación Naranja, que
         // el modo congela hasta la salida; el invitado las pasa cuando sabe cuál es cuál. viewTeam elige la cámara.
+        // PV-86 TAREA 7: cada balsa lleva el color de su equipo (tubos alternos, banderín y guirnalda), local y online.
+        private void DressTeams()
+        {
+            for (int team = 0; team < rafts.Length && team < TeamColors.Length; team++)
+                if (rafts[team] != null)
+                    RaftDecor.Dress(rafts[team])?.SetTeam(TeamColors[team]);
+        }
+
         internal void BindOnline(RaftController blue, RaftController orange, IReadOnlyList<PlayerAvatar> orangeCrewAvatars,
             int viewTeam, Pose bluePose, Pose orangePose, float lateral)
         {
             rafts[BLUE] = blue;
             rafts[ORANGE] = orange;
+            DressTeams();
             ViewTeam = viewTeam == ORANGE ? ORANGE : BLUE;
             if (!IsReplica)
             {

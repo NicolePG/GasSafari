@@ -432,3 +432,16 @@ Medidor: `InputLatencyProbe` (`Assets/_Project/Scripts/UI/InputLatencyProbe.cs`)
 - Medición en el ejecutable: **pendiente**. En esta sesión, la regla de permisos no dejó leer ni escribir en `Builds/`. Para medir, ejecuta `Builds/GasSafari_final/GasSafari.exe -gassafari-latency -screen-fullscreen 0` y busca `LATENCY` en `Player.log`.
 
 **Online, sin cambios de red.** El invitado envía su comando en cada tick de red (50 Hz, cada ≤ 20 ms) con `SubmitCommandServerRpc` no fiable, sin demora añadida. `SetTrialDelay` y `SetDebugSimulatorParameters` solo se usan en las sondas de prueba. El anfitrión aplica el comando en su siguiente frame. El suavizado de la balsa replicada sigue limitado a un tick por encima del búfer de NGO, el mínimo validado en M8-02. El retraso que queda para el invitado es medio RTT, más hasta un tick de envío y el búfer más un tick de interpolación de vuelta. Su propio animal es una réplica, así que su pedo (sonido, partículas y aplastado) aparece con ese mismo retraso. Para que fuera inmediato haría falta predicción local, y eso no se hizo para no rediseñar la red el día de la entrega.
+
+## PV-86 · Jefes y derrota por Relay
+
+Anfitrión en el editor y invitado en el build de desarrollo `Builds/GasSafari_v1.1/OnlineQA`, por Relay. Las pruebas son explícitas en `OnlineStoryWindowsTests`. Al cerrar la sala, NGO escribe «Failed to send Ping message to host». No es un fallo de la prueba: la prueba ignora los mensajes de error del log y revisa el resultado del anfitrión y el informe del invitado (`guest.outcome`).
+
+| Prueba | Resultado |
+|---|---|
+| `StoryBossReachesRelayGuest("W1-1")`, pulpo | Pasa (240 s). El pulpo queda derrotado, con vida 0/90 y 15 aciertos, todos de los mangos del invitado. El invitado ve la barra, el aviso, los disparos, los mangos y el cartel «¡Pulpo derrotado!», y llega al final. El anfitrión guarda 3 estrellas. |
+| `StoryBossReachesRelayGuest("W1-4")`, dragón | Pasa. El dragón se posa delante de la balsa y el invitado recibe la pelea completa. |
+| `DefeatReachesRelayGuest`, derrota | Pasa. El anfitrión declara la derrota a los 5,3 s sin nadie a bordo. El invitado ve «¡Perdiste!» y «Volver al menú», y vuelve al menú a los 7,5 s sin quedar desconectado (`status=none`). Captura: `guest-defeat.png`. |
+
+- Decide el anfitrión: envía la derrota en el estado de la ronda (`OnlineStoryRound`), y el invitado la aplica con `DefeatWatch.ApplyReplica`. Si se pierde la conexión mientras se ve el cartel, el invitado sale sin el aviso de desconexión.
+- La primera corrida del pulpo se quedó sin munición y el pulpo se rindió a los 120 s. Una corrida de este cierre falló porque el invitado no entró a la sala en 60 s, un fallo pasajero de Relay o del inicio de sesión. Las dos repeticiones pasaron. Decisión provisional, pendiente de playtest: no se cambió la red.

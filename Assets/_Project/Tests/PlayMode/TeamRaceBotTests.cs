@@ -199,6 +199,183 @@ namespace GasSafari.Tests
             }
         }
 
+        // PV-86 TAREA 5: en la Carrera por Equipos de W1-3 las balsas atravesaban los puentes (el tablero y sus arcos no
+        // tenían collider). Las dos balsas, a la velocidad máxima (la del Súper Pedo, 14 m/s), contra cada puente por 5
+        // carriles y en diagonal contra los muros del cauce: nunca se meten dentro y por el centro se sigue pasando.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator W1_3_BothRaftsHitBridgesAndWallsAtFullSpeed()
+        {
+            yield return Load("N03_W1-3_RioCiudad", "W1-3");
+            EndlessTestRig.SetSpeed(1f);
+            var level = LevelManager.Current;
+            yield return WaitForRunning(level);
+            foreach (var raft in mode.Rafts)
+                foreach (var seat in raft.GetComponent<RaftSeats>().Crew)
+                {
+                    var brain = seat.GetComponent<Bots.BotBrain>();
+                    if (brain != null)
+                        brain.enabled = false;
+                }
+            var flow = Object.FindFirstObjectByType<FlowSpline>();
+            var bridges = new List<Collider>();
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name.StartsWith("Puente_") && !t.name.EndsWith("_Pilar") && t.GetComponent<MeshCollider>() != null)
+                    bridges.Add(t.GetComponent<MeshCollider>());
+            Assert.AreEqual(3, bridges.Count, "los 3 puentes de W1-3 tienen collider");
+            foreach (var bridge in bridges)
+            {
+                Assert.IsFalse(bridge.isTrigger);
+                Assert.IsFalse(Physics.GetIgnoreLayerCollision(GameLayers.Raft, bridge.gameObject.layer), "capa que choca con la balsa");
+            }
+
+            const float FullSpeed = 14f;
+            // A 14 m/s un paso de física recorre 0,28 m: el choque puede solapar un instante hasta la mitad del pilar más
+            // fino (1,2 m) antes de que el solver empuje la balsa afuera. Traspasar es cruzar o quedar incrustada.
+            const float MaxTransient = 0.6f;
+            var problems = new List<string>();
+            float worst = 0f;
+            foreach (var bridge in bridges)
+            {
+                int hint = 0;
+                flow.GetBankFrame(bridge.bounds.center, ref hint, out var center, out var right);
+                flow.GetFlow(center, ref hint, out var forward, out _);
+                forward.y = 0f;
+                forward.Normalize();
+                float half = flow.Width * 0.5f - 1.4f;
+                for (int team = 0; team < mode.Rafts.Count; team++)
+                {
+                    foreach (float lane in new[] { -0.8f, -0.4f, 0f, 0.4f, 0.8f })
+                    {
+                        var run = new RaftRun();
+                        yield return run.Launch(mode.Rafts[team], center - forward * 10f + right * (lane * half), forward, FullSpeed, center.y, 2.2f);
+                        if (run.Teleported)
+                        {
+                            Debug.Log($"PV86BRIDGE reaparición en {bridge.name} equipo {team} carril {lane} desde {run.BeforeTeleport}; se repite");
+                            run = new RaftRun();
+                            yield return run.Launch(mode.Rafts[team], center - forward * 10f + right * (lane * half), forward, FullSpeed, center.y, 2.2f);
+                        }
+                        worst = Mathf.Max(worst, run.Deepest);
+                        if (run.Deepest > MaxTransient || run.Stuck > 0.15f)
+                            problems.Add($"{bridge.name} equipo {team} carril {lane:+0.0;-0.0;0} se metió {run.Deepest:F2} m en {run.DeepestIn} (al final {run.Stuck:F2} m)");
+                        if (lane == 0f && Vector3.Dot(run.End - center, forward) < 4f)
+                            problems.Add($"{bridge.name} equipo {team}: por el centro no pasa (quedó a {Vector3.Dot(run.End - center, forward):F1} m)");
+                    }
+                    // Diagonal contra el muro de cada orilla, junto al puente.
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        var aim = (Quaternion.AngleAxis(side * 40f, Vector3.up) * forward).normalized;
+                        var run = new RaftRun();
+                        yield return run.Launch(mode.Rafts[team], center - forward * 16f, aim, FullSpeed, center.y, 1.6f);
+                        if (run.Teleported)
+                        {
+                            Debug.Log($"PV86BRIDGE reaparición en {bridge.name} equipo {team} muro {side} desde {run.BeforeTeleport}; se repite");
+                            run = new RaftRun();
+                            yield return run.Launch(mode.Rafts[team], center - forward * 16f, aim, FullSpeed, center.y, 1.6f);
+                        }
+                        worst = Mathf.Max(worst, run.Deepest);
+                        float off = Mathf.Abs(Vector3.Dot(run.Farthest - center, right));
+                        if (run.Deepest > MaxTransient || run.Stuck > 0.15f || off > flow.Width * 0.5f + 0.6f)
+                            problems.Add($"{bridge.name} equipo {team} muro {side}: dentro {run.Deepest:F2} m en {run.DeepestIn} (al final {run.Stuck:F2} m), lateral {off:F1} m");
+                    }
+                }
+            }
+            Debug.Log($"PV86BRIDGE W1-3 puentes={bridges.Count} carriles=5+2 balsas={mode.Rafts.Count} peor-solape={worst:F2} m fallos={problems.Count}");
+            Assert.IsEmpty(problems, string.Join("; ", problems));
+        }
+
+        // PV-86 TAREA 7: cada balsa lleva el color de su equipo (también con bots).
+        [UnityTest, Timeout(120000)]
+        public IEnumerator TeamRafts_WearTheirTeamColors()
+        {
+            yield return Load("N03_W1-3_RioCiudad", "W1-3");
+            yield return WaitForRunning(LevelManager.Current);
+            for (int team = 0; team < mode.Rafts.Count; team++)
+            {
+                var decor = mode.Rafts[team].GetComponent<RaftDecor>();
+                Assert.IsNotNull(decor, $"equipo {team} con decoración");
+                Assert.IsTrue(decor.HasTeam);
+                Assert.AreEqual(TeamRaceMode.TeamColors[team], decor.Team);
+                Assert.IsEmpty(decor.Root.GetComponentsInChildren<Collider>(true));
+            }
+        }
+
+        // Lanza una balsa (sin la tripulación empujando) a velocidad fija y mide cuánto llega a meterse en el escenario.
+        private sealed class RaftRun
+        {
+            public float Deepest;
+            public string DeepestIn = "-";
+            public Vector3 End;
+            public float Stuck;
+            // Una reaparición (checkpoint) la movió de golpe durante la tirada.
+            public bool Teleported;
+            public Vector3 BeforeTeleport;
+            public Vector3 Farthest;
+            private static readonly Collider[] Near = new Collider[32];
+
+            public IEnumerator Launch(RaftController raft, Vector3 from, Vector3 direction, float speed, float waterY, float seconds)
+            {
+                var body = raft.Body;
+                var rotation = Quaternion.LookRotation(direction);
+                from.y = waterY + 0.35f;
+                body.isKinematic = true;
+                raft.ResetProtectedMotion();
+                body.position = from;
+                body.rotation = rotation;
+                raft.transform.SetPositionAndRotation(from, rotation);
+                Physics.SyncTransforms();
+                yield return new WaitForFixedUpdate();
+                body.isKinematic = false;
+                body.angularVelocity = Vector3.zero;
+                body.velocity = direction * speed;
+                var own = raft.GetComponentsInChildren<Collider>();
+                int mask = (1 << GameLayers.Environment) | (1 << GameLayers.Hazard);
+                Farthest = from;
+                bool touched = false;
+                for (float t = 0f; t < seconds; t += Time.fixedDeltaTime)
+                {
+                    // Empuje constante hasta el primer choque (después manda la física).
+                    if (!touched)
+                        body.velocity = new Vector3(direction.x * speed, body.velocity.y, direction.z * speed);
+                    var was = body.position;
+                    yield return new WaitForFixedUpdate();
+                    if ((body.position - was).sqrMagnitude > 25f)
+                    {
+                        Teleported = true;
+                        BeforeTeleport = was;
+                        break;
+                    }
+                    int count = Physics.OverlapSphereNonAlloc(body.position, 4f, Near, mask, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < count; i++)
+                        foreach (var mine in own)
+                        {
+                            if (mine == null || mine.isTrigger || !mine.enabled)
+                                continue;
+                            if (Physics.ComputePenetration(mine, mine.transform.position, mine.transform.rotation, Near[i],
+                                    Near[i].transform.position, Near[i].transform.rotation, out _, out float depth))
+                            {
+                                touched = true;
+                                if (depth > Deepest)
+                                {
+                                    Deepest = depth;
+                                    DeepestIn = Near[i].name;
+                                }
+                            }
+                        }
+                    if ((body.position - from).sqrMagnitude > (Farthest - from).sqrMagnitude)
+                        Farthest = body.position;
+                }
+                End = body.position;
+                // Solapamiento que queda al terminar (incrustada en el escenario).
+                int left = Physics.OverlapSphereNonAlloc(body.position, 4f, Near, mask, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < left; i++)
+                    foreach (var mine in own)
+                        if (mine != null && !mine.isTrigger && mine.enabled && Physics.ComputePenetration(mine, mine.transform.position,
+                                mine.transform.rotation, Near[i], Near[i].transform.position, Near[i].transform.rotation, out _, out float depth))
+                            Stuck = Mathf.Max(Stuck, depth);
+                body.velocity = Vector3.zero;
+            }
+        }
+
         // ---------------------------------------------------------------- escena
         private IEnumerator Load(string scene, string id)
         {

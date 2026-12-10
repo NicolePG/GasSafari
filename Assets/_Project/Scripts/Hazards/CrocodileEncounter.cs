@@ -25,7 +25,8 @@ namespace GasSafari.Hazards
         private const float SurfaceTime = 0.65f;
         private const float DiveTime = 1.1f;
         private const float BiteReach = 2.1f;
-        private static readonly int Solids = (1 << GameLayers.Environment) | (1 << GameLayers.Hazard);
+        // Propiedad, no campo estático: el inicializador corría al deserializar tras una recarga de dominio (NameToLayer prohibido ahí).
+        private static int Solids => (1 << GameLayers.Environment) | (1 << GameLayers.Hazard);
 
         private Swimmer[] swimmers;
         private LevelManager level;

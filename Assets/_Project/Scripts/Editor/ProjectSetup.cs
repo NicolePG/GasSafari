@@ -30,6 +30,8 @@ namespace GasSafari.Editor
             EditorSettings.enterPlayModeOptionsEnabled = false;
             EnsureLayer(Core.GameLayers.TEAM_CAMERA_A, 16);
             EnsureLayer(Core.GameLayers.TEAM_CAMERA_B, 17);
+            // PV-86: cierre de los jefes de Historia (la matriz de choques la fija GameLayers al arrancar).
+            EnsureLayer("Boss", 18);
 #if GS_URP
             SetupUrp();
 #endif

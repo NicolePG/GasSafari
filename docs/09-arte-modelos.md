@@ -20,7 +20,7 @@
 | Grupo | Modelos | Triángulos | Rig | Animaciones |
 |---|---|---|---|---|
 | Personajes | Alex, Marty, Melman, Gloria, Julien | ≤ 15k c/u | Humanoid | Lista de docs/03 |
-| Balsa | Balsa naranja + 7 skins de la tienda | ≤ 3k c/u | — | — (deformación por cámara reventada con escala por cuadrante) |
+| Balsa | Balsa naranja + 7 skins de la tienda; en v1.1 la de serie lleva tubos en franjas de colores y `RaftDecor` | ≤ 3k c/u | — | — (deformación por cámara reventada con escala por cuadrante) |
 | Sombreros | 8 (docs/06) | ≤ 800 c/u | — | — (hijos del hueso Head) |
 | Fauna | Fosa, cocodrilo, cocodrilo gigante, cangrejo, murciélago, tentáculo | 5k, 6k, 12k, 1.5k, 1k, 3k | Generic | idle, ataque, retirada (cocodrilo: dormir, despertar, nadar, morder) |
 | Jefes | Grúa con gancho | ≤ 8k | Generic (huesos simples) | mover, bajar gancho |
@@ -121,3 +121,13 @@ Se midieron 30 s por escena tras 3 s de calentamiento en dos ejecutables de desa
 | Balsa-Gol | 297,21 | 324,28 | +27,07 |
 
 Para repetir esta muestra, escribe `W1-1,BalsaGol` en `performance.enabled` junto a cada ejecutable de desarrollo. El jugador guarda `performance.csv`, `runtime-errors.txt` y `performance.done`. Las capturas de la prueba PlayMode `JuiceEffectsTests` se guardan en `Screenshots/M9-01/` si existe `capture.enabled` en esa carpeta.
+
+## 7. Balsa colorida (PV-86)
+
+`RaftDecor` se arma en toda balsa grande (local, anfitrión, invitado y bots; no en las mini de Fiesta) sin tocar su silueta ni su collider:
+- Los tubos `Chamber_*` van en franjas (rojo, amarillo, verde, azul, rosa, naranja; MaterialPropertyBlock).
+- En el hueco central, donde no se sienta nadie, hay un mástil blanco de 2,9 m con farol, un banderín que ondea, 4 guirnaldas de banderitas hacia los tubos por encima de las cabezas y 4 farolitos.
+- Son unos 22 renderers primitivos, sin colliders ni sombras, con materiales compartidos clonados del material de la balsa.
+- En la Carrera por Equipos los tubos alternan el color del equipo (Azul o Naranja) con blanco, y el banderín y la guirnalda también llevan el color del equipo. Igual en línea, porque `TeamRaceMode.BindOnline` lo aplica en el anfitrión y en el invitado.
+- Con una skin de la tienda se conservan el mástil, el banderín y la guirnalda. Captura: `Screenshots/PV-86/PV-86-balsa-colorida.png`.
+- Decisión provisional, pendiente de playtest.

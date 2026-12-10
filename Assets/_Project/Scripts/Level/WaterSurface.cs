@@ -48,6 +48,10 @@ namespace GasSafari.Level
         internal static bool HasChannelWater(Vector3 point) =>
             Probe(point + Vector3.up * PROBE_UP, PROBE_UP + 8f, out _);
 
+        // PV-86: igual, pero buscando más abajo (balsa en pleno salto, a más de 8 m del agua).
+        internal static bool HasChannelWater(Vector3 point, float depth) =>
+            Probe(point + Vector3.up * PROBE_UP, PROBE_UP + Mathf.Max(8f, depth), out _);
+
         internal static bool TryGetChannelHeight(Vector3 point, out float height) =>
             Probe(point + Vector3.up * PROBE_UP, PROBE_UP + 8f, out height);
 

@@ -53,6 +53,23 @@ Pasada del Development Build `Builds/PV-78-Perf` (Mono, hecho solo para medir, m
 
 Archivos: carpeta temporal de la sesión (no se suben a Git).
 
+## Jefes de Historia en pantalla (PV-86)
+
+Pasada del Development Build `Builds/GasSafari_v1.1/OnlineQA` (Mono, hecho solo para medir y para la prueba en línea, mismo código que `Builds/GasSafari_v1.1`) el 9 de diciembre de 2026 con `-perf -perf-boss -perf-scenes W1-1,W1-2,W1-3,W1-4`. `-perf-boss` lleva la balsa a la marca del jefe y espera a que aparezca antes de los 3 s de calentamiento: los 30 s de muestra son la pelea con 4 bots. Se repitió el mismo protocolo sin `-perf-boss` como control. Condiciones: calidad Ultra, pantalla completa sin bordes a 1920 × 1080 a 120,21 Hz, VSync 0 y portátil con corriente (`Battery Charging 4–6 %`).
+
+| Escena | Jefe | FPS con jefe | p95 (ms) | % > 16,67 ms | CPU activa (ms) | GPU (ms) | FPS de control | CPU de control (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| W1-1 | Pulpo (90) | 274,26 | 4,77 | 0,00 | 3,64 | 0,89 | 258,75 (foco 72,7 %) | 3,85 |
+| W1-2 | Pulpo (120) | 274,36 | 4,63 | 0,00 | 3,64 | 0,98 | 286,16 | 3,49 |
+| W1-3 | Pulpo (150) | 281,88 | 4,51 | 0,00 | 3,54 | 1,06 | 290,90 | 3,43 |
+| W1-4 | Dragón (270) | 282,32 | 4,58 | 0,00 | 3,54 | 1,13 | 295,62 | 3,38 |
+
+- Con el jefe en pantalla, las cuatro escenas superan los 270 FPS medios y ningún cuadro pasa de 16,67 ms. El jefe, su arena y la barra cuestan 0,1–0,16 ms de CPU por cuadro, un 4–5 % de FPS. La física queda en 0,04 ms y la balsa colorida está incluida en las dos pasadas.
+- El control de W1-1 no cuenta: tuvo la ventana en foco solo el 72,7 % del tiempo. Las otras siete muestras estuvieron en foco el 100 %.
+- Una primera pasada a batería (`Battery Discharging 9 %`) dio 93–114 FPS y se descartó: el protocolo exige corriente.
+
+Archivos: carpetas `perf-boss-ac` y `perf-control-ac` de la sesión (no versionadas): `performance.csv`, `hardware.txt` y `player.log`.
+
 ## Por qué PV-60 y M9-01 no coincidían
 
 PV-60 midió 37–54 FPS medios en Windows, con calidad Media y ventana visible. M9-01 midió 258–324 FPS en W1-1 y Balsa-Gol en el mismo equipo, con calidad Media y ventana oculta. Las pasadas de diagnóstico A–G repitieron W1-1, W3-3 y Balsa-Gol, 30 s cada una, con la compilación `M9-03-Protocolo`, cambiando una condición por vez:

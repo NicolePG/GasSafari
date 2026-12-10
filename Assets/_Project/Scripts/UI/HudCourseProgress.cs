@@ -23,6 +23,8 @@ namespace GasSafari.UI
         private RectTransform fill;
         private RectTransform marker;
         private RectTransform crocodile;
+        private RectTransform bossIcon;
+        private Hazards.StoryBossEncounter boss;
         private LocalizedText percentage;
         private CourseProgress course;
         private int checkpointCount = -1;
@@ -47,6 +49,11 @@ namespace GasSafari.UI
             view.Build(root, color, showPercent);
             if (level.Crocodiles != null)
                 view.crocodile = CrocodileIcon.Create(view.track);
+            if (level.StoryBoss != null)
+            {
+                view.boss = level.StoryBoss;
+                view.bossIcon = BossIcon.Create(view.track, level.StoryBoss.State.Kind);
+            }
             view.Refresh();
             return view;
         }
@@ -164,6 +171,19 @@ namespace GasSafari.UI
                 {
                     UiFactory.Place(crocodile, new Vector2(course.Markers[0], 0.5f), new Vector2(45f, 24f), new Vector2(0f, 19f));
                     crocodile.pivot = new Vector2(0.5f, 0.5f);
+                }
+            }
+            if (bossIcon != null)
+            {
+                // PV-86: la marca del jefe es la antepenúltima (checkpoint TriggerCheckpoint → marca TriggerCheckpoint-1).
+                int mark = Mathf.Clamp(boss.TriggerCheckpoint - 1, 0, course.Markers.Count - 1);
+                bossIcon.gameObject.SetActive(course.Markers.Count > 0);
+                if (course.Markers.Count > 0)
+                {
+                    bool shared = crocodile != null && mark == 0;
+                    UiFactory.Place(bossIcon, new Vector2(course.Markers[mark], 0.5f), new Vector2(34f, 30f),
+                        new Vector2(0f, shared ? -21f : 21f));
+                    bossIcon.pivot = new Vector2(0.5f, 0.5f);
                 }
             }
         }

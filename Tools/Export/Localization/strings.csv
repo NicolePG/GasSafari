@@ -901,3 +901,21 @@ online.guide.entry,"Crea una sala y comparte el código, o escribe el código qu
 online.guide.join,Escribe el código que te dio el anfitrión.,Enter the code the host gave you.,PV-83: sala online (invitado)
 online.guide.host,"1. Comparte este código con tus amigos  2. Espera a que se unan ({0}/{1})  3. Si faltan, juegan bots  4. Pulsa Iniciar partida",1. Share this code with your friends  2. Wait for them to join ({0}/{1})  3. Bots fill empty spots  4. Press Start game,PV-83: pasos del anfitrión
 online.guide.guest,Esperando al anfitrión… ({0}/{1} jugadores) Elige tu personaje: el anfitrión elige el nivel y pulsa Iniciar partida.,Waiting for the host… ({0}/{1} players) Choose your character: the host picks the level and presses Start game.,PV-83: invitado dentro de la sala
+boss.octopus.name,Pulpo gigante,Giant octopus,PV-86: nombre sobre la barra de vida del jefe de W1-1/W1-2/W1-3
+boss.dragon.name,Dragón,Dragon,PV-86: nombre sobre la barra de vida del jefe de W1-4
+gameplay.tip.octopus,Recojan mangos y láncenselos [{0}]. ¡Choca contra él con velocidad! ¡Trabajen juntos!,Grab mangos and throw them at it [{0}]. Ram it at full speed! Work together!,PV-86: aviso de 7 s al salir el pulpo (cada vez). {0} = tecla de habilidad de los jugadores locales
+gameplay.tip.octopus_ram,¡Choca contra él con velocidad!,Ram it at full speed!,PV-86: segundo aviso del pulpo (daño por choque fuerte)
+gameplay.tip.dragon,"Dispárenle pedos [{0}], sincronícense para más daño y choca contra él con velocidad. ¡Esquiven el fuego!","Fire farts at it [{0}], sync up for more damage and ram it at full speed. Dodge the fire!",PV-86: aviso de 7 s al salir el dragón (cada vez). {0} = tecla de pedo de los jugadores locales
+boss.octopus.defeated,¡Pulpo derrotado!,Octopus defeated!,PV-86: texto de evento al vencer al pulpo
+boss.dragon.defeated,¡Dragón derrotado!,Dragon defeated!,PV-86: texto de evento al vencer al dragón
+boss.octopus.retreated,El pulpo se hundió… ¡el canal está libre!,The octopus sank away… the channel is clear!,PV-86: el pulpo se rinde a los 90 s (anti-atasco)
+boss.dragon.retreated,El dragón se fue volando… ¡sigan!,The dragon flew away… keep going!,PV-86: el dragón se rinde a los 90 s (anti-atasco)
+boss.octopus.team,¡Mangos en equipo! Daño extra,Team mangos! Bonus damage,PV-86: dos jugadores distintos aciertan en 2 s
+boss.dragon.team,¡Pedos en equipo! Daño extra,Team farts! Bonus damage,PV-86: SYNC o Súper Pedo contra el dragón
+gameplay.tip.boss_mangos,¡Mangos de munición! Pasa sobre ellos y lánzalos [{0}].,Ammo mangos! Sail over them and throw them [{0}].,PV-86: pista corta cuando flotan los mangos del pulpo. {0} = tecla de habilidad
+boss.octopus.reminder,Munición {0} · Lanza mangos [{1}] · Choca con velocidad,Ammo {0} · Throw mangos [{1}] · Ram at speed,"PV-86: recordatorio fijo bajo la barra del pulpo. {0} = mangos, {1} = tecla de habilidad"
+boss.dragon.reminder,Pedos [{0}] · SYNC = más daño · Choca con velocidad · Esquiva el fuego,Farts [{0}] · SYNC = more damage · Ram at speed · Dodge the fire,PV-86: recordatorio fijo bajo la barra del dragón. {0} = tecla de pedo
+defeat.title,¡Perdiste!,You lost!,PV-86: cartel de derrota (nadie a bordo y sin reaparición)
+defeat.body,Todos cayeron de la balsa y nadie puede volver. ¡Inténtenlo otra vez!,Everyone fell off the raft and nobody can get back. Try again!,PV-86: explicación del cartel de derrota
+defeat.menu,Volver al menú,Back to menu,PV-86: botón del cartel de derrota
+defeat.auto,Volviendo al menú en {0} s… (Pulsa {1}),Back to the menu in {0} s… (Press {1}),PV-86: cuenta atrás del cartel de derrota. {1} = tecla de confirmar

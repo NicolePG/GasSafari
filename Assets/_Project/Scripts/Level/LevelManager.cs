@@ -68,6 +68,8 @@ namespace GasSafari.Level
         public bool IsReplica => replica;
         internal bool HasNarrative { get; private set; }
         internal CrocodileEncounter Crocodiles { get; private set; }
+        internal StoryBossEncounter StoryBoss { get; private set; }
+        internal DefeatWatch Defeat { get; private set; }
         internal event Action Began;
         public IReadOnlyList<PlayerAvatar> Avatars => spawner.Avatars;
 
@@ -144,11 +146,23 @@ namespace GasSafari.Level
 
         internal void BindCrocodiles()
         {
+            if (Defeat == null)
+                Defeat = DefeatWatch.Attach(this);
+            BindStoryBoss();
             if (Crocodiles != null || data == null || data.FirstCheckpointCrocodiles < 2 ||
                 Services.Session?.RunMode != ProgressionRules.MODE_STORY || (online && !balance.onlineCheckpointCrocodiles))
                 return;
             Crocodiles = gameObject.AddComponent<CrocodileEncounter>();
             Crocodiles.Bind(this, balance, data.FirstCheckpointCrocodiles);
+        }
+
+        // Pulpo o dragón de Historia en la antepenúltima marca (PV-86). En línea, onlineStoryBosses es la bandera de corte.
+        private void BindStoryBoss()
+        {
+            if (StoryBoss != null || data == null || data.StoryBoss == StoryBossKind.None || data.StoryBossHealth <= 0f ||
+                Services.Session?.RunMode != ProgressionRules.MODE_STORY || (online && !balance.onlineStoryBosses))
+                return;
+            StoryBoss = StoryBossEncounter.Attach(this, balance, data);
         }
 
         internal void HoldCountdown(Func<bool> shouldWait) => waitForNarrative = shouldWait;

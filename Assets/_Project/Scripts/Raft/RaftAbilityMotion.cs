@@ -12,6 +12,10 @@ namespace GasSafari.Raft
         private const float WaterMargin = 0.25f;
         private const float LaunchWaterMargin = 1f;
         private const float WaterStep = 0.2f;
+        // PV-86: el Súper Pedo con bonificación de SYNC sube a más de 8 m; la sonda normal del cauce (8 m) no veía el agua,
+        // tomaba la balsa por fuera del cauce, la frenaba en seco en el aire y la dejaba caer de plano (vuelco). En el aire
+        // se busca el agua hasta 30 m más abajo. Decisión provisional, pendiente de playtest.
+        private const float AirWaterDepth = 30f;
         private readonly Rigidbody body;
         private readonly RaftBuoyancy buoyancy;
         private readonly RaycastHit[] gaps = new RaycastHit[8];
@@ -96,7 +100,7 @@ namespace GasSafari.Raft
             if (!protectLaunch)
                 waitingForLanding = false;
 
-            bool wet = WaterSurface.HasChannelWater(origin);
+            bool wet = Wet(origin);
             if (wet)
             {
                 lastWet = origin;
@@ -213,7 +217,7 @@ namespace GasSafari.Raft
             {
                 float sample = (distance + waterMargin) * i / samples;
                 Vector3 next = origin + direction * sample;
-                if (WaterSurface.HasChannelWater(next) || IsDesignedDrop(next))
+                if (Wet(next) || IsDesignedDrop(next))
                 {
                     valid = sample;
                     continue;
@@ -222,7 +226,7 @@ namespace GasSafari.Raft
                 for (int pass = 0; pass < 5; pass++)
                 {
                     float middle = (valid + sample) * 0.5f;
-                    if (WaterSurface.HasChannelWater(origin + direction * middle))
+                    if (Wet(origin + direction * middle))
                         valid = middle;
                     else
                         sample = middle;
@@ -231,6 +235,9 @@ namespace GasSafari.Raft
             }
             return distance;
         }
+
+        private bool Wet(Vector3 at) => buoyancy != null && buoyancy.IsAirborne
+            ? WaterSurface.HasChannelWater(at, AirWaterDepth) : WaterSurface.HasChannelWater(at);
 
         private bool IsDesignedDrop(Vector3 at)
         {

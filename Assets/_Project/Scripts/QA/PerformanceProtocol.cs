@@ -17,6 +17,8 @@ namespace GasSafari.QA
         public string Quality { get; private set; }
         public FullScreenMode Window { get; private set; } = FullScreenMode.FullScreenWindow;
         public int VSync { get; private set; }
+        // PV-86: -perf-boss lleva la balsa a la marca del pulpo o del dragón antes de medir (jefe en pantalla).
+        public bool Boss { get; private set; }
 
         public static bool Requested(string[] args) => Array.IndexOf(args, Activate) >= 0;
 
@@ -26,6 +28,7 @@ namespace GasSafari.QA
             {
                 Quality = QualitySettings.names[GameSettings.QualityLevelFor(new SaveData.SettingsRecord().quality)]
             };
+            protocol.Boss = Array.IndexOf(args, "-perf-boss") >= 0;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 string value = args[i + 1];

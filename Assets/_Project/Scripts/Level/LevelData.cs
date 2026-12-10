@@ -25,10 +25,16 @@ namespace GasSafari.Level
         [SerializeField] private float raftBanksNarrowWidth;
         [Tooltip("Número de cocodrilos del primer checkpoint de Historia")]
         [SerializeField, Range(0, 3)] private int firstCheckpointCrocodiles;
+        [Tooltip("Jefe de Historia en la antepenúltima marca de la barra de progreso")]
+        [SerializeField] private StoryBossKind storyBoss;
+        [Tooltip("Vida del jefe de Historia")]
+        [SerializeField, Min(0f)] private float storyBossHealth;
 
         internal float RaftBanksNarrowAfter => raftBanksNarrowAfter;
         internal float RaftBanksNarrowWidth => raftBanksNarrowWidth;
         internal int FirstCheckpointCrocodiles => firstCheckpointCrocodiles;
+        internal StoryBossKind StoryBoss => storyBoss;
+        internal float StoryBossHealth => storyBossHealth;
 
         // Claves de la tabla de textos (strings.csv): level.w1_1.name / level.w1_1.mechanic. Los campos de texto de arriba
         // quedan solo como nota de diseño; la interfaz lee siempre por clave.

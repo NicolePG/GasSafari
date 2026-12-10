@@ -345,8 +345,17 @@ namespace GasSafari.Editor
             float yaw = Quaternion.LookRotation(level.DirectionAt(distance)).eulerAngles.y;
             var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ENV + "W1_Bridge.fbx"), level.Scene);
             model.name = name;
-            model.transform.SetPositionAndRotation(level.PointAt(distance) + Vector3.down * 0.5f, Quaternion.Euler(0f, yaw + 90f, 0f));
+            // PV-86: el vano del modelo va en su eje X: con yaw cruza de orilla a orilla (con yaw + 90 quedaba a lo largo del
+            // cauce, a 0,6 m del agua, y la balsa lo atravesaba). Alto: ver SolidMeshAudit.BridgeLift.
+            model.transform.SetPositionAndRotation(level.PointAt(distance) + Vector3.up * SolidMeshAudit.BridgeLift, Quaternion.Euler(0f, yaw, 0f));
             GameObjectUtility.SetStaticEditorFlags(model, StaticEditorFlags.BatchingStatic);
+            // PV-86: el tablero y sus arcos bajan hasta 0,6 m del agua en las orillas; sin collider la balsa los atravesaba
+            // (se notaba en la Carrera por Equipos). Forma exacta, no convexa: por el centro se sigue pasando por debajo.
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+            {
+                filter.gameObject.layer = GasSafari.Core.GameLayers.Environment;
+                filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+            }
             for (int side = -1; side <= 1; side += 2)
             {
                 var pier = level.Block(name + "_Pilar", level.PointAt(distance, side * (width * 0.5f - 0.6f)), new Vector3(1.2f, 4f, 1.2f), PierColor, yaw);

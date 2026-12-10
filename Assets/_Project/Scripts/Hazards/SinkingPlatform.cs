@@ -13,6 +13,12 @@ namespace GasSafari.Hazards
         private Vector3 startPosition;
         private bool hasStart;
         private float sinkDepth;
+
+        internal override void GetReach(out Vector3 from, out Vector3 to)
+        {
+            from = Vector3.zero;
+            to = Vector3.down * sinkDepth;
+        }
         private float timer = -1f;
 
         public float SinkDelay => Config.Get("sinkDelay", 1f);

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 063db05479505804c8e64a7f2304e208, type: 3}
+  m_Name: StoryBossArt
+  m_EditorClassIdentifier: 
+  octopusSkin: {fileID: 2100000, guid: 94b0dcdd8d40f9b489f747b311e34ba2, type: 2}
+  octopusSpots: {fileID: 2100000, guid: 045790e4a4c98d54c8e970c19b21f0b9, type: 2}
+  octopusSuckers: {fileID: 2100000, guid: 4394d8d5628301a44a79bb2312ddab95, type: 2}
+  octopusEyes: {fileID: 2100000, guid: fb885e49a6c81b74eaf88c9e052ef0cb, type: 2}
+  octopusBrow: {fileID: 2100000, guid: 79401f83baa14c746b1dec31caad5ca6, type: 2}
+  dragonScales: {fileID: 2100000, guid: 2a5d18e66979ed648af3891b86afc401, type: 2}
+  dragonCrimson: {fileID: 2100000, guid: e6eef4254427bdd4690478e11dcfd25c, type: 2}
+  dragonHorn: {fileID: 2100000, guid: e1a4c82b809291949a270dac7157901b, type: 2}
+  dragonEyes: {fileID: 2100000, guid: c539719802b1bb14681ae0b589edc28a, type: 2}
+  dragonMembrane: {fileID: 2100000, guid: 0f9f91912071b5b44a42e781c62823f1, type: 2}
+  telegraph: {fileID: 2100000, guid: 179811183fb6be04693a010edd4fece4, type: 2}
+  shadow: {fileID: 2100000, guid: 7b0bc56361be1ca49bf9ca01b23aac76, type: 2}
+  fartShot: {fileID: 2100000, guid: b73f022e066bc9b47b0f1aa10d6ac730, type: 2}
+  fireball: {fileID: 2100000, guid: b16ae30a26464804e88310327d4e48d5, type: 2}
+  splash: {fileID: 2100000, guid: 122d43a1d9efbce4d9c1f70106f06ca4, type: 2}
+  pickupGlow: {fileID: 2100000, guid: e6bd382cc99ba05468f69d774cb1d0eb, type: 2}
+  mango: {fileID: 919132149155446097, guid: 25cb4e7d832bbbe4d9fe39aed501d3a5, type: 3}

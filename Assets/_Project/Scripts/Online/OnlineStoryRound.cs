@@ -134,6 +134,8 @@ namespace GasSafari.Online
             level.Spawner.SetOnlineRaft(raft);
             level.Spawner.SetOnlineCrew(crew);
             level.BindCrocodiles();
+            if (level.Defeat != null)
+                level.Defeat.ReturnToMenu = leave;
             cameraRig?.Bind(raft.Raft);
             hud?.Bind(level);
             crew.CrewChanged += RefreshCrew;
@@ -172,6 +174,9 @@ namespace GasSafari.Online
             if (teamMode != null)
                 WriteTeam(ref writer);
             CrocodileEncounter.WriteSnapshot(level.Crocodiles, ref writer);
+            StoryBossEncounter.WriteSnapshot(level.StoryBoss, ref writer);
+            // PV-86: derrota decidida por el anfitrión.
+            writer.WriteValueSafe(level.Defeat != null && level.Defeat.IsDefeated);
             world.WriteChanges(ref writer, sendWorldSnapshot);
             sendWorldSnapshot = false;
             feedback.Write(ref writer);
@@ -193,6 +198,9 @@ namespace GasSafari.Online
             if (HasRaft)
                 hud?.Progress.ApplyReplicaProgress(checkpoint, checkpointCount, mangos);
             CrocodileEncounter.ReadSnapshot(level.Crocodiles, ref reader);
+            StoryBossEncounter.ReadSnapshot(level.StoryBoss, ref reader);
+            reader.ReadValueSafe(out bool defeated);
+            level.Defeat?.ApplyReplica(defeated);
             world.ApplyChanges(ref reader);
             feedback.Apply(ref reader);
         }

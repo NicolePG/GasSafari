@@ -135,3 +135,17 @@ En Historia, después de la leyenda inicial, W1-1 recuerda el movimiento y la ha
 - En W1-1, W1-2 y W1-3 de Historia, la primera marca de checkpoint lleva un icono de cocodrilo. Cuando sale el grupo por primera vez en la sesión, el panel inferior de pistas muestra 7 s «¡Cocodrilos! ¡Tírate un pedo [{0}] para escapar!» con los botones de empuje reales de los jugadores locales. La leyenda inicial del teclado avisa del empuje de W/↑ durante 6 s la primera vez de la sesión.
 - La viñeta, los carteles y las pistas tienen claves es/en. El aviso de salida se ubica arriba, al centro, y el del encuentro va en la zona inferior de la leyenda. Los retratos del HUD y el marcador del recorrido conservan su espacio.
 
+## 12. Pantalla de derrota (PV-86)
+
+- Si no queda nadie a bordo ni reaparición pendiente durante 5 s (`DefeatWatch`), aparece el cartel grande «¡Perdiste!» con «Todos cayeron de la balsa y nadie puede volver. ¡Inténtenlo otra vez!» y el botón verde «Volver al menú». A los 6 s vuelve solo; Intro, Espacio, A o Start confirman antes. No salta por un relevo de bots, por una caída con reaparición en curso ni en la Carrera por Equipos.
+- En línea decide el anfitrión: el estado viaja en la réplica de la ronda, todos ven el cartel y salen limpios (la desconexión que sigue no muestra error). Textos `defeat.*` en es/en.
+
+## 11. Jefes de Historia: pulpo y dragón (PV-86)
+
+- Barra del jefe: arriba al centro, bajo el cronómetro y el medidor de equipo (760×70 px, a 224 px del borde), con el nombre («Pulpo gigante», «Dragón»), relleno naranja o carmesí, rastro claro del daño, destello al acertar, 4 tramos y una franja fina con el tiempo que le queda antes de rendirse. Aparece al salir el jefe y se desvanece al vencerlo o al rendirse. No tapa la balsa, los retratos ni la barra de recorrido.
+- Icono en la barra de recorrido: pulpo o dragón sobre la antepenúltima marca (debajo de la marca si coincide con el cocodrilo).
+- Pistas en el panel inferior en cada aparición (v1.1), 7 s, con la tecla real de los jugadores locales: «Recojan mangos y láncenselos [habilidad]. ¡Choca contra él con velocidad! ¡Trabajen juntos!» y «Dispárenle pedos [pedo], sincronícense para más daño y choca contra él con velocidad. ¡Esquiven el fuego!». Cuando aparecen los primeros mangos de munición, 4 s: «¡Mangos de munición! Pasa sobre ellos y lánzalos [habilidad]».
+- Recordatorio fijo bajo la barra del jefe durante la pelea (20 pt, dorado con contorno): «Munición N · Lanza mangos [tecla] · Choca con velocidad» o «Pedos [tecla] · SYNC = más daño · Choca con velocidad · Esquiva el fuego». No tapa la balsa.
+- Textos de evento: «¡Pulpo derrotado!», «¡Dragón derrotado!», las rendiciones y «¡Mangos en equipo! Daño extra» / «¡Pedos en equipo! Daño extra». Todas las claves (`boss.*`, `gameplay.tip.octopus*`, `gameplay.tip.dragon`) tienen es/en.
+- Diseños originales: pulpo de cuerpo ovalado verde azulado oscuro con manchas naranjas, ojos amarillos que brillan con cejas enojadas, ventosas y 8 tentáculos; dragón de escamas negras y carmesí, cuernos curvos, alas de murciélago rasgadas, cola con púas y ojos ámbar estrechos. Mallas procedurales animadas por script (Blender no estaba disponible).
+

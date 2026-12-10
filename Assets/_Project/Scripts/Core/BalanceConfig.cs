@@ -83,6 +83,34 @@ namespace GasSafari.Core
         [Min(0f)] public float crocodileBiteBrake = 2.2f;
         public bool onlineCheckpointCrocodiles = true;
 
+        [Header("Jefes de Historia: pulpo y dragón (PV-86, provisional)")]
+        [Tooltip("Apagar solo si el jefe no es estable en línea (último recurso)")] public bool onlineStoryBosses = true;
+        [Tooltip("Segundos de pelea antes de que el jefe se canse y abra el paso")] [Min(10f)] public float bossGiveUpTime = 120f;
+        [Tooltip("m por delante de la balsa donde el jefe cierra el cauce")] [Min(12f)] public float bossArenaAhead = 26f;
+        [Min(0f)] public float octopusMangoDamage = 6f;
+        [Tooltip("Daño extra si otro animal acertó en la ventana de equipo")] [Min(0f)] public float octopusTeamBonus = 5f;
+        [Min(0.2f)] public float octopusTeamWindow = 2f;
+        [Min(0f)] public float octopusRamDamage = 3f;
+        [Min(0.2f)] public float octopusRamCooldown = 1.2f;
+        [Min(1)] public int octopusMangoCarry = 8;
+        [Min(0.5f)] public float octopusMangoEvery = 2.5f;
+        [Min(0.2f)] public float octopusThrowCooldown = 0.8f;
+        [Min(1f)] public float octopusSweepEvery = 4.5f;
+        [Min(0.5f)] public float octopusSweepWarning = 1.2f;
+        [Tooltip("m/s de empuje lateral del tentáculo")] [Min(0f)] public float octopusSweepPush = 5f;
+        [Min(0f)] public float dragonPuffDamage = 0.5f;
+        [Min(0f)] public float dragonBlastDamage = 1.5f;
+        [Min(0f)] public float dragonChargedDamage = 4f;
+        [Tooltip("Daño por animal de un SYNC")] [Min(0f)] public float dragonSyncDamage = 5f;
+        [Min(0f)] public float dragonSuperFartDamage = 20f;
+        [Tooltip("Daño de una embestida fuerte de la balsa al dragón")] [Min(0f)] public float dragonRamDamage = 4f;
+        [Min(5f)] public float dragonFartRange = 45f;
+        [Min(1f)] public float dragonAttackEvery = 3.5f;
+        [Min(0.5f)] public float dragonFireWarning = 1.4f;
+        [Min(0.5f)] public float dragonDiveWarning = 1.2f;
+        [Tooltip("m/s de empuje de la bola de fuego o la picada")] [Min(0f)] public float dragonHitPush = 4.5f;
+        [Tooltip("m/s de velocidad que quita el golpe")] [Min(0f)] public float dragonHitBrake = 3f;
+
         [Header("Aire y pings")]
         public float airControlFactor;
         [Tooltip("Segundos en que 2+ jugadores deben marcar ¡Ahora! para la cuenta (docs/02 §11)")] public float pingNowWindow;

@@ -81,6 +81,8 @@ namespace GasSafari.Raft
         // Al volcar, caen los animales del lado que se hunde.
         private void DropLowSide()
         {
+            if (raft.CrewShielded)
+                return;
             var down = transform.up;
             down.y = 0f;
             Collect();
@@ -96,6 +98,7 @@ namespace GasSafari.Raft
         {
             if (airborne)
                 return;
+            raft.Landed();
 
             bool crooked = Vector3.Angle(transform.up, Vector3.up) > balance.landingTiltAngle;
             if (crooked)
@@ -108,7 +111,10 @@ namespace GasSafari.Raft
             if (balance.landingBounceImpulse > 0f)
                 raft.ApplyThrust(Vector3.up * balance.landingBounceImpulse, raft.Body.worldCenterOfMass, ForceMode.Impulse);
 
-            // Cada animal no agarrado recibe el golpe del impacto vertical (misma regla de velocidad que los choques).
+            // Cada animal no agarrado recibe el golpe del impacto vertical (misma regla de velocidad que los choques), salvo
+            // al aterrizar del propio Súper Pedo o de una habilidad (PV-86).
+            if (raft.CrewShielded)
+                return;
             float fallSpeed = Mathf.Max(0f, -airVelocity.y);
             Collect();
             for (int i = 0; i < buffer.Count; i++)

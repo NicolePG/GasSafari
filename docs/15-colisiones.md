@@ -118,3 +118,19 @@ Se revisaron de nuevo las hojas `avatares-*.png` (18 clips base y 6 celebracione
 - **W4-4 fuera de ruta**: `OffRouteClippingChecks` registró 0,40 m contra `PinchosBajos` en la suite completa, con la escena `01_Titulo` abierta en el editor. Repetida con la escena vacía, pasó.
 
 M9-09 sigue PARCIAL por el solape visual de mallas entre animales vecinos.
+
+## Puentes de W1-3 y auditoría de mallas sólidas (PV-86)
+
+En la Carrera por Equipos (W1-3, la pista del «duelo» reportado) las balsas atravesaban los puentes. Los tres `Puente_N` (modelo `W1_Bridge`) estaban girados 90°: el vano del modelo va en su eje X y `W1LevelsBuilder.Bridge` sumaba 90° al rumbo. Así quedaban a lo largo del cauce, como una pasarela de 4,6 m flotando a 0,6 m del agua en el centro, y sin collider (solo sus pilares eran sólidos). Ahora cruzan de orilla a orilla, con el pivote a 1 m sobre el agua (`SolidMeshAudit.BridgeLift`), y llevan un `MeshCollider` no convexo con la forma exacta en la capa Environment. Hueco medido con rayos: 4,8 m en el centro y 3,8 m a 5 m del eje. Los estribos de las orillas son sólidos. Decisión provisional, pendiente de playtest.
+
+- **Gas Safari / QA / Auditar mallas sólidas sin collider (niveles y modos)** recorre los 31 niveles y las escenas de Fiesta e Infinito. Busca mallas de 2,2 m o más, cerca del cauce y con vértices a la altura de la balsa dentro del agua, que no tengan un collider sólido que choque con la balsa, e informa el hueco libre.
+  - Resultado tras el cambio: 87 avisos, sin puentes de W1-3.
+  - Por diseño: barreras de burbujas, boyas de lección y carteles del tutorial; las vallas y arbustos de W1-1, que conservan el collider del greybox al lado; los travesaños de Balsa-Gol, a 2,8 m.
+  - Pendientes de playtest, sin cambios para no alterar saltos ni finales ensayados: `PuenteRoto` de W5-2 (hueco medido 0,2 m junto a las rampas del abismo), `ArcoTunel` de W5-5, el barco de carga de W1-5 tras la rampa final y el `GranMastil` de W2-3, que tiene su poste de anclaje sólido.
+- **Corregir puentes sin collider (PV-86)**, **Corregir orientación y altura de puentes W1-3 (PV-86)** y **Medir hueco bajo puentes W1-3 (PV-86)**: los menús que aplicaron y midieron el cambio.
+- `TeamRaceBotTests.W1_3_BothRaftsHitBridgesAndWallsAtFullSpeed`: las dos balsas a 14 m/s (Súper Pedo) contra los tres puentes por 5 carriles y en diagonal contra los muros de cada orilla, 42 tiradas.
+  - Por el centro siempre pasan.
+  - Nunca cruzan ni quedan incrustadas: solape final ≤ 0,15 m (contacto en reposo).
+  - El solape momentáneo es de 0,6 m como máximo: un paso de física recorre 0,28 m.
+  - Si una reaparición mueve la balsa a mitad de tirada, se registra y la tirada se repite una vez.
+- Con los puentes nuevos pasan los bots de W1-3 en Historia (`W1LevelBotTests`) y en la Carrera por Equipos (`TeamRaceBotTests.W1_3_TwoBotRafts_RaceToTheFinish`).

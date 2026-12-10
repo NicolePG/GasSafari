@@ -18,6 +18,8 @@ namespace GasSafari.UI
         private const float CoopSeconds = 6f;
         private const float ReminderInterval = 30f;
         private const float CrocodileSeconds = 7f;
+        private const float BossSeconds = 7f;
+        private const float MangoSeconds = 4f;
         private static bool warnedAboutCrocodiles;
         private static bool explainedForward;
         private static readonly string[] Reminders =
@@ -44,9 +46,16 @@ namespace GasSafari.UI
         private bool wasShowingBeforeCrocodiles;
         private bool showForwardBoost;
         private float crocodileHintRemaining;
+        // Aviso de encuentro (cocodrilos, pulpo, dragón): clave, acción cuya tecla real se muestra y el aviso siguiente.
+        private string specialKey;
+        private string specialAction;
+        private string nextKey;
+        private string nextAction;
+        private float nextSeconds;
+        private Hazards.StoryBossEncounter boss;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetSession()
+        internal static void ResetSession()
         {
             warnedAboutCrocodiles = false;
             explainedForward = false;
@@ -59,6 +68,12 @@ namespace GasSafari.UI
             level.StateChanged += OnState;
             if (level.Crocodiles != null)
                 level.Crocodiles.Appeared += OnCrocodiles;
+            boss = level.StoryBoss;
+            if (boss != null)
+            {
+                boss.Appeared += OnStoryBoss;
+                boss.MangosAppeared += OnMangos;
+            }
             Localization.Changed += Refresh;
             OnState(level.State);
         }
@@ -70,6 +85,11 @@ namespace GasSafari.UI
                 level.StateChanged -= OnState;
                 if (level.Crocodiles != null)
                     level.Crocodiles.Appeared -= OnCrocodiles;
+            }
+            if (boss != null)
+            {
+                boss.Appeared -= OnStoryBoss;
+                boss.MangosAppeared -= OnMangos;
             }
             Localization.Changed -= Refresh;
         }
@@ -149,7 +169,16 @@ namespace GasSafari.UI
                 crocodileHintRemaining = Mathf.Max(0f, crocodileHintRemaining - Time.unscaledDeltaTime);
                 if (crocodileHintRemaining <= 0f)
                 {
-                    box.SetActive(wasShowingBeforeCrocodiles);
+                    if (nextKey != null)
+                    {
+                        specialKey = nextKey;
+                        specialAction = nextAction;
+                        nextKey = nextAction = null;
+                        crocodileHintRemaining = nextSeconds > 0f ? nextSeconds : BossSeconds;
+                        nextSeconds = 0f;
+                    }
+                    else
+                        box.SetActive(wasShowingBeforeCrocodiles);
                     Refresh();
                 }
                 return;
@@ -205,8 +234,67 @@ namespace GasSafari.UI
             if (box == null || warnedAboutCrocodiles)
                 return;
             warnedAboutCrocodiles = true;
-            wasShowingBeforeCrocodiles = box.activeSelf;
-            crocodileHintRemaining = CrocodileSeconds;
+            ShowSpecial("gameplay.tip.crocodiles", "Fart", CrocodileSeconds);
+        }
+
+        // PV-86: cada vez que sale un jefe, 7 s con la tecla real: el pulpo explica los mangos (habilidad) y el choque; el
+        // dragón, los pedos (tecla de pedo), el SYNC y el choque. La barra del jefe deja un recordatorio fijo.
+        private void OnStoryBoss()
+        {
+            if (box == null || boss == null)
+                return;
+            bool octopus = boss.State.Kind == StoryBossKind.Octopus;
+            ShowSpecial(octopus ? "gameplay.tip.octopus" : "gameplay.tip.dragon", octopus ? "Ability" : "Fart", BossSeconds);
+            if (octopus && boss.HasMangosNow)
+                QueueMangos();
+        }
+
+        // Pista corta de los mangos de munición (después del aviso del jefe si aún se está mostrando).
+        private void OnMangos()
+        {
+            if (box == null || boss == null || boss.State.Kind != StoryBossKind.Octopus)
+                return;
+            if (crocodileHintRemaining > 0f)
+                QueueMangos();
+            else
+                ShowSpecial("gameplay.tip.boss_mangos", "Ability", MangoSeconds);
+        }
+
+        private void QueueMangos()
+        {
+            if (specialKey == "gameplay.tip.boss_mangos" || nextKey == "gameplay.tip.boss_mangos")
+                return;
+            nextKey = "gameplay.tip.boss_mangos";
+            nextAction = "Ability";
+            nextSeconds = MangoSeconds;
+        }
+
+        // Teclas reales de una acción para todos los jugadores locales ("Y · E").
+        internal static string LocalBindings(string action)
+        {
+            var text = new StringBuilder();
+            if (!Services.IsReady)
+                return "";
+            foreach (var player in Services.Session.Players)
+            {
+                if (player.Input == null)
+                    continue;
+                if (text.Length > 0)
+                    text.Append(" · ");
+                text.Append(Binding(player, action));
+            }
+            return text.ToString();
+        }
+
+        private void ShowSpecial(string key, string action, float seconds)
+        {
+            if (crocodileHintRemaining <= 0f)
+                wasShowingBeforeCrocodiles = box.activeSelf;
+            specialKey = key;
+            specialAction = action;
+            nextKey = nextAction = null;
+            nextSeconds = 0f;
+            crocodileHintRemaining = seconds;
             box.SetActive(true);
             Refresh();
         }
@@ -244,13 +332,13 @@ namespace GasSafari.UI
                 names.Clear();
                 foreach (var player in Services.Session.Players)
                 {
-                    if (player.Input == null)
+                    if (player.Input == null || specialAction == null)
                         continue;
                     if (names.Length > 0)
                         names.Append(" · ");
-                    names.Append(Binding(player, "Fart"));
+                    names.Append(Binding(player, specialAction));
                 }
-                controls.SetLiteral(table.Format("gameplay.tip.crocodiles", names.ToString()));
+                controls.SetLiteral(table.Format(specialKey ?? "gameplay.tip.crocodiles", names.ToString()));
                 abilities.SetLiteral("");
                 return;
             }

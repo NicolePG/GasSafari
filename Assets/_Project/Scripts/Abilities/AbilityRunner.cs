@@ -44,6 +44,12 @@ namespace GasSafari.Abilities
             lastPresses = cmd.AbilityPresses;
             if (!pressed)
                 return;
+            // PV-86: con mangos del pulpo, la habilidad lanza un mango en lugar de activarse.
+            if (states.State == AvatarState.Seated && Hazards.StoryBossHooks.UseAbility(avatar))
+            {
+                AbilityPressed?.Invoke(false);
+                return;
+            }
             // Evaluar antes: con ?.Invoke(...) el argumento no se evalúa si nadie escucha.
             bool activated = TryActivate();
             AbilityPressed?.Invoke(activated);

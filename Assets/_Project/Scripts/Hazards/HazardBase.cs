@@ -47,6 +47,12 @@ namespace GasSafari.Hazards
         public virtual float WarningRadius => 0f;
         // Dónde está el peligro: centro del aviso por cercanía, flecha del HUD y esquive de los bots.
         public virtual Vector3 WarningCenter => transform.position;
+        // PV-86: desplazamientos (mundo, desde la posición actual) de los extremos de su recorrido. Los jefes de Historia
+        // los usan para no aparecer donde una pieza móvil los atravesaría.
+        internal virtual void GetReach(out Vector3 from, out Vector3 to)
+        {
+            from = to = Vector3.zero;
+        }
         internal Vector3 WarningIndicatorPosition => replicaWarningCenter ?? WarningCenter;
 
         public void Configure(HazardConfig hazardConfig)

@@ -21,6 +21,7 @@ namespace GasSafari.QA
         private const string PlayerFlag = "performance.enabled";
         private const double WarmupSeconds = 3;
         private const double SampleSeconds = 30;
+        private bool bossOnScreen;
         private const double ReadyTimeout = 90;
         private static readonly string[] Crew = { "Alex", "Marty", "Melman", "Gloria" };
 
@@ -69,6 +70,7 @@ namespace GasSafari.QA
 
         private IEnumerator Run(string root, PerformanceProtocol protocol, string[] scenes)
         {
+            bossOnScreen = protocol.Boss;
             Directory.CreateDirectory(root);
             output = Path.Combine(root, "performance.csv");
             File.Delete(Path.Combine(root, "performance.done"));
@@ -159,6 +161,28 @@ namespace GasSafari.QA
             }
         }
 
+        // PV-86: la balsa salta a la antepenúltima marca y se espera a que el jefe salga antes del calentamiento.
+        private static IEnumerator BringBoss()
+        {
+            var level = LevelManager.Current;
+            var boss = level != null ? level.StoryBoss : null;
+            if (boss == null || level.Raft == null)
+                yield break;
+            var point = level.Checkpoints.Active[boss.TriggerCheckpoint];
+            var body = level.Raft.Body;
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.position = point.transform.position;
+            body.rotation = point.transform.rotation;
+            level.Raft.transform.SetPositionAndRotation(body.position, body.rotation);
+            Physics.SyncTransforms();
+            level.Checkpoints.Reach(point, level.Raft);
+            double until = Time.realtimeSinceStartupAsDouble + 15;
+            while (!boss.State.IsVisible && Time.realtimeSinceStartupAsDouble < until)
+                yield return null;
+            Debug.Log("PERF jefe " + boss.State.Kind + " visible=" + boss.State.IsVisible);
+        }
+
         private IEnumerator Measure(string scene, Func<bool> isPlaying)
         {
             bool Ready() => SceneManager.GetActiveScene().name == scene && !SceneLoader.IsLoading && isPlaying();
@@ -170,6 +194,8 @@ namespace GasSafari.QA
                 yield break;
             }
             Scene measuringScene = SceneManager.GetActiveScene();
+            if (bossOnScreen)
+                yield return BringBoss();
 
             double readyAt = Time.realtimeSinceStartupAsDouble;
             while (Time.realtimeSinceStartupAsDouble - readyAt < WarmupSeconds)

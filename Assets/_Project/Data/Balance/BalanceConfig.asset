@@ -31,7 +31,7 @@ MonoBehaviour:
   puffMaxPressTime: 0.15
   puffCost: 5
   blastCostPerSecond: 25
-  keyboardForwardMultiplier: 1.2
+  keyboardForwardMultiplier: 1.35
   chargedCost: 35
   chargedImpulseMin: 50
   chargedImpulseMax: 100
@@ -89,6 +89,32 @@ MonoBehaviour:
   crocodileBiteWarning: 0.7
   crocodileBiteBrake: 2.2
   onlineCheckpointCrocodiles: 1
+  onlineStoryBosses: 1
+  bossGiveUpTime: 120
+  bossArenaAhead: 26
+  octopusMangoDamage: 6
+  octopusTeamBonus: 5
+  octopusTeamWindow: 2
+  octopusRamDamage: 3
+  octopusRamCooldown: 1.2
+  octopusMangoCarry: 8
+  octopusMangoEvery: 2.5
+  octopusThrowCooldown: 0.8
+  octopusSweepEvery: 4.5
+  octopusSweepWarning: 1.2
+  octopusSweepPush: 5
+  dragonPuffDamage: 0.5
+  dragonBlastDamage: 1.5
+  dragonChargedDamage: 4
+  dragonSyncDamage: 5
+  dragonSuperFartDamage: 20
+  dragonRamDamage: 4
+  dragonFartRange: 45
+  dragonAttackEvery: 3.5
+  dragonFireWarning: 1.4
+  dragonDiveWarning: 1.2
+  dragonHitPush: 4.5
+  dragonHitBrake: 3
   airControlFactor: 0.5
   pingNowWindow: 2
   pingCountdownStep: 0.5

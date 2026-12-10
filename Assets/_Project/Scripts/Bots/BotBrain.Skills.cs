@@ -210,7 +210,8 @@ namespace GasSafari.Bots
             var raft = seat.Raft != null ? seat.Raft.Controller : null;
             // Carrera por Equipos: cada balsa mira solo a su tripulación (la otra puede ser de humanos).
             bool onlyBots = raft != null && (level != null && raft == level.Raft ? OnlyBotsAboard() : OnlyBotsOn(seat.Raft));
-            if (level == null || level.State != LevelState.Running || raft == null || !onlyBots)
+            // PV-86: con el jefe de Historia cerrando el cauce, estar quietos no es un atasco.
+            if (level == null || level.State != LevelState.Running || raft == null || !onlyBots || Hazards.StoryBossHooks.HoldsTheRaft)
             {
                 stuckTimer = 0f;
                 return;
@@ -279,6 +280,12 @@ namespace GasSafari.Bots
         // Un método por personaje (docs/10 §15). AbilityRunner comprueba recarga y CanActivate al recibir la pulsación.
         private void TryAbility(Vector3 position, Vector3 velocity, Vector3 heading)
         {
+            // PV-86: con mangos para el pulpo, el bot lanza (la pulsación de habilidad lanza un mango).
+            if (states.State == AvatarState.Seated && Hazards.StoryBossHooks.BotWantsAbility(avatar))
+            {
+                source.PressAbility();
+                return;
+            }
             if (runner == null || runner.Ability == null || !runner.Cooldown.IsReady || states.State != AvatarState.Seated)
                 return;
             if (Time.time < nextAbilityTime)

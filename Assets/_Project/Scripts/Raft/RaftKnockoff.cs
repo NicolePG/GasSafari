@@ -24,6 +24,14 @@ namespace GasSafari.Raft
         private void OnCollisionEnter(Collision collision)
         {
             int layer = collision.gameObject.layer;
+            // PV-86: embestir al jefe cuenta como choque (le quita vida) pero no tira a nadie al agua.
+            if (layer == GameLayers.BossRaw && layer >= 0)
+            {
+                float hit = NormalImpactSpeed(collision);
+                if (hit > 0f)
+                    GameEvents.RaiseRaftImpact(raft, hit);
+                return;
+            }
             if (layer != GameLayers.Environment && layer != GameLayers.Hazard && layer != GameLayers.Raft)
                 return;
 
@@ -32,6 +40,9 @@ namespace GasSafari.Raft
                 return;
 
             GameEvents.RaiseRaftImpact(raft, impact);
+            // PV-86: el choque al salir disparado por el propio Súper Pedo o una habilidad no tira a nadie.
+            if (raft.CrewShielded)
+                return;
             buffer.Clear();
             buffer.AddRange(seats.Seats);
             for (int i = 0; i < buffer.Count; i++)

@@ -130,6 +130,16 @@ namespace GasSafari.Online
                 yield return OnlineReconnectProbe.WatchGuest(session, code, folder, deadline);
                 yield break;
             }
+            if (OnlineStoryBossProbe.DefeatRequested)
+            {
+                yield return OnlineStoryBossProbe.WatchDefeat(session, folder, outcome, deadline);
+                yield break;
+            }
+            if (OnlineStoryBossProbe.Requested)
+            {
+                yield return OnlineStoryBossProbe.WatchGuest(session, folder, outcome, deadline);
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), CheckpointCrocodilesArgument) >= 0)
             {
                 yield return WatchCheckpointCrocodiles(session, folder, outcome, deadline);

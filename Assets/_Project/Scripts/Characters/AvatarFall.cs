@@ -32,6 +32,18 @@ namespace GasSafari.Characters
         private float lastAngle;
         private float airTime;
         private float bounceTime = -1f;
+        private float strayTime;
+
+        // PV-86 TAREA 6, red de seguridad: un animal muy lejos de su balsa, hundido o fuera del mundo durante más de
+        // StraySeconds vuelve a su asiento (con el rebote de reaparición). Una caída normal junto a la balsa no cuenta:
+        // sigue nadando y vuelve con las reglas de siempre. Corre donde se simula el animal (sin red o en el anfitrión).
+        private const float StraySeconds = 1.5f;
+        // Lejos de verdad: una caída normal a toda velocidad queda unos 10-15 m atrás y sigue sus reglas (decisión
+        // provisional, pendiente de playtest).
+        private const float StrayDistance = 25f;
+        private const float StrayDepth = 2.5f;
+        private const float StrayBelowRaft = 6f;
+        private const float SeatedDrift = 3f;
 
         public RaftSeats HomeRaft { get; private set; }
         public bool IsOverboard { get; private set; }
@@ -140,6 +152,7 @@ namespace GasSafari.Characters
         private void Update()
         {
             UpdateRespawnBounce();
+            UpdateStray();
 
             if (!IsOverboard)
                 return;
@@ -153,6 +166,52 @@ namespace GasSafari.Characters
             }
             if (TimeOverboard >= Services.Session.Difficulty.autoRespawnTime)
                 AutoRespawn();
+        }
+
+        private void UpdateStray()
+        {
+            if (!IsStray())
+            {
+                strayTime = 0f;
+                return;
+            }
+            strayTime += Time.deltaTime;
+            if (strayTime < StraySeconds)
+                return;
+            strayTime = 0f;
+            Debug.Log($"PV86STRAY {name} vuelve a su asiento (a bordo={seat.IsSeated})");
+            if (seat.IsSeated)
+            {
+                var raft = seat.Raft;
+                float angle = seat.Angle;
+                seat.Leave();
+                seat.Sit(raft, angle);
+                bounceTime = 0f;
+                return;
+            }
+            ReturnToRaft();
+            if (seat.IsSeated)
+                bounceTime = 0f;
+        }
+
+        private bool IsStray()
+        {
+            if (seat.IsSeated)
+            {
+                // Sentado pero lejos de su asiento (no debería pasar: el asiento es hijo de la balsa).
+                var raftT = seat.Raft.transform;
+                return (transform.position - raftT.position).magnitude > seat.Raft.Controller.Radius + SeatedDrift;
+            }
+            if (!IsOverboard || IsLeaping || HomeRaft == null)
+                return false;
+            var raftPos = HomeRaft.transform.position;
+            var flat = transform.position - raftPos;
+            flat.y = 0f;
+            if (flat.magnitude > StrayDistance)
+                return true;
+            if (transform.position.y < raftPos.y - StrayBelowRaft)
+                return true;
+            return WaterSurface.TryGetHeight(transform.position + Vector3.up * 2f, out float water) && transform.position.y < water - StrayDepth;
         }
 
         // Reaparición del equipo en un checkpoint: vuelve a su asiento si estaba en el agua.

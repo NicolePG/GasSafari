@@ -14,6 +14,22 @@ namespace GasSafari.Core
         public static readonly int PowerUp = LayerMask.NameToLayer("PowerUp");
         public static readonly int Water = LayerMask.NameToLayer("Water");
         public static readonly int Ghost = LayerMask.NameToLayer("Ghost");
+        // PV-86: cierre invisible de los jefes de Historia. Solo choca con la balsa y los animales (ni paredes, ni pistones,
+        // ni cajas ni peligros). Si la capa no existe (proyecto sin ProjectSetup), se usa Environment.
+        public static readonly int BossRaw = LayerMask.NameToLayer("Boss");
+        public static int Boss => BossRaw >= 0 ? BossRaw : Environment;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void SetupBossCollisions()
+        {
+            if (BossRaw < 0)
+                return;
+            for (int layer = 0; layer < 32; layer++)
+            {
+                bool collide = layer == Raft || layer == Character || layer == CharacterInWater;
+                Physics.IgnoreLayerCollision(BossRaw, layer, !collide);
+            }
+        }
 
         public static readonly int WaterMask = 1 << Water;
 
